@@ -1,0 +1,333 @@
+/* club.css — kulüp sayfası (pages/club.mjs). */
+
+/* ---------- giriş: arma + başlık ---------- */
+.club-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.club-hero__text {
+  display: contents; /* telefonda üst yazı armanın üstüne çıkar */
+}
+
+.club-hero__eyebrow {
+  order: -1;
+}
+
+.club-hero__crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-panel);
+}
+
+.club-hero__crest img {
+  width: auto;
+  height: clamp(200px, 24.7vw, 300px);
+}
+
+.club-hero__title {
+  margin-top: 6px;
+  font-size: clamp(2.75rem, 6vw, 5.375rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--c-green);
+}
+
+.club-hero__line {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--c-water-dark);
+}
+
+.club-hero__lead {
+  max-width: 520px;
+  font-size: var(--fs-hero-lead);
+  line-height: 1.55;
+  color: var(--c-muted);
+}
+
+@media (min-width: 768px) {
+  .club-hero {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(32px, 5vw, 64px);
+  }
+
+  .club-hero__crest {
+    flex: 1 1 0;
+    max-width: 440px;
+    padding: clamp(28px, 4vw, 56px) 20px;
+  }
+
+  .club-hero__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    flex: 1.5 1 0;
+    min-width: 0;
+  }
+
+  .club-hero__eyebrow {
+    order: 0;
+  }
+
+  .club-hero__title {
+    margin-top: 0;
+    line-height: 1;
+  }
+}
+
+/* ---------- hikâye: zaman çizgisi ---------- */
+.club-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.club-timeline__item {
+  display: flex;
+  gap: 16px;
+}
+
+.club-timeline__rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 20px;
+  padding-top: 4px;
+}
+
+.club-timeline__dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: var(--c-surface);
+  border: 2px solid var(--c-water);
+  border-radius: var(--r-pill);
+}
+
+.club-timeline__bar {
+  flex: 1 1 auto;
+  width: 2px;
+  background: var(--c-line-strong);
+}
+
+.club-timeline__item--now .club-timeline__dot {
+  background: var(--c-green);
+  border-color: var(--c-green);
+}
+
+.club-timeline__item--now .club-timeline__bar {
+  display: none;
+}
+
+.club-timeline__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 28px;
+}
+
+.club-timeline__item--now .club-timeline__body {
+  padding-bottom: 0;
+}
+
+.club-timeline__title {
+  font-size: clamp(1.625rem, 2.4vw, 2rem);
+  line-height: 1.1;
+  color: var(--c-ink);
+}
+
+.club-timeline__text {
+  margin-top: 2px;
+  font-size: var(--fs-16);
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+
+@media (min-width: 900px) {
+  .club-timeline {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .club-timeline__item {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .club-timeline__rail {
+    flex-direction: row;
+    width: auto;
+    padding-top: 0;
+  }
+
+  .club-timeline__dot {
+    width: 22px;
+    height: 22px;
+  }
+
+  .club-timeline__bar {
+    width: auto;
+    height: 2px;
+  }
+
+  .club-timeline__body {
+    gap: 6px;
+    padding: 0 32px 0 0;
+  }
+
+  .club-timeline__date {
+    font-size: var(--fs-15);
+  }
+
+  .club-timeline__text {
+    font-size: var(--fs-17);
+  }
+}
+
+/* ---------- slogan + motto ---------- */
+.club-words {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.club-slogan {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 32px 22px;
+  background: var(--c-green);
+  border-radius: var(--r-panel);
+}
+
+.club-slogan__wave {
+  color: var(--c-on-green-eyebrow);
+}
+
+.club-slogan__quote {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.2vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--c-on-green);
+}
+
+.club-slogan__caption {
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--c-on-green-eyebrow);
+}
+
+.club-motto {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 26px 22px;
+  background: var(--c-water-tint);
+  border-radius: var(--r-panel);
+}
+
+.club-motto__text {
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 2.6vw, 2.3125rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--c-green);
+}
+
+.club-motto__note {
+  font-size: var(--fs-16);
+  line-height: 1.55;
+  color: var(--c-ink);
+}
+
+@media (min-width: 768px) {
+  .club-words {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .club-slogan {
+    flex: 4 1 520px;
+    min-width: 0;
+    gap: 28px;
+    padding: clamp(28px, 3.6vw, 52px);
+  }
+
+  .club-slogan__caption {
+    font-size: var(--fs-16);
+  }
+
+  .club-motto {
+    flex: 1 1 300px;
+    min-width: 0;
+    gap: 12px;
+    padding: clamp(26px, 3.4vw, 44px);
+  }
+
+  .club-motto__note {
+    font-size: var(--fs-17);
+  }
+}
+
+/* ---------- takım ve antrenörler ---------- */
+.club-people {
+  gap: 14px;
+}
+
+/* tek fotoğraf varsa kart bütün satıra yayılır */
+.club-people--single .club-person__photo {
+  aspect-ratio: 16 / 9;
+}
+
+.club-person {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card);
+}
+
+.club-person__photo {
+  aspect-ratio: 4 / 3;
+}
+
+.club-person__caption {
+  padding: 16px 20px;
+  font-size: var(--fs-16);
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+
+.club-person__caption strong {
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+@media (min-width: 768px) {
+  .club-people {
+    gap: 24px;
+  }
+
+  .club-person__photo {
+    aspect-ratio: 3 / 2;
+  }
+}

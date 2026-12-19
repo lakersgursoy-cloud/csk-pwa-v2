@@ -1,0 +1,462 @@
+/* team.css — yarış takımı sayfası (pages/team.mjs). */
+
+/* ---------- yeşil giriş ---------- */
+.team-hero {
+  padding-block: 36px 32px;
+  background: var(--c-green);
+  color: var(--c-on-green);
+}
+
+.team-hero__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.team-hero__top,
+.team-hero__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.team-hero__title {
+  font-size: clamp(3.25rem, 15.4vw, 3.75rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  color: var(--c-on-green);
+}
+
+.team-hero__wave,
+.team-cta__wave {
+  color: var(--c-on-green-eyebrow);
+}
+
+.team-hero__line {
+  font-family: var(--font-display);
+  font-size: var(--fs-26);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--c-on-green-eyebrow);
+}
+
+.team-hero__pill {
+  align-self: flex-start;
+  padding: 6px 14px;
+  background: var(--c-surface);
+  color: var(--c-green);
+  font-size: var(--fs-14);
+}
+
+.team-hero__lead {
+  font-size: var(--fs-hero-lead);
+  line-height: 1.55;
+  color: var(--c-on-green-soft);
+}
+
+.team-hero__action {
+  display: none; /* küçük ekranda düğme kutuların altında durur (aşağıdaki kopya yok; sıra CSS ile) */
+}
+
+/* üç kutu */
+.team-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.team-stats__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px;
+  background: var(--c-green-raised);
+  border-radius: var(--r-tile);
+}
+
+.team-stats__item--wide {
+  grid-column: 1 / -1;
+}
+
+.team-stats__value {
+  font-family: var(--font-display);
+  font-size: var(--fs-28);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--c-on-green);
+}
+
+.team-stats__item--wide .team-stats__value {
+  font-size: var(--fs-34);
+}
+
+.team-stats__label {
+  font-size: var(--fs-16);
+  line-height: 1.4;
+  color: var(--c-on-green-soft);
+}
+
+/* Küçük ekranda sıra: başlık/metin → kutular → düğme. Düğme DOM’da metnin yanında durur;
+   display: contents ile aynı sütuna açılıp order ile sona alınır. */
+@media (max-width: 979.98px) {
+  .team-hero__top,
+  .team-hero__intro {
+    display: contents;
+  }
+
+  .team-hero__inner {
+    gap: 18px;
+  }
+
+  .team-stats {
+    margin-top: 6px;
+  }
+
+  .team-hero__action {
+    display: flex;
+    order: 2;
+    margin-top: 6px;
+  }
+
+  .team-hero__btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 979.98px) {
+  .team-hero__title {
+    font-size: clamp(3.75rem, 9.4vw, 5.75rem);
+  }
+
+  .team-hero__br {
+    display: none;
+  }
+
+  .team-hero__lead {
+    max-width: 520px;
+  }
+
+  .team-stats {
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .team-stats__item--wide {
+    grid-column: auto;
+  }
+
+  .team-hero__btn {
+    flex: 0 1 300px;
+  }
+}
+
+@media (min-width: 768px) {
+  .team-hero {
+    padding-block: clamp(40px, 6vw, 88px) clamp(36px, 5vw, 72px);
+  }
+}
+
+@media (min-width: 980px) {
+  .team-hero__inner {
+    gap: clamp(32px, 4.5vw, 64px);
+  }
+
+  .team-hero__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 31%);
+    align-items: end;
+    gap: 28px clamp(32px, 4.4vw, 64px);
+  }
+
+  .team-hero__title {
+    font-size: clamp(5rem, 9.4vw, 8.5rem);
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .team-hero__br {
+    display: none;
+  }
+
+  .team-hero__intro {
+    padding-bottom: 10px;
+  }
+
+  .team-hero__line {
+    font-size: clamp(1.625rem, 2.4vw, 2.125rem);
+    line-height: 1.12;
+  }
+
+  .team-hero__action {
+    display: flex;
+    margin-top: 6px;
+  }
+
+  .team-hero__btn {
+    flex: 0 1 300px;
+  }
+
+  .team-stats {
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .team-stats__item--wide {
+    grid-column: auto;
+  }
+
+  .team-stats__item {
+    padding: clamp(18px, 2vw, 26px) clamp(18px, 2vw, 28px);
+  }
+
+  .team-stats__value,
+  .team-stats__item--wide .team-stats__value {
+    font-size: clamp(2.125rem, 3.6vw, 3.25rem);
+  }
+}
+
+/* ---------- takıma giden yol ---------- */
+.team-path {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.team-path__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.team-path__num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  background: var(--c-surface);
+  border: 2px solid var(--c-water);
+  border-radius: var(--r-pill);
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  font-weight: 700;
+  color: var(--c-green);
+}
+
+.team-path__card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 16px 20px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card);
+}
+
+.team-path__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.team-path__title {
+  font-size: 1.5rem;
+  line-height: 1.05;
+  color: var(--c-green);
+}
+
+.team-path__more {
+  align-self: flex-start;
+  margin-block: auto -12px;
+}
+
+/* 3. aşama: dolu yeşil */
+.team-path__item--current .team-path__num {
+  background: var(--c-green);
+  border-color: var(--c-green);
+  color: var(--c-on-green);
+}
+
+.team-path__item--current .team-path__card {
+  background: var(--c-green);
+  border-color: var(--c-green);
+}
+
+.team-path__item--current .team-path__title,
+.team-path__item--current .fact-list__item {
+  color: var(--c-on-green);
+}
+
+.team-path__item--current .fact-list__item .icon {
+  color: var(--c-on-green-eyebrow);
+}
+
+.team-path__item--current .team-path__pill {
+  background: var(--c-surface);
+  color: var(--c-green);
+}
+
+@media (min-width: 768px) {
+  .team-path {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  .team-path__item {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .team-path__num {
+    width: 56px;
+    height: 56px;
+    font-size: 1.5rem;
+  }
+
+  .team-path__card {
+    align-self: stretch;
+    padding: 24px 22px 26px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .team-path__title {
+    font-size: var(--fs-30);
+  }
+}
+
+/* ---------- takımın yanında ---------- */
+/* uzun adlar ("Sporcu özel ders") küçük ekranda etiketiyle aynı satıra sığsın */
+/* ---------- takım fotoğrafı ---------- */
+.team-photo {
+  padding-top: clamp(32px, 4vw, 52px);
+}
+
+.team-photo__img {
+  border-radius: var(--r-panel);
+}
+
+@media (min-width: 768px) {
+  .team-photo__img {
+    min-height: 220px;
+    aspect-ratio: 21 / 9;
+  }
+}
+
+/* ---------- seçmeler (koyu yeşil, sayfa sonuna kadar) ---------- */
+.team-cta {
+  margin-top: var(--space-section); /* alt banda yaslanır: sayfa flushEnd ile üretilir */
+  padding-block: 44px 48px;
+  background: var(--c-green-deep);
+  color: var(--c-on-green);
+}
+
+.team-cta__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.team-cta__main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.team-cta__eyebrow {
+  color: var(--c-on-green-eyebrow);
+}
+
+.team-cta__title {
+  font-size: var(--fs-h2);
+  color: var(--c-on-green);
+}
+
+.team-cta__text {
+  max-width: 460px;
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--c-on-green-soft);
+}
+
+.team-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 500px;
+  margin-top: 4px;
+}
+
+.team-cta__phone,
+.team-cta__phone:hover {
+  background: transparent;
+  border-color: var(--c-on-green);
+  color: var(--c-on-green);
+}
+
+.team-cta__phone:hover {
+  background: var(--c-green);
+}
+
+.team-hero :focus-visible,
+.team-cta :focus-visible {
+  outline-color: var(--c-on-green);
+}
+
+.team-cta__slogan {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--c-green-deep-line);
+}
+
+.team-cta__big {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9.6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--c-on-green);
+}
+
+@media (min-width: 768px) {
+  .team-cta {
+    padding-block: clamp(44px, 6vw, 88px);
+  }
+}
+
+@media (min-width: 900px) {
+  .team-cta__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 36px clamp(32px, 4.4vw, 64px);
+  }
+
+  .team-cta__slogan {
+    gap: 18px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .team-cta__big {
+    font-size: clamp(2.25rem, 3.7vw, 3.375rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+}

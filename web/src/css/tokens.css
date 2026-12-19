@@ -1,0 +1,88 @@
+/* tokens.css — tasarım "B · Su" değerleri. Renk/ölçü/yarıçap yalnızca buradan okunur. */
+:root {
+  /* renk */
+  --c-bg: #f4f8f6;
+  --c-surface: #ffffff;
+  --c-ink: #0d2b1f;
+  --c-muted: #47604f;
+  --c-line: #d7e4dd;
+  --c-line-strong: #b9d6c6; /* zaman çizgisi */
+  --c-green: #0f5c36;
+  --c-green-hover: #0b4a2b;
+  --c-green-raised: #1a6c45; /* yeşil panel içindeki kutular */
+  --c-green-deep: #0b3f27; /* koyu yeşil bant (yarış takımı, seçmeler) */
+  --c-green-deep-line: #2f6b4c;
+  --c-green-tint: #e4f1ea;
+  --c-water: #0e7fa3;
+  --c-water-dark: #0a5a75;
+  --c-water-tint: #e1f0f5;
+  --c-on-green: #ffffff;
+  --c-on-green-soft: #d9eee3;
+  --c-on-green-eyebrow: #bfe6d1;
+
+  /* yazı */
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: Figtree, system-ui, sans-serif;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-15: 0.9375rem;
+  --fs-16: 1rem;
+  --fs-17: 1.0625rem;
+  --fs-18: 1.125rem;
+  --fs-19: 1.1875rem;
+  --fs-20: 1.25rem;
+  --fs-22: 1.375rem;
+  --fs-26: 1.625rem;
+  --fs-28: 1.75rem;
+  --fs-30: 1.875rem;
+  --fs-34: 2.125rem;
+  --fs-lead: var(--fs-16); /* bölüm giriş cümlesi: 16 → 18 */
+  --fs-hero-lead: var(--fs-17); /* 17 → 19 */
+  --fs-h1: 2.75rem; /* 44 → 70 */
+  --fs-h1-inner: 3.5rem; /* program sayfası başlığı (Minikler…): 56 → 98 */
+  --fs-h2: 2rem; /* 32 → 48 */
+  --fs-h2-md: var(--fs-28); /* 28 → 34 */
+  --fs-h3: var(--fs-22); /* 22 → 26 */
+  --fs-stat: var(--fs-28); /* söz kutusu değeri: 28 → 34 */
+
+  /* yarıçap */
+  --r-btn: 16px;
+  --r-tile: 18px;
+  --r-card: 22px;
+  --r-panel: 28px;
+  --r-pill: 999px;
+
+  /* ölçü */
+  --container: 1200px;
+  --gutter: 20px; /* sayfa kenar boşluğu: 20 → 40 */
+  --gutter-panel: 12px; /* panellerin küçük ekrandaki kenar boşluğu */
+  --space-section: 52px; /* bölümler arası: 52 → 104 */
+  --space-hero-top: 36px; /* 36 → 80 */
+  --space-stack: 22px; /* başlık ile içerik arası: 22 → 36 */
+  --pad-card-x: 20px;
+  --pad-panel: 24px 20px;
+  --btn-h: 54px;
+  --btn-h-sm: 48px;
+  --tap: 44px;
+  --focus: 3px solid var(--c-water);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: clamp(20px, 4vw, 40px);
+    --gutter-panel: var(--gutter);
+    --space-section: clamp(56px, 7vw, 104px);
+    --space-hero-top: clamp(40px, 5.5vw, 80px);
+    --space-stack: 36px;
+    --fs-lead: var(--fs-18);
+    --fs-hero-lead: var(--fs-19);
+    --fs-h1: clamp(2.625rem, 4.9vw, 4.375rem);
+    --fs-h1-inner: clamp(3.5rem, 6.8vw, 6.125rem);
+    --fs-h2: clamp(2rem, 3.6vw, 3rem);
+    --fs-h2-md: var(--fs-34);
+    --fs-h3: var(--fs-26);
+    --fs-stat: var(--fs-34);
+    --pad-card-x: 24px;
+    --pad-panel: clamp(24px, 3.4vw, 44px);
+  }
+}

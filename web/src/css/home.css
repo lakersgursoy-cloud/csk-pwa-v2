@@ -1,0 +1,110 @@
+/* home.css — ana sayfa ve 404. */
+.home-hero__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.home-hero__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px 64px;
+}
+
+.home-hero__headline {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 3 1 620px;
+  min-width: 0;
+}
+
+.home-hero__title {
+  font-size: var(--fs-h1);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--c-green);
+  text-wrap: wrap;
+}
+
+.home-hero__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.home-hero__lead {
+  font-size: var(--fs-hero-lead);
+  line-height: 1.55;
+  color: var(--c-muted);
+}
+
+.home-who {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.home-who__more {
+  margin-top: -6px;
+}
+
+@media (min-width: 600px) {
+  .home-hero__br {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .home-hero__inner {
+    gap: clamp(32px, 4vw, 56px);
+  }
+
+  .home-hero__top {
+    gap: 24px 64px;
+  }
+
+  .home-hero__headline,
+  .home-hero__intro {
+    gap: 20px;
+  }
+
+  .home-hero__intro {
+    padding-bottom: 8px;
+  }
+
+  .home-who {
+    gap: 22px;
+  }
+}
+
+/* 404 */
+.notfound__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  max-width: 760px;
+  margin-inline: auto;
+  padding-block: clamp(16px, 6vw, 72px);
+}
+
+.notfound__title {
+  font-size: var(--fs-h1);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--c-green);
+  overflow-wrap: anywhere;
+}
+
+.notfound__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}

@@ -1,0 +1,273 @@
+/* venue.css — tesisler dizini ve tesis sayfaları (pages/venues.mjs). */
+
+/* ---------- fotoğraf + adres ---------- */
+.venue-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.venue-index {
+  margin-top: 28px;
+}
+
+.venue-top__media {
+  overflow: hidden;
+  border-radius: var(--r-panel);
+}
+
+.venue-address {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 20px 20px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-panel);
+}
+
+.venue-address__text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.venue-address__place {
+  font-size: var(--fs-28);
+  line-height: 1.1;
+  color: var(--c-green);
+}
+
+.venue-address__line {
+  font-size: var(--fs-17);
+  line-height: 1.5;
+  color: var(--c-ink);
+  text-wrap-style: balance;
+}
+
+.venue-address__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* "Bu havuzda" etiketleri: yalnızca geniş ekranda, fotoğrafın yanındaki uzun kartı doldurur */
+.venue-address__progs {
+  display: none;
+}
+
+.venue-address__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- program listesi ---------- */
+.venue-head {
+  max-width: none;
+}
+
+/* küçük ekran: tek beyaz kart, satırlar çizgiyle ayrılır */
+.venue-progs {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 20px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card);
+}
+
+.venue-progs__item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 0 6px;
+}
+
+.venue-progs__item + .venue-progs__item {
+  border-top: 1px solid var(--c-line);
+}
+
+.venue-progs__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.venue-progs__item .fact-list__item > span {
+  text-wrap-style: balance;
+}
+
+.venue-progs__title {
+  font-size: var(--fs-22);
+  line-height: 1.1;
+  color: var(--c-green);
+}
+
+.venue-progs__link {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+@media (min-width: 768px) {
+  .venue-top,
+  .venue-index {
+    margin-top: clamp(24px, 3vw, 36px);
+  }
+
+  .venue-top {
+    gap: 24px;
+  }
+
+  .venue-top__media .photo {
+    aspect-ratio: 16 / 9;
+  }
+
+  /* ara genişlik: adres solda, düğmeler sağda */
+  .venue-address {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 40px;
+    padding: 26px;
+  }
+
+  .venue-address__place {
+    font-size: var(--fs-30);
+  }
+
+  .venue-address__actions {
+    flex: 0 1 300px;
+  }
+
+  /* geniş ekran: her program ayrı kart */
+  .venue-progs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .venue-progs__item,
+  .venue-progs__item + .venue-progs__item {
+    gap: 16px;
+    padding: 24px 24px 12px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-card);
+  }
+
+  .venue-progs__item .fact-list__item {
+    font-size: var(--fs-16);
+  }
+
+  /* tek program: bütün satıra yayılan yatay kart (ad · bilgi · bağlantı) */
+  .venue-progs--n1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .venue-progs--n1 .venue-progs__item {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 40px;
+    padding-block: 18px;
+  }
+
+  .venue-progs--n1 .venue-progs__head {
+    justify-content: flex-start;
+    gap: 8px 16px;
+  }
+
+  .venue-progs--n1 .venue-progs__title {
+    font-size: var(--fs-28);
+  }
+
+  .venue-progs--n1 .venue-progs__link {
+    align-self: center;
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 980px) {
+  .venue-top {
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    align-items: stretch;
+  }
+
+  .venue-top__media {
+    display: flex;
+    min-height: 100%;
+  }
+
+  .venue-top__media .photo {
+    height: 100%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .venue-address {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+  }
+
+  .venue-address__actions {
+    flex: 0 0 auto;
+  }
+
+  .venue-address__progs {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--c-line);
+  }
+
+  /* fotoğraf yok: tek sütun; adres solda, düğmeler sağda (ara genişlikteki düzen) */
+  .venue-top--nophoto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .venue-top--nophoto .venue-address {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .venue-top--nophoto .venue-address__actions {
+    flex: 0 1 320px;
+  }
+
+  /* n3 / n5: tesisin program sayısı değişirse (data.venues[].programmeIds) kullanılır */
+  .venue-progs--n3,
+  .venue-progs--n5,
+  .venue-progs--n6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- diğer tesisler: geniş ekranda yatay kart ---------- */
+@media (min-width: 1100px) {
+  .venue-others > .venue-card {
+    flex-direction: row;
+    min-height: 240px;
+  }
+
+  .venue-others .venue-card__media {
+    position: relative;
+    flex: 0 0 42%;
+  }
+
+  .venue-others .venue-card__media .photo {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}

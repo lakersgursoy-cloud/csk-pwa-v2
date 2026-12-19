@@ -1,0 +1,245 @@
+/* base.css — sıfırlama, temel yazı, yerleşim yardımcıları. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: var(--c-green);
+}
+
+a:hover {
+  color: var(--c-water-dark);
+}
+
+strong {
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+[id] {
+  scroll-margin-top: 24px;
+}
+
+/* küçük ekranda alta yapışan eylem çubuğu (75px) odaklanan öğeyi örtmesin */
+@media (max-width: 767.98px) {
+  html {
+    scroll-padding-bottom: 96px;
+  }
+}
+
+/* yardımcılar */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* paneller (söz, iletişim) küçük ekranda kenara daha yakın durur */
+.container--panel {
+  padding-inline: var(--gutter-panel);
+}
+
+.site-main {
+  flex: 1 0 auto;
+  padding-bottom: var(--space-section);
+}
+
+/* son bölümü alt banda yaslanan sayfalar (page.flushEnd) */
+.site-main--flush {
+  padding-bottom: 0;
+}
+
+.section {
+  padding-top: var(--space-section);
+}
+
+/* bir önceki bloğa yakın duran bölüm (ör. kartların hemen altındaki söz paneli) */
+.section--tight {
+  padding-top: clamp(20px, 4vw, 56px);
+}
+
+/* sayfanın ilk bölümü */
+.section--first {
+  padding-top: var(--space-hero-top);
+}
+
+/* sayfa yolu (breadcrumb / geri bağlantısı) ile başlayan ilk bölüm: bütün iç sayfalarda aynı üst boşluk */
+.section--crumb {
+  padding-top: 8px;
+}
+
+@media (min-width: 768px) {
+  .section--crumb {
+    padding-top: 12px;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 100;
+  padding: 12px 18px;
+  background: var(--c-green);
+  color: var(--c-on-green);
+  font-weight: 700;
+  border-radius: var(--r-btn);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+  color: var(--c-on-green);
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--fs-14);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--c-water-dark);
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--c-muted);
+}
+
+/* ızgaralar: küçük ekranda tek sütun */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.grid--venues {
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .grid--cards,
+  .grid--three,
+  .grid--venues,
+  .grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid--cards,
+  .grid--three {
+    gap: 20px;
+  }
+
+  .grid--venues,
+  .grid--two {
+    gap: 24px;
+  }
+}
+
+@media (min-width: 980px) {
+  .grid--venues,
+  .grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .grid--cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
