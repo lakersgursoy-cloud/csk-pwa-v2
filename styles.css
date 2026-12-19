@@ -49,3 +49,17 @@ button.btn.ghost { background: transparent; border: 1px solid var(--line); color
 
 [hidden] { display: none !important; }
 
+
+/* Phoenix Talent Radar */
+.tr-field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.tr-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; min-height: 44px; }
+.tr-check input { width: 22px; height: 22px; flex: none; margin: 2px 0 0; padding: 0; }
+.tr-item { border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); padding: 0 12px; margin: 8px 0; }
+.tr-item summary { min-height: 46px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.tr-item[open] { padding-bottom: 12px; display: grid; gap: 8px; }
+.tr-item p { margin: 0; }
+.tr-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.tr-note { border: 1px solid var(--brand-hi); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 0; }
+.tr-error { color: #ffb4a8; font-size: 14px; margin: 0; }
+#trRatings { display: grid; gap: 4px; }
+#trRatings h2 { margin-top: 10px; }
