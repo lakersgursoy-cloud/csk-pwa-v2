@@ -1,0 +1,72 @@
+name: CSK one-time live MCP audit
+on:
+  push:
+    branches: ['audit/csk-live-20261222']
+    paths: ['.github/workflows/csk-live-mcp-audit.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify public HTTP API and MCP protocol
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          base = 'https://csk-public-api.onrender.com'
+          def request(path, payload=None, version=None):
+              headers = {'Accept': 'application/json, text/event-stream'}
+              body = None
+              if payload is not None:
+                  body = json.dumps(payload).encode()
+                  headers['Content-Type'] = 'application/json'
+              if version:
+                  headers['MCP-Protocol-Version'] = version
+              with urllib.request.urlopen(urllib.request.Request(base + path, data=body, headers=headers), timeout=75) as r:
+                  raw = r.read().decode()
+                  if r.status == 202 and not raw.strip():
+                      return r.status, None
+                  if r.headers.get_content_type() == 'text/event-stream':
+                      raw = next(line[6:] for line in raw.splitlines() if line.startswith('data: '))
+                  return r.status, json.loads(raw)
+          status, health = request('/health')
+          assert status == 200 and health['ok'] is True and health['service'] == 'csk-public-api'
+          print('PASS: /health HTTP 200', flush=True)
+          status, manifest = request('/api/v1')
+          assert status == 200 and isinstance(manifest, dict)
+          print('PASS: /api/v1 HTTP 200 JSON', flush=True)
+          def rpc(method, ident=None, params=None, version=None):
+              msg = {'jsonrpc': '2.0', 'method': method}
+              if ident is not None: msg['id'] = ident
+              if params is not None: msg['params'] = params
+              status, result = request('/mcp', msg, version)
+              if ident is None:
+                  assert status == 202 and result is None
+                  return None
+              assert status == 200 and result['id'] == ident and 'error' not in result, result
+              return result['result']
+          init = rpc('initialize', 1, {'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'csk-live-audit','version':'1.0.0'}})
+          assert init['serverInfo']['name'] == 'cukurambar-mcp'
+          version = init['protocolVersion']
+          print('PASS: MCP initialize / ' + version + ' / ' + init['serverInfo']['version'], flush=True)
+          rpc('notifications/initialized', version=version)
+          print('PASS: MCP initialized notification HTTP 202', flush=True)
+          result = rpc('tools/list', 2, {}, version)
+          names = {t['name'] for t in result['tools']}
+          assert len(names) == 15 and {'get_club_profile','list_benchmarks','calculate_pace'} <= names, names
+          assert all(t.get('annotations', {}).get('readOnlyHint') is True for t in result['tools'])
+          print('PASS: tools/list: ' + str(len(names)) + ' read-only tools', flush=True)
+          result = rpc('tools/call', 3, {'name':'list_benchmarks','arguments':{}}, version)
+          assert not result.get('isError',False)
+          records = json.loads(result['content'][0]['text'])
+          for doi in ('10.5281/zenodo.25196032','10.5281/zenodo.25197288','10.5281/zenodo.25197287'):
+              assert doi in json.dumps(records), doi
+          print('PASS: tools/call list_benchmarks: 3 expected DOIs', flush=True)
+          result = rpc('tools/call', 4, {'name':'calculate_pace','arguments':{'distance':50,'timeSeconds':40}}, version)
+          assert not result.get('isError',False)
+          pace = json.loads(result['content'][0]['text'])
+          assert isinstance(pace, dict) and len(pace)>0
+          print('PASS: tools/call calculate_pace: ' + json.dumps(pace), flush=True)
+          PY
