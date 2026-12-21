@@ -243,3 +243,13 @@ strong {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* yalnızca ekran okuyucuya: görünmez ama okunur */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

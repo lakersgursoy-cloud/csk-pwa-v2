@@ -16,7 +16,7 @@
 //   renderPage(page, options)      tam HTML belgesi (yalnızca build.mjs çağırır)
 //   relativize(html, pagePath)     kök-mutlak → göreli
 
-import { site, nav, routes } from './data.mjs';
+import { site, nav, legalNav, routes } from './data.mjs';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
@@ -123,7 +123,7 @@ ${brand()}
 ${navLinks(section, 'site-nav__link')}
 </nav>
 <div class="site-header__actions">
-<a class="site-header__phone" href="${telLink()}">${icon('phone', { size: 18 })}<span>${esc(site.phoneDisplay)}</span></a>
+<a class="site-header__phone" href="${telLink()}" title="${esc(site.phoneDisplay)}">${icon('phone', { size: 18 })}<span>Ara: ${esc(site.phoneDisplay)}</span></a>
 ${button({ href: waLink(waMessage), label: 'WhatsApp’tan yaz', icon: 'whatsapp', size: 'sm', className: 'site-header__wa' })}
 <details class="menu" data-menu>
 <summary class="menu__toggle" aria-label="Menü">${icon('menu', { className: 'menu__icon-open' })}${icon('close', { className: 'menu__icon-close' })}</summary>
@@ -140,7 +140,7 @@ ${navLinks(section, 'menu__link')}
 </header>`;
 }
 
-/** Alt bant: arma, motto, kısa kulüp notu ve alt menü. */
+/** Alt bant: arma, motto, kısa kulüp notu, alt menü ve yasal metin bağlantıları. */
 export function siteFooter({ section = 'none' } = {}) {
   const c = site.crestSmall;
   return `<footer class="site-footer">
@@ -151,6 +151,9 @@ export function siteFooter({ section = 'none' } = {}) {
 </div>
 <nav class="site-footer__nav" aria-label="Alt menü">
 ${navLinks(section, 'site-footer__link')}
+</nav>
+<nav class="site-footer__legal" aria-label="Yasal metinler">
+${legalNav.map((item) => `<a class="site-footer__legal-link" href="${item.path}"${item.section === section ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`).join('\n')}
 </nav>
 </div>
 </footer>`;
@@ -189,13 +192,21 @@ export function relativize(html, pagePath, basePath) {
  * page: { path, title, description, html, section?, waMessage?, flushEnd?, absoluteLinks?, noindex? }
  *   waMessage     üst banttaki ve alt çubuktaki WhatsApp düğmesinin ön-dolu mesajı (sayfa bağlamı)
  *   flushEnd      true ise <main> alt boşluğu kalkar (son bölümü alt banda yaslanan sayfalar)
+ *   canonical     aynı içeriğin asıl adresi başka bir sayfaysa o sayfanın yolu (blogdaki yinelenen yazılar)
+ *   ogType        'article' (blog yazısı); verilmezse 'website'
+ *   ogImage       og:image için kök-mutlak varlık yolu; verilmezse arma
+ *   jsonLd        <head> içine yazılacak yapılandırılmış veri nesneleri dizisi
  *   noindex       true ise sayfa her zaman noindex kalır; canonical ve og:url yazılmaz (404)
  *   absoluteLinks true ise bağlantılar göreli değil basePath ile yazılır (404 her adresten sunulduğu için)
  * options: { index: bool (false → noindex), version: önbellek kırıcı, basePath: '/' }
  */
 export function renderPage(page, { index = false, version = '', basePath = '/' } = {}) {
   const section = page.section || 'none';
-  const canonical = site.baseUrl + page.path;
+  // ASCII olmayan yollar (blog) yüzde-kodlanır. page.canonical: aynı içeriğin asıl adresi başka bir sayfaysa onun yolu.
+  const canonical = site.baseUrl + encodeURI(page.canonical || page.path);
+  const ogImage = page.ogImage || site.crest.src;
+  // JSON-LD: "<" kaçışlanır ki metin içindeki "</script>" belgeyi bozmasın.
+  const jsonLd = (page.jsonLd || []).map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>\n`).join('');
   const v = version ? `?v=${version}` : '';
   const robots = index && !page.noindex ? '' : '\n<meta name="robots" content="noindex, nofollow">';
   const doc = `<!doctype html>
@@ -206,13 +217,13 @@ export function renderPage(page, { index = false, version = '', basePath = '/' }
 <title>${esc(page.title)}</title>
 <meta name="description" content="${esc(page.description)}">${robots}
 ${page.noindex ? '' : `<link rel="canonical" href="${esc(canonical)}">
-`}<meta property="og:type" content="website">
+`}<meta property="og:type" content="${page.ogType === 'article' ? 'article' : 'website'}">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(page.title)}">
 <meta property="og:description" content="${esc(page.description)}">
 ${page.noindex ? '' : `<meta property="og:url" content="${esc(canonical)}">
-`}<meta property="og:image" content="${esc(site.baseUrl + site.crest.src)}">
+`}<meta property="og:image" content="${esc(site.baseUrl + ogImage)}">
 <meta name="theme-color" content="#0f5c36"><!-- tokens.css --c-green ile aynı -->
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -221,7 +232,7 @@ ${page.noindex ? '' : `<meta property="og:url" content="${esc(canonical)}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="/assets/site.css${v}">
 <script src="/assets/site.js${v}" defer></script>
-</head>
+${jsonLd}</head>
 <body>
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
 ${siteHeader({ section, waMessage: page.waMessage })}

@@ -8,6 +8,7 @@
 //               since{year, lessons, club}, footerNote, defaultDescription, crest{src,width,height}, crestSmall{…} }
 // routes      { home, programlar, minikler, … notFound }  → kök-mutlak yol ("/programlar/")
 // nav         [{ label, path, section }]            üst ve alt menü; section = sayfa nesnesindeki `section`
+// legalNav    [{ label, path, section }]            alt banttaki yasal metin bağlantıları
 // photos      { anahtar: null | { src, width, height, alt } }   null = fotoğraf henüz yok
 // messages    { anahtar: "WhatsApp'a ön-dolu mesaj" }           layout.waLink(mesaj) ile bağlantıya çevrilir
 // programmes  [{ id, path, section, name, tag, audience('cocuk'|'yetiskin'|'takim'), isChild, hasLevels,
@@ -75,16 +76,26 @@ export const routes = {
   sogutozu: '/tesisler/sogutozu/',
   kulup: '/kulup/',
   iletisim: '/iletisim/',
+  blog: '/blog/', // canlı sitedeki adresle aynı; yazılar /post/<slug>/, kategoriler /blog/categories/<slug>/
+  gizlilik: '/privacy-policy/', // canlı sitedeki adresle aynı
+  kvkk: '/kvkk/',
   notFound: '/404.html',
 };
 
-// section değerleri: 'home' | 'programlar' | 'tesisler' | 'takim' | 'kulup' | 'iletisim' | 'none'
+// section değerleri: 'home' | 'programlar' | 'tesisler' | 'takim' | 'kulup' | 'blog' | 'iletisim' | 'none'
 export const nav = [
   { label: 'Programlar', path: routes.programlar, section: 'programlar' },
   { label: 'Tesisler', path: routes.tesisler, section: 'tesisler' },
   { label: 'Yarış takımı', path: routes.yarisTakimi, section: 'takim' },
   { label: 'Kulüp', path: routes.kulup, section: 'kulup' },
+  { label: 'Blog', path: routes.blog, section: 'blog' },
   { label: 'İletişim', path: routes.iletisim, section: 'iletisim' },
+];
+
+// Alt banttaki yasal metin bağlantıları (sayfalar: src/pages/legal.mjs, metinler: src/content/legal/).
+export const legalNav = [
+  { label: 'Gizlilik Politikası', path: routes.gizlilik, section: 'gizlilik' },
+  { label: 'KVKK Bilgilendirmesi', path: routes.kvkk, section: 'kvkk' },
 ];
 
 // Fotoğraflar. null olanlar henüz yok; dosyayı src/assets/ içine koyup buradaki anahtarı doldur (README’ye bak).
@@ -448,6 +459,7 @@ export default {
   site,
   routes,
   nav,
+  legalNav,
   photos,
   messages,
   programmes,

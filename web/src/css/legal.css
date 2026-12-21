@@ -1,0 +1,171 @@
+/* legal.css — yasal metin sayfaları (/privacy-policy/, /kvkk/) ve alt banttaki yasal bağlantılar. */
+
+/* ---------- alt bant: yasal metin bağlantıları ---------- */
+.site-footer__legal {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--c-line);
+}
+
+.site-footer__legal-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--c-muted);
+  text-decoration: none;
+}
+
+.site-footer__legal-link:hover,
+.site-footer__legal-link[aria-current="page"] {
+  color: var(--c-green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- sayfa ---------- */
+.legal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legal__article {
+  max-width: 760px;
+  padding: var(--pad-panel);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card);
+}
+
+.legal__head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.legal__title {
+  font-size: var(--fs-28);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--c-green);
+  overflow-wrap: anywhere;
+}
+
+.legal__updated {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+
+.legal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: var(--fs-16);
+  line-height: 1.65;
+  overflow-wrap: break-word; /* uzun e-posta adresi dar ekranda taşmasın */
+}
+
+.legal__h2,
+.legal__h3 {
+  margin-top: 14px;
+  font-size: var(--fs-20);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--c-ink);
+}
+
+.legal__h3 {
+  font-size: var(--fs-18);
+}
+
+.legal__body ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.legal__body a {
+  text-underline-offset: 3px;
+}
+
+.legal__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-tile);
+}
+
+.legal__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-15);
+  line-height: 1.5;
+  text-align: left;
+}
+
+.legal__table th,
+.legal__table td {
+  padding: 12px 14px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.legal__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.legal__table th {
+  font-weight: 600;
+}
+
+/* satır başlığı dar ekranda hece hece bölünmesin */
+.legal__table tbody th {
+  min-width: 7.5em;
+}
+
+.legal__table thead th {
+  background: var(--c-green-tint);
+  color: var(--c-green);
+}
+
+.legal__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  max-width: 760px;
+  padding-top: 8px;
+}
+
+.legal__more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  font-size: var(--fs-15);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (min-width: 768px) {
+  .legal__title {
+    font-size: var(--fs-34);
+  }
+
+  .legal__body {
+    font-size: var(--fs-17);
+  }
+
+  .legal__h2 {
+    font-size: var(--fs-22);
+  }
+}

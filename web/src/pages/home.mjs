@@ -1,6 +1,10 @@
 // Ana sayfa ("/"). Tasarım: B-Su-telefon / B-Su-masaustu.
-export default function home({ data, layout, components: c }) {
+import { latestPostCards } from './blog.mjs';
+
+export default async function home(ctx) {
+  const { data, components: c } = ctx;
   const { site, homeCards } = data;
+  const latest = await latestPostCards(ctx, 3);
   // slogan iki satır; telefonda ilk satır "bir"den sonra bir kez daha bölünür
   const [sloganA, sloganB] = site.sloganLines.map(c.esc);
   const h1 = `${sloganA.replace(' bir ', ' bir <br class="home-hero__br">')}<br>${sloganB}`;
@@ -46,6 +50,16 @@ ${c.venueGrid()}
 ${c.stepsSection()}
 </div>
 </section>
+
+${latest.length ? `<section class="section" id="blog">
+<div class="container stack">
+${c.sectionHead({ eyebrow: 'Blog', title: 'Son yazılar', size: 'md' })}
+<div class="grid blog-grid home-blog">
+${latest.join('\n')}
+</div>
+<p class="home-blog__more">${c.arrowLink({ href: data.routes.blog, label: 'Bütün yazıları gör' })}</p>
+</div>
+</section>` : ''}
 
 <section class="section" id="iletisim">
 <div class="container container--panel">

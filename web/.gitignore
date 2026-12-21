@@ -1,0 +1,11 @@
+# İçe aktarma önbelleği (tools/import-blog.mjs, ham canlı sayfalar; ~500 MB)
+.cache/
+
+# Blog içeriği ve görselleri depoya girmez: yazılarda çocuk sporcuların adları ve fotoğrafları var.
+# Kulübün herkese açık depo için yazılı (veli) onayı olmadan bu satırları kaldırma. README → Blog.
+src/content/blog/
+src/assets/blog-*
+site/post/
+site/blog/categories/
+site/blog/sayfa/
+site/assets/blog-*

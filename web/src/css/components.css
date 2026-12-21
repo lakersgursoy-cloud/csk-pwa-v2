@@ -343,9 +343,37 @@
   }
 }
 
+/* Altı menü öğesiyle (Blog eklendi) numara tek satıra sığmıyor: geniş ekranda telefon yuvarlak ikon düğmesidir.
+   Numara ekran okuyucu için bağlantının adında kalır; görünür hâli iletişim bloklarında ve İletişim sayfasında. */
 @media (min-width: 1280px) {
+  .site-nav {
+    gap: 4px 20px;
+  }
+
+  .site-header__actions {
+    gap: 8px 12px;
+  }
+
   .site-header__phone {
     display: inline-flex;
+    justify-content: center;
+    width: var(--btn-h-sm);
+    height: var(--btn-h-sm);
+    border: 1.5px solid var(--c-line);
+    border-radius: 50%;
+  }
+
+  .site-header__phone:hover {
+    border-color: var(--c-green);
+  }
+
+  .site-header__phone span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

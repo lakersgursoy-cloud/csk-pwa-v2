@@ -2,8 +2,9 @@
 // build.mjs — Node 22, bağımlılık yok.
 //   node web/build.mjs            src/ → site/ üretir ve doğrular
 //   node web/build.mjs --check    yalnızca doğrular, dosya yazmaz; site/ kaynakla aynı değilse hata verir
-//   node web/build.mjs --index    arama motorlarına açık üretir (noindex kalkar, sitemap.xml yazılır)
-//   node web/build.mjs --strict   rotada tanımlı ama henüz üretilmemiş sayfaya giden bağlantı da hata sayılır
+//   node web/build.mjs --index    arama motorlarına açık üretir (noindex kalkar, sitemap.xml + açık robots.txt yazılır)
+//   node web/build.mjs --strict   rotada tanımlı ama henüz üretilmemiş sayfaya giden bağlantı ve
+//                                 redirects.json içinde sayfası henüz üretilmemiş blog hedefi de hata sayılır
 //   node web/build.mjs --base=/alt-yol/   404 sayfasındaki kök-mutlak bağlantıların ön eki (varsayılan "/")
 import { readdir, readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -72,8 +73,14 @@ for (const page of pages) {
   }
   if (byPath.has(page.path)) errors.push(`Aynı path iki kez üretildi: ${page.path} (${byPath.get(page.path).source}, ${page.source})`);
   byPath.set(page.path, page);
+  // Asıl adresi başka sayfa olan yinelenen sayfa (page.canonical) başlık denetimine girmez; hedefi üretilmiş olmalı.
+  if (page.canonical && page.canonical !== page.path) continue;
   if (byTitle.has(page.title)) errors.push(`Aynı <title> iki sayfada: "${page.title}" (${byTitle.get(page.title)}, ${page.path})`);
   byTitle.set(page.title, page.path);
+}
+
+for (const page of pages) {
+  if (page.canonical && !byPath.has(page.canonical)) errors.push(`${page.path}: canonical üretilen bir sayfa değil → ${page.canonical}`);
 }
 
 const declaredRoutes = new Set(Object.values(data.routes));
@@ -160,12 +167,91 @@ for (const [key, photo] of Object.entries(data.photos)) {
   if (photo && !assetPaths.has(photo.src)) errors.push(`data.photos.${key}: dosya yok → ${photo.src}`);
 }
 
+// ---- yönlendirme tablosu (redirects.json) ------------------------------------------------------
+// Tablo veridir; site/ içine yazılmaz. Burada yalnızca tutarlılığı denetlenir:
+// her hedef üretilen bir sayfa olmalı. Blog hedefleri (/blog/…, /post/…) blog sayfaları üretilene kadar
+// bilgi satırıdır, --strict ile hatadır.
+const norm = (p) => {
+  try {
+    return decodeURI(p).normalize('NFC');
+  } catch {
+    return p.normalize('NFC');
+  }
+};
+const generated = new Set([...byPath.keys()].map(norm));
+const redirectStats = { keep: 0, 301: 0, decisions: 0, pending: 0 };
+const redirectsFile = join(ROOT, 'redirects.json');
+if (existsSync(redirectsFile)) {
+  let table = null;
+  try {
+    table = JSON.parse(await readFile(redirectsFile, 'utf8'));
+  } catch (e) {
+    errors.push(`redirects.json okunamadı: ${e.message}`);
+  }
+  const rows = table && Array.isArray(table.redirects) ? table.redirects : [];
+  if (table && !Array.isArray(table.redirects)) errors.push('redirects.json: "redirects" dizisi yok');
+  const froms = new Set();
+  const isBlogPath = (p) => /^\/(blog|post)\//.test(p);
+  for (const r of rows) {
+    const where = `redirects.json: ${r && r.from}`;
+    if (!r || typeof r.from !== 'string' || !r.from.startsWith('/')) {
+      errors.push(`${where}: "from" kök-mutlak bir yol olmalı`);
+      continue;
+    }
+    const from = norm(r.from);
+    if (froms.has(from)) errors.push(`${where}: aynı "from" iki kez yazılmış`);
+    froms.add(from);
+    if (r.kind !== 'keep' && r.kind !== '301') errors.push(`${where}: "kind" yalnızca "keep" ya da "301" olabilir`);
+    if (typeof r.reason !== 'string' || !r.reason.trim()) errors.push(`${where}: "reason" eksik`);
+    if (r.needsDecision && (typeof r.lost !== 'string' || !r.lost.trim())) errors.push(`${where}: needsDecision için "lost" (ne kaybolur) yazılmalı`);
+    if (typeof r.to !== 'string' || !r.to.startsWith('/') || !(r.to.endsWith('/') || r.to.endsWith('.html'))) {
+      errors.push(`${where}: "to" yeni sitedeki bir rota olmalı ("/…/") → ${r.to}`);
+      continue;
+    }
+    const to = norm(r.to);
+    const fromAsRoute = from.endsWith('/') ? from : `${from}/`;
+    if (r.kind === 'keep' && to !== fromAsRoute) errors.push(`${where}: "keep" satırında hedef aynı adres olmalı (${fromAsRoute}) → ${r.to}`);
+    if (r.kind === '301' && generated.has(fromAsRoute)) errors.push(`${where}: bu adreste yeni sitede sayfa var; "301" değil "keep" olmalı`);
+    if (r.kind === 'keep' || r.kind === '301') redirectStats[r.kind] += 1;
+    if (r.needsDecision) redirectStats.decisions += 1;
+    if (generated.has(to)) continue;
+    if (isBlogPath(to)) redirectStats.pending += 1;
+    else errors.push(`${where}: hedef üretilen bir sayfa değil → ${r.to}`);
+  }
+  if (redirectStats.pending) {
+    notices.push(`redirects.json: ${redirectStats.pending} satırın blog hedefi (/blog/…, /post/…) henüz üretilmiyor`);
+  }
+} else {
+  errors.push('redirects.json yok (web/redirects.json)');
+}
+
+// ---- sitemap.xml / robots.txt ------------------------------------------------------------------
+// --index: dizine girebilen bütün sayfalar (noindex olmayanlar, canonical adresleriyle) + açık robots.txt.
+// Önizleme: sitemap yazılmaz, robots.txt her şeyi kapatır.
+const sitemapUrls = [...byPath.values()]
+  .filter((p) => typeof p.path === 'string' && p.path.endsWith('/') && !p.noindex && (!p.canonical || p.canonical === p.path))
+  .map((p) => data.site.baseUrl + encodeURI(p.path))
+  .sort();
+const xmlEsc = (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const extraFiles = new Map();
+if (INDEX) {
+  extraFiles.set(
+    'sitemap.xml',
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map((u) => `<url><loc>${xmlEsc(u)}</loc></url>`).join('\n')}\n</urlset>\n`,
+  );
+  extraFiles.set('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${data.site.baseUrl}/sitemap.xml\n`);
+} else {
+  extraFiles.set('robots.txt', 'User-agent: *\nDisallow: /\n');
+}
+
 // ---- --check: site/ güncel mi? ---------------------------------------------------------------
 // Aynı bayraklarla (--index, --base) üretilmiş site/ ile kaynak karşılaştırılır.
 if (CHECK && !errors.length && existsSync(OUT)) {
   const expected = new Map([...rendered].map(([path, html]) => [fileOf(path).slice(1), html]));
   expected.set('assets/site.css', css);
   expected.set('assets/site.js', js);
+  for (const [rel, content] of extraFiles) expected.set(rel, content);
+  if (!INDEX && existsSync(join(OUT, 'sitemap.xml'))) errors.push('site/ güncel değil: sitemap.xml önizleme üretiminde olmamalı (node web/build.mjs çalıştır)');
   for (const [rel, content] of expected) {
     const file = join(OUT, rel);
     if (!existsSync(file)) errors.push(`site/ güncel değil: ${rel} yok (node web/build.mjs çalıştır)`);
@@ -194,23 +280,25 @@ if (!errors.length && !CHECK) {
   await writeFile(join(OUT, 'assets', 'site.js'), js);
   for (const f of assetFiles) await copyFile(join(SRC, 'assets', f), join(OUT, 'assets', f));
   await writeFile(join(OUT, '.nojekyll'), '');
-  if (INDEX) {
-    const urls = [...byPath.keys()].filter((p) => p.endsWith('/')).sort();
-    await writeFile(
-      join(OUT, 'sitemap.xml'),
-      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${data.site.baseUrl}${u}</loc></url>`).join('\n')}\n</urlset>\n`,
-    );
-    await writeFile(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${data.site.baseUrl}/sitemap.xml\n`);
-  } else {
-    await writeFile(join(OUT, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-  }
+  for (const [rel, content] of extraFiles) await writeFile(join(OUT, rel), content);
 }
 
 // ---- rapor ----------------------------------------------------------------------------------
 const mode = `${CHECK ? 'denetim' : 'üretim'}${INDEX ? ' · index açık' : ' · önizleme (noindex)'}${STRICT ? ' · strict' : ''}`;
 console.log(`csk web · ${mode}`);
 console.log(`  ${pages.length} sayfa · css: ${cssOrder.join(', ')} · ${assetFiles.length} varlık · v=${version}`);
-for (const p of [...byPath.keys()].sort()) console.log(`  ${p}`);
+// blog sayfaları (yüzlerce) tek tek değil sayıyla yazılır
+const isBlogPage = (p) => /^\/(blog|post)\//.test(p);
+for (const p of [...byPath.keys()].filter((p) => !isBlogPage(p)).sort()) console.log(`  ${p}`);
+const blogPaths = [...byPath.keys()].filter(isBlogPage);
+if (blogPaths.length) {
+  const n = (re) => blogPaths.filter((p) => re.test(p)).length;
+  console.log(`  blog: ${n(/^\/post\//)} yazı (/post/…/) · ${n(/^\/blog\/categories\/[^/]+\/$/)} kategori · ${n(/\/sayfa\/\d+\/$/)} devam sayfası (/sayfa/N/)`);
+}
+console.log(
+  `  yönlendirme tablosu: ${redirectStats.keep} aynı adres · ${redirectStats[301]} adet 301 · ${redirectStats.decisions} karar bekliyor` +
+    (INDEX ? ` · sitemap: ${sitemapUrls.length} adres` : ' · sitemap yok (önizleme), robots.txt kapalı'),
+);
 if (notices.length) {
   console.log(`\nBilgi (hata değil; --strict ile hata olur):`);
   for (const n of notices) console.log(`  · ${n}`);
@@ -223,7 +311,7 @@ if (errors.length) {
   process.exit(1);
 }
 if (STRICT && notices.length) {
-  console.error('\n--strict: tanımlı rotaların hepsi üretilmiş olmalı.');
+  console.error('\n--strict: tanımlı rotaların ve yönlendirme hedeflerinin hepsi üretilmiş olmalı.');
   process.exit(1);
 }
 console.log(CHECK ? '\nDenetim temiz.' : `\nTamam → ${OUT}`);
