@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { realpathSync } from 'node:fs';
 import { handleMcp } from './mcp.js';
 import * as research from './research.js';
+import * as discovery from './discovery.js';
 
 export const data = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
 const MAX_BODY = 64 * 1024;
@@ -22,9 +23,9 @@ const ROUTES = {
   '/api/locations': () => ({ reviewed: data.reviewed, hasOwnPool: data.club.hasOwnPool, locations: data.facilities })
 };
 
-function send(res, status, body) {
-  res.writeHead(status, { ...HEADERS, 'Content-Type': 'application/json; charset=utf-8' });
-  res.end(JSON.stringify(body));
+function send(res, status, body, contentType='application/json; charset=utf-8') {
+  res.writeHead(status, { ...HEADERS, 'Content-Type': contentType });
+  res.end(typeof body==='string'?body:JSON.stringify(body));
 }
 
 function readJson(req) {
@@ -69,6 +70,8 @@ async function handleV1(req,res,url) {
   let result;
   if(p==='/api/v1')result=research.manifest();
   else if(p==='/api/v1/benchmarks')result=research.catalog();
+  else if(p==='/api/v1/citations.csl.json')result=discovery.citations();
+  else if(p==='/api/v1/research.jsonld'){res.setHeader('Cache-Control','public, max-age=3600');return send(res,200,discovery.researchGraph(),'application/ld+json; charset=utf-8');}
   else if(p.startsWith('/api/v1/benchmark/'))result=research.benchmark(decodeURIComponent(p.slice('/api/v1/benchmark/'.length)));
   else if(p==='/api/v1/baraj')result=url.searchParams.size?research.baraj(x):research.competitionCatalog();
   else if(p==='/api/v1/institutions')result=research.institutions(x);
@@ -91,7 +94,12 @@ export function createApp() {
       if(++hits>API_LIMIT){res.setHeader('Retry-After',Math.max(1,Math.ceil((60000-Date.now()+windowStart)/1000)));return send(res,429,{error:'rate_limited'});}
     }
     if (req.method === 'OPTIONS') { res.writeHead(204, HEADERS); res.end(); return; }
-    if (path === '/api/v1' || path.startsWith('/api/v1/')) return handleV1(req,res,url);
+    if (path === '/api/v1' || path.startsWith('/api/v1/')) {res.setHeader('Link','</openapi.json>; rel="service-desc"; type="application/json", </llms.txt>; rel="describedby"');return handleV1(req,res,url);}
+    if (path === '/openapi.json' || path === '/llms.txt') {
+      if(req.method!=='GET')return send(res,405,{error:'method_not_allowed'});
+      res.setHeader('Cache-Control','public, max-age=3600');
+      return path==='/openapi.json'?send(res,200,discovery.openapi()):send(res,200,discovery.llmsText(),'text/plain; charset=utf-8');
+    }
     if (path === '/mcp') {
       if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); return; }
       Object.entries(HEADERS).forEach(([k, v]) => res.setHeader(k, v));

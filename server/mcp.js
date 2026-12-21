@@ -9,7 +9,7 @@ const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: 
 const text = value => ({ content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] });
 
 export function createMcpServer(data) {
-  const server = new McpServer({ name: 'cukurambar-mcp', version: '1.1.0' });
+  const server = new McpServer({ name: 'cukurambar-mcp', version: '1.2.0' });
   const tool = (name, description, pick) => server.registerTool(name, { description, annotations: READ_ONLY }, async () => text(pick()));
   tool('get_club_profile', 'Kulübün adı, tescil tarihi, kurucusu, felsefesi ve resmî bağlantıları.', () => ({ club: data.club, links: data.links, reviewed: data.reviewed }));
   tool('list_programs', 'Yaş grupları ve eğitim programları. Ücret içermez.', () => data.programs);
