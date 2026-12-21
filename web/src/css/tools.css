@@ -2,59 +2,149 @@
 .tool-embed {
   border-radius: var(--r-card);
   overflow: hidden;
-  background: var(--c-surface);
 }
 .tool-embed__frame {
   display: block;
   width: 100%;
   border: 0;
-  background: var(--c-surface);
+  background: transparent;
 }
 .post__body .tool-embed,
 .post .tool-embed {
-  margin-block: 1.5rem;
+  margin-block: 24px;
 }
 
+/* ---------- bölüm atlama satırı (yapışkan) ---------- */
+.tool-jump {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-top: 16px;
+  background: color-mix(in srgb, var(--c-bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.tool-jump__inner {
+  display: flex;
+  gap: 8px;
+  padding-block: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.tool-jump__inner::-webkit-scrollbar { display: none; }
+.tool-jump__link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 16px;
+  scroll-snap-align: start;
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--c-green);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.tool-jump__link:hover {
+  border-color: var(--c-green);
+  background: var(--c-green-tint);
+}
+/* atlanan başlık yapışkan satırın altında kalmasın */
+.tool-group,
+#performance-lab,
+.tool-sub__title {
+  scroll-margin-top: 84px;
+}
+
+/* ---------- Performance Lab paneli ---------- */
 .tool-lab {
   display: grid;
-  gap: 1.25rem;
+  gap: 20px;
   align-items: center;
-  padding: 1.5rem;
-  border-radius: var(--r-card);
+  padding: var(--pad-panel);
+  border-radius: var(--r-panel);
   background: var(--c-green-deep);
   color: var(--c-on-green);
 }
+.tool-lab :focus-visible { outline-color: var(--c-on-green); }
+.tool-lab__wave { color: var(--c-on-green-eyebrow); margin-bottom: 14px; }
 .tool-lab .eyebrow { color: var(--c-on-green-eyebrow); }
-.tool-lab p { color: var(--c-on-green-soft); max-width: 60ch; }
+.tool-lab p { color: var(--c-on-green-soft); max-width: 60ch; text-wrap: pretty; }
 .tool-lab__title {
   font-family: var(--font-display);
   font-size: var(--fs-h2-md);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.1;
-  margin: 0.25rem 0 0.75rem;
+  margin: 4px 0 12px;
   color: var(--c-on-green);
 }
-.tool-lab .btn { justify-self: start; }
+.tool-lab .btn { justify-self: stretch; white-space: nowrap; }
 @media (min-width: 768px) {
-  .tool-lab { grid-template-columns: 1fr auto; padding: 2rem 2.25rem; }
+  .tool-lab { grid-template-columns: 1fr auto; gap: 20px 40px; }
+  .tool-lab .btn { justify-self: start; }
 }
 
+/* ---------- araç ızgarası ----------
+   Kart çerçevesizdir: aracın kendi kartı tek kart olarak görünür, başlık üstünde, "Yazıyı oku" altında. */
 .tool-grid {
   display: grid;
-  gap: 1rem;
+  gap: 28px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   align-items: start;
 }
 .tool-card {
   display: grid;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid var(--c-line);
-  border-radius: var(--r-card);
-  background: var(--c-surface);
+  gap: 10px;
+  min-width: 0;
 }
+.tool-card--wide { grid-column: 1 / -1; }
 .tool-card__title {
   margin: 0;
-  font-size: var(--fs-18);
-  line-height: 1.25;
+  padding-inline: 4px;
+  font-size: var(--fs-20);
+  line-height: 1.2;
+  color: var(--c-green);
 }
-.tool-card__more { margin: 0; }
+.tool-card__more { margin: 0; padding-inline: 4px; }
+
+/* teknik sorular: vuruşa göre alt başlık */
+.tool-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tool-sub + .tool-sub { margin-top: 20px; }
+.tool-sub__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-h3);
+  color: var(--c-ink);
+}
+.tool-sub__title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--c-line);
+}
+
+@media (min-width: 768px) {
+  .tool-grid { gap: 36px 24px; }
+}
+
+/* tek kartlı grup (Rehber): geniş ekranda başlık solda, araç sağda */
+@media (min-width: 1024px) {
+  .tool-group--split .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .tool-group--split .tool-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -52,7 +52,7 @@
 }
 
 .legal__title {
-  font-size: var(--fs-28);
+  font-size: var(--fs-h1-doc);
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.02em;
@@ -67,6 +67,11 @@
   color: var(--c-muted);
 }
 
+.legal__body p,
+.legal__body li {
+  text-wrap: pretty;
+}
+
 .legal__body {
   display: flex;
   flex-direction: column;
@@ -79,6 +84,7 @@
 .legal__h2,
 .legal__h3 {
   margin-top: 14px;
+  scroll-margin-top: 16px;
   font-size: var(--fs-20);
   font-weight: 700;
   line-height: 1.25;
@@ -138,11 +144,22 @@
   color: var(--c-green);
 }
 
+.legal__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+}
+
+/* içindekiler yalnızca geniş ekranda (telefonda metin zaten tek sütun) */
+.legal__toc {
+  display: none;
+}
+
 .legal__more {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 24px;
-  max-width: 760px;
   padding-top: 8px;
 }
 
@@ -156,9 +173,21 @@
   text-decoration: none;
 }
 
+/* telefonda kart yok: metin sayfa kenar boşluğunun tamamını kullanır */
+@media (max-width: 599.98px) {
+  .legal__article {
+    padding: 20px 0 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
 @media (min-width: 768px) {
-  .legal__title {
-    font-size: var(--fs-34);
+  .legal__body th:first-child,
+  .legal__body td:first-child {
+    width: 1%;
+    white-space: nowrap;
   }
 
   .legal__body {
@@ -167,5 +196,61 @@
 
   .legal__h2 {
     font-size: var(--fs-22);
+  }
+}
+
+/* geniş ekran: metin solda, yanda yapışkan içindekiler + diğer yasal metin */
+@media (min-width: 1024px) {
+  .legal {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) minmax(220px, 1fr);
+    column-gap: clamp(40px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .legal > .breadcrumb {
+    grid-column: 1 / -1;
+  }
+
+  .legal__side {
+    position: sticky;
+    top: 24px;
+    padding-top: 8px;
+  }
+
+  .legal__toc {
+    display: block;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .legal__toc ol {
+    display: flex;
+    flex-direction: column;
+    border-left: 2px solid var(--c-line);
+  }
+
+  .legal__toc a {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin-left: -2px;
+    padding: 6px 0 6px 16px;
+    border-left: 2px solid transparent;
+    font-size: var(--fs-15);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--c-muted);
+    text-decoration: none;
+  }
+
+  .legal__toc a:hover {
+    border-left-color: var(--c-water);
+    color: var(--c-green);
+  }
+
+  .legal__more {
+    flex-direction: column;
+    padding-top: 0;
   }
 }

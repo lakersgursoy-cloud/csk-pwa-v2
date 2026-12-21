@@ -215,7 +215,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--tap);
   min-height: var(--tap);
   font-size: var(--fs-16);
   font-weight: 600;
@@ -277,7 +276,7 @@
   background: var(--c-surface);
   border-top: 1px solid var(--c-line);
   border-bottom: 1px solid var(--c-line);
-  box-shadow: 0 18px 28px rgb(13 43 31 / 0.12);
+  box-shadow: var(--shadow-menu);
 }
 
 .menu__list {
@@ -436,7 +435,6 @@
 .site-footer__link {
   display: inline-flex;
   align-items: center;
-  min-width: var(--tap);
   min-height: var(--tap);
   font-size: var(--fs-15);
   font-weight: 600;
@@ -450,12 +448,10 @@
   text-underline-offset: 6px;
 }
 
-/* telefonda beş bağlantı 3 + 2 dizilir (tek başına kalan son bağlantı olmasın) */
+/* telefonda bağlantılar satır içi akar (ızgara yok): yedi bağlantıda tek başına kalan sütun boşluğu olmaz */
 @media (max-width: 479.98px) {
   .site-footer__nav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 16px;
+    gap: 0 22px;
   }
 }
 
@@ -594,7 +590,7 @@
 .program-card:hover {
   color: var(--c-ink);
   border-color: var(--c-green);
-  box-shadow: 0 8px 24px rgb(13 43 31 / 0.08);
+  box-shadow: var(--shadow-hover);
 }
 
 .program-card:focus-visible {
@@ -606,7 +602,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 12px;
 }
 
 .program-card__title {
@@ -671,8 +667,7 @@
   width: auto;
   height: 46%;
   max-height: 170px;
-  opacity: 0.16;
-  filter: grayscale(1);
+  opacity: 0.3;
 }
 
 /* ---------- tesis kartı ---------- */
@@ -800,7 +795,8 @@
 
 .promise__value {
   font-family: var(--font-display);
-  font-size: var(--fs-stat);
+  font-size: clamp(1.375rem, 7.2vw, var(--fs-stat)); /* 320 px'te "Ücretsiz özel ders" tek satır */
+  text-wrap: balance;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.05;
@@ -808,6 +804,7 @@
 
 .promise__label {
   font-size: var(--fs-16);
+  text-wrap: balance;
   line-height: 1.4;
   color: var(--c-on-green-soft);
 }
@@ -837,12 +834,16 @@
   .promise__items {
     grid-column: 1 / -1;
     grid-row: 2;
-    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr)); /* tablette 2 + 1 kalmasın */
     gap: 16px;
   }
 
   .promise__item {
     padding: 22px;
+  }
+
+  .promise__value {
+    font-size: clamp(1.5rem, 2.6vw, var(--fs-stat));
   }
 
   .promise__quote {
@@ -1031,6 +1032,11 @@
   .contact__main {
     gap: 20px;
   }
+
+  /* başlıksız panel (/iletisim/): yalnız düğmeler + saatler, daha az iç boşluk */
+  .contact--bare {
+    padding: clamp(20px, 3vw, 36px);
+  }
 }
 
 /* ---------- sayfa yolu ---------- */
@@ -1107,6 +1113,7 @@
 }
 
 .page-hero__lead {
+  max-width: 44ch;
   font-size: var(--fs-hero-lead);
   line-height: 1.55;
   color: var(--c-muted);

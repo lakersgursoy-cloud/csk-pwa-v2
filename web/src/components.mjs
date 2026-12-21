@@ -232,7 +232,8 @@ ${data.hours.map((r) => `<div class="hours__row"><dt>${t(r.label)}</dt><dd>${t(r
  * Açık mavi iletişim paneli: dalga, başlık, cümle, WhatsApp + telefon düğmeleri, yanında saatler kartı.
  * contactBlock({ title = 'İlk dersi birlikte planlayalım.', text = 'Yaşı ve seviyeyi yaz; …',
  *                eyebrow?, waMessage?, waLabel = 'WhatsApp’tan yaz', hoursTitle = 'Saatler',
- *                showHours = true, headingLevel = 2, id? })
+ *                showHours = true, headingLevel = 2, id?,
+ *                heading = true → false: dalga, başlık ve cümle basılmaz (sayfanın h1’i aynı işi görüyorsa; /iletisim/) })
  * `.container.container--panel` içine koy.
  */
 export function contactBlock({
@@ -245,20 +246,22 @@ export function contactBlock({
   showHours = true,
   headingLevel = 2,
   id,
+  heading = true,
 } = {}) {
   const tag = h(headingLevel);
-  return `<div class="contact"${attrs({ id })}>
-<div class="contact__main">
-${wave()}
+  const head = heading ? `${wave()}
 ${eyebrow ? `<p class="eyebrow">${t(eyebrow)}</p>` : ''}
 <${tag} class="contact__title">${t(title)}</${tag}>
 <p class="contact__text">${t(text)}</p>
-<div class="contact__actions">
+` : '';
+  return `<div class="${heading ? 'contact' : 'contact contact--bare'}"${attrs({ id })}>
+<div class="contact__main">
+${head}<div class="contact__actions">
 ${waButton({ message: waMessage, label: waLabel, grow: true })}
 ${phoneButton({ grow: true })}
 </div>
 </div>
-${showHours ? hoursCard({ title: hoursTitle, headingLevel: headingLevel + 1 }) : ''}
+${showHours ? hoursCard({ title: hoursTitle, headingLevel: heading ? headingLevel + 1 : headingLevel }) : ''}
 </div>`;
 }
 

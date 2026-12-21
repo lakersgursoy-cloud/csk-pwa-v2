@@ -13,7 +13,7 @@ ${c.pageHero({
 
 <section class="section section--tight" id="yaz">
 <div class="container container--panel">
-${c.contactBlock()}
+${c.contactBlock({ heading: false })}
 </div>
 </section>
 

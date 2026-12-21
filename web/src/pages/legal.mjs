@@ -20,10 +20,21 @@ export default async function legal({ data, layout, components: c }) {
   // Metindeki e-posta adresi tıklanabilir olur; görünen yazı değişmez.
   const inline = (text) => esc(text).replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => `<a href="mailto:${m}">${m}</a>`);
 
+  // Canlı metinde bazı ara başlıklar düz paragraf olarak duruyor (Gizlilik Politikası). Sözcükler aynen kalır;
+  // yalnızca görünümleri kardeş başlıklarla aynı olsun diye h2 olarak basılır. JSON'a dokunulmaz.
+  const HEADINGS = new Set(['Kapsam ve iletişim', 'Çocuk sporcular', 'Saklama, düzeltme ve silme talepleri', 'Güvenlik ve güncellemeler']);
+  const slug = (text) => text.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const h2 = (text) => `<h2 class="legal__h2" id="${slug(text)}">${inline(text)}</h2>`;
+
   const block = (b) => {
     const lines = b.lines || [b.text];
     if (b.role === 'updated') return `<p class="legal__updated">${inline(b.text)}</p>`;
-    if (b.type === 'h2') return `<h2 class="legal__h2">${inline(b.text)}</h2>`;
+    if (b.type === 'h2') return h2(b.text);
+    if (b.type === 'p' && HEADINGS.has(lines[0])) {
+      const rest = lines.slice(1);
+      return [h2(lines[0]), rest.length ? `<p>${rest.map(inline).join('<br>\n')}</p>` : ''].filter(Boolean).join('\n');
+    }
     if (b.type === 'h3') return `<h3 class="legal__h3">${inline(b.text)}</h3>`;
     if (b.type === 'p') return `<p>${lines.map(inline).join('<br>\n')}</p>`;
     if (b.type === 'li') return `<ul><li>${lines.map(inline).join('<br>\n')}</li></ul>`;
@@ -46,6 +57,9 @@ ${rows.map((r) => `<tr>${r.map((cell, i) => (i === 0 && cell.strong ? `<th scope
     const updated = doc.blocks.filter((b) => b.role === 'updated');
     const body = doc.blocks.filter((b) => b.role !== 'updated');
     const other = legalNav.filter((l) => l.path !== nav.path);
+    // Geniş ekranda yandaki içindekiler: metnin kendi başlıkları (yeni sözcük yok).
+    const toc = body.filter((b) => b.type === 'h2' || (b.type === 'p' && HEADINGS.has((b.lines || [b.text])[0])))
+      .map((b) => (b.lines || [b.text])[0]);
     const html = `
 <section class="section section--crumb">
 <div class="container legal">
@@ -53,15 +67,21 @@ ${c.breadcrumb([{ label: 'Ana sayfa', path: routes.home }, { label: nav.label }]
 <article class="legal__article">
 <header class="legal__head">
 <p class="eyebrow">Yasal metin</p>
-<h1 class="legal__title">${esc(doc.title)}</h1>
+<h1 class="legal__title">${esc(doc.title).replace(' — ', '&nbsp;— ').replace('Web Sitesi', 'Web&nbsp;Sitesi')}</h1>
+${c.wave()}
 ${[...updated.map(block), dates.length ? `<p class="legal__updated">${esc(dates.join(' · '))}</p>` : ''].filter(Boolean).join('\n')}
 </header>
 <div class="legal__body">
 ${body.map(block).join('\n')}
 </div>
 </article>
-<aside class="legal__more" aria-label="Diğer yasal metin">
-${other.map((l) => `<a class="legal__more-link" href="${l.path}">${layout.icon('arrow')}<span>${esc(l.label)}</span></a>`).join('\n')}
+<aside class="legal__side">
+${toc.length > 2 ? `<nav class="legal__toc" aria-label="Bölümler"><ol>
+${toc.map((x) => `<li><a href="#${slug(x)}">${esc(x)}</a></li>`).join('\n')}
+</ol></nav>` : ''}
+<nav class="legal__more" aria-label="Diğer yasal metin">
+${other.map((l) => `<a class="legal__more-link" href="${l.path}"><span>${esc(l.label)}</span>${layout.icon('arrow')}</a>`).join('\n')}
+</nav>
 </aside>
 </div>
 </section>

@@ -8,8 +8,8 @@ export default function notFound({ data, layout, components: c }) {
 ${c.wave()}
 <p class="lead">Adres değişmiş ya da yanlış yazılmış olabilir. Ana sayfadan devam et ya da bize yaz; birlikte bulalım.</p>
 <div class="notfound__actions">
-${c.button({ href: data.routes.home, label: 'Ana sayfaya dön' })}
-${c.waButton({ variant: 'outline' })}
+${c.waButton({ grow: true })}
+${c.button({ href: data.routes.home, label: 'Ana sayfaya dön', variant: 'outline', grow: true })}
 </div>
 </div>
 </section>

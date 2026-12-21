@@ -24,16 +24,31 @@ export default async function toolsPage({ data, layout, components: c }) {
   const { site, routes } = data;
   const { tools } = await manifest();
   const live = (slug) => `${site.baseUrl}/post/${encodeURI(slug)}`;
+  // Sıra: önce "nereden başlamalı", sonra hesaplayıcılar, en sonda teknik sorular (vuruşa göre iki alt başlık).
   const groups = [
+    { id: 'rehber', key: 'rehber', title: 'Rehber', lead: 'Ne üzerinde çalışmak istediğini seç; ilgili yazıya git.', split: true },
     { id: 'hesaplayicilar', key: 'hesap', title: 'Hesaplayıcılar', lead: 'Kulaç, tempo, SWOLF, baraj ve deneme karşılaştırmaları. Örnek değerleri değiştir; veriler kaydedilmez.' },
-    { id: 'teknik-sorular', key: 'soru', title: 'Teknik sorular', lead: 'Serbest ve sırtüstü için kısa sorular: bir yanıt seç, nedenini gör.' },
-    { id: 'rehber', key: 'rehber', title: 'Rehber', lead: 'Ne üzerinde çalışmak istediğini seç; ilgili yazıya git.' },
+    {
+      id: 'teknik-sorular', key: 'soru', title: 'Teknik sorular', lead: 'Serbest ve sırtüstü için kısa sorular: bir yanıt seç, nedenini gör.',
+      sub: [{ id: 'teknik-serbest', stroke: 'serbest', title: 'Serbest stil' }, { id: 'teknik-sirtustu', stroke: 'sirtustu', title: 'Sırtüstü' }],
+    },
   ];
-  const card = (tool) => `<article class="tool-card">
-<h3 class="tool-card__title">${c.esc(tool.title)}</h3>
+  const jump = [
+    { href: '#performance-lab', label: 'Performance Lab' },
+    { href: '#rehber', label: 'Nereden başlamalı?' },
+    { href: '#hesaplayicilar', label: 'Hesaplayıcılar' },
+    { href: '#teknik-serbest', label: 'Serbest' },
+    { href: '#teknik-sirtustu', label: 'Sırtüstü' },
+  ];
+  // Büyük araçlar ("size": "wide") ızgarada tam satır kaplar; manifestte grubun sonunda dururlar.
+  const card = (tool, level = 3) => `<article class="tool-card${tool.size === 'wide' ? ' tool-card--wide' : ''}">
+<h${level} class="tool-card__title">${c.esc(tool.title)}</h${level}>
 ${toolFrame(tool, layout)}
 <p class="tool-card__more">${c.arrowLink({ href: live(tool.post), label: 'Yazıyı oku' })}</p>
 </article>`;
+  const grid = (list, level) => `<div class="tool-grid">
+${list.map((x) => card(x, level)).join('\n')}
+</div>`;
 
   const html = `
 <section class="section section--crumb">
@@ -45,28 +60,42 @@ ${c.pageHero({
 })}
 </section>
 
+<nav class="tool-jump" aria-label="Bölümler">
+<div class="container tool-jump__inner">
+${jump.map((j) => `<a class="tool-jump__link" href="${j.href}">${c.esc(j.label)}</a>`).join('\n')}
+</div>
+</nav>
+
 <section class="section section--tight" id="performance-lab">
-<div class="container">
+<div class="container container--panel">
 <div class="tool-lab">
 <div class="tool-lab__text">
+${c.wave({ className: 'tool-lab__wave' })}
 <p class="eyebrow">18 araç · TR / EN</p>
 <h2 class="tool-lab__title">ÇSK Performance Lab</h2>
 <p>Tempo ve split, CSS, kulaç verimliliği, bayrak takımı, antrenman yükü, start, dönüş ve sualtı analizi, TYF baraj takibi, yarış stratejisi ve daha fazlası. Örnekler kurgusaldır.</p>
 </div>
-${c.button({ href: '/assets/performance-lab.html', label: 'Performance Lab’ı aç', icon: 'arrow' })}
+${c.button({ href: '/assets/performance-lab.html', label: 'Performance Lab’ı aç', variant: 'light' })}
 </div>
 </div>
 </section>
 ${groups.map((g) => {
   const list = tools.filter((x) => x.group === g.key);
   if (!list.length) return '';
+  const body = g.sub
+    ? g.sub.map((s) => {
+      const part = list.filter((x) => x.stroke === s.stroke);
+      return part.length ? `<div class="tool-sub">
+<h3 class="tool-sub__title" id="${s.id}">${c.esc(s.title)}</h3>
+${grid(part, 4)}
+</div>` : '';
+    }).join('\n')
+    : grid(list, 3);
   return `
-<section class="section section--tight" id="${g.id}">
+<section class="section tool-group${g.split ? ' tool-group--split' : ''}" id="${g.id}">
 <div class="container stack">
 ${c.sectionHead({ title: g.title, lead: g.lead, size: 'md' })}
-<div class="tool-grid">
-${list.map(card).join('\n')}
-</div>
+${body}
 </div>
 </section>`;
 }).join('\n')}

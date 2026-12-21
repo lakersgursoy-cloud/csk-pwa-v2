@@ -93,9 +93,14 @@ ${c.pageHero({ crumbs: [{ label: 'Ana sayfa', path: routes.home }, { label: 'Blo
 </section>
 
 <section class="section section--tight">
-<div class="container stack">
-<p>${c.arrowLink({ href: live, label: 'Yazıları canlı sitede oku' })}</p>
-<p>${c.arrowLink({ href: routes.araclar, label: 'Yüzme araçlarını aç' })}</p>
+<div class="container">
+<div class="blog-empty">
+<img class="blog-empty__mark" src="${site.crestSmall.src}" alt="" width="${site.crestSmall.width}" height="${site.crestSmall.height}">
+<div class="blog-empty__actions">
+${c.button({ href: live, label: 'Yazıları canlı sitede oku' })}
+${c.button({ href: routes.araclar, label: 'Yüzme araçlarını aç', variant: 'outline' })}
+</div>
+</div>
 </div>
 </section>
 
@@ -186,10 +191,10 @@ async function buildBlog({ data, layout, components: c }) {
     if (embed.type === 'html' && tool) return toolFrame(tool, layout);
     if (embed.type === 'html' && HTML_EMBED_YOUTUBE[post.slug]) embed = { type: 'youtube', id: HTML_EMBED_YOUTUBE[post.slug] };
     if (embed.type === 'youtube') {
-      return `<p class="post__link"><a href="https://www.youtube.com/watch?v=${esc(embed.id)}" rel="noopener">${layout.icon('arrow')}<span>Videoyu YouTube’da izle</span></a></p>`;
+      return `<p class="post__link"><a href="https://www.youtube.com/watch?v=${esc(embed.id)}" rel="noopener"><span>Videoyu YouTube’da izle</span>${layout.icon('arrow')}</a></p>`;
     }
     if (embed.type === 'video' && embed.src) {
-      return `<p class="post__link"><a href="${esc(embed.src)}" rel="noopener">${layout.icon('arrow')}<span>Videoyu aç</span></a></p>`;
+      return `<p class="post__link"><a href="${esc(embed.src)}" rel="noopener"><span>Videoyu aç</span>${layout.icon('arrow')}</a></p>`;
     }
     return ''; // aracı bilinmeyen Wix "html" gömmesi: aktarılamadı
   }
@@ -209,7 +214,7 @@ async function buildBlog({ data, layout, components: c }) {
       return to ? `<a href="${esc(to)}">${inner}</a>` : inner;
     });
     // tek bağlantılı paragraf (canlıdaki düğme)
-    html = html.replace(/<p>(<a [^>]*>)((?:(?!<\/a>)[\s\S])*)<\/a><\/p>/g, (_, open, inner) => `<p class="post__link">${open}${layout.icon('arrow')}<span>${inner}</span></a></p>`);
+    html = html.replace(/<p>(<a [^>]*>)((?:(?!<\/a>)[\s\S])*)<\/a><\/p>/g, (_, open, inner) => `<p class="post__link">${open}<span>${inner}</span>${layout.icon('arrow')}</a></p>`);
     // tablo kendi kutusunda yana kayar; üç ve daha çok sütunlu olan dar ekranda sıkışmaz (--wide).
     // Kutunun adı sayfada tekil olsun diye birden çok tablo varsa numaralanır ("Tablo 1", "Tablo 2"…).
     const tableCount = (html.match(/<table>/g) || []).length;

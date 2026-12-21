@@ -38,6 +38,7 @@
 }
 
 .home-hero__lead {
+  max-width: 44ch;
   font-size: var(--fs-hero-lead);
   line-height: 1.55;
   color: var(--c-muted);

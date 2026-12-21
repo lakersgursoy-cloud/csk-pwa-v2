@@ -97,7 +97,7 @@
 
 .post-card:hover {
   border-color: var(--c-green);
-  box-shadow: 0 8px 24px rgb(13 43 31 / 0.08);
+  box-shadow: var(--shadow-hover);
 }
 
 .post-card__img {
@@ -467,7 +467,11 @@ a.pager__step:hover {
 .post__link .icon {
   flex-shrink: 0;
   margin-top: 2px;
-  color: var(--c-water);
+  transition: transform 0.15s ease;
+}
+
+.post__link a:hover .icon {
+  transform: translateX(3px);
 }
 
 .post__body .post__link + .post__link {
@@ -658,5 +662,42 @@ a.pager__step:hover {
   .post__aside {
     position: sticky;
     top: 24px;
+  }
+}
+
+/* ---------- içerik depoda yokken: tek bilgi paneli (arma + iki düğme) ---------- */
+.blog-empty {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  padding: var(--pad-panel);
+  border-radius: var(--r-card);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+
+.blog-empty__mark {
+  width: auto;
+  height: 56px;
+}
+
+.blog-empty__actions {
+  display: grid;
+  gap: 10px;
+  justify-self: stretch;
+}
+
+@media (min-width: 600px) {
+  .blog-empty {
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: start;
+    gap: 24px;
+    width: fit-content;
+  }
+
+  .blog-empty__actions {
+    grid-template-columns: auto auto;
+    justify-content: start;
   }
 }
