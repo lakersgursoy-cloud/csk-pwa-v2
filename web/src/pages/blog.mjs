@@ -10,6 +10,7 @@
 //   - yalnızca tek bağlantıdan oluşan paragraf (canlıdaki düğme) oklu bağlantı görünümü alır
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { toolForPost, toolFrame } from './tools.mjs';
 
 const CONTENT = new URL('../content/', import.meta.url);
 const readJson = async (rel) => JSON.parse(await readFile(new URL(rel, CONTENT), 'utf8'));
@@ -23,6 +24,8 @@ const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz'
 const CANONICAL_PAGE = {
   'çukurambar-spor-kulübü-web-sitesi-gizlilik-ve-kvkk-bilgilendirmesi': '/kvkk/',
 };
+// Wix "html" gömmesi olarak eklenmiş YouTube videoları (canlıda iframe; burada bağlantı).
+const HTML_EMBED_YOUTUBE = { 'yuzmede-motivasyon-dopamin': 'y24yLdJWWDs' };
 // Türkçe olmayan yazılar (JSON'da dil alanı yok).
 const LANGS = {
   'durus-al-sibaha-fi-ankara': { lang: 'ar', dir: 'rtl' },
@@ -92,6 +95,7 @@ ${c.pageHero({ crumbs: [{ label: 'Ana sayfa', path: routes.home }, { label: 'Blo
 <section class="section section--tight">
 <div class="container stack">
 <p>${c.arrowLink({ href: live, label: 'Yazıları canlı sitede oku' })}</p>
+<p>${c.arrowLink({ href: routes.araclar, label: 'Yüzme araçlarını aç' })}</p>
 </div>
 </section>
 
@@ -175,20 +179,24 @@ async function buildBlog({ data, layout, components: c }) {
   };
 
   // ---- gövde ----------------------------------------------------------------------------------
-  function embedHtml(embed) {
+  function embedHtml(embed, tool, post) {
     if (!embed) return '';
+    // Wix "html" gömmesi: içeriği canlı sayfanın HTML'inde yok; ÇSK Lab aracıysa depodaki kopyası gösterilir
+    // (src/content/araclar.json, src/pages/tools.mjs). YouTube'a giden gömmeler bağlantıya döner.
+    if (embed.type === 'html' && tool) return toolFrame(tool, layout);
+    if (embed.type === 'html' && HTML_EMBED_YOUTUBE[post.slug]) embed = { type: 'youtube', id: HTML_EMBED_YOUTUBE[post.slug] };
     if (embed.type === 'youtube') {
       return `<p class="post__link"><a href="https://www.youtube.com/watch?v=${esc(embed.id)}" rel="noopener">${layout.icon('arrow')}<span>Videoyu YouTube’da izle</span></a></p>`;
     }
     if (embed.type === 'video' && embed.src) {
       return `<p class="post__link"><a href="${esc(embed.src)}" rel="noopener">${layout.icon('arrow')}<span>Videoyu aç</span></a></p>`;
     }
-    return ''; // Wix "html" gömmeleri: içeriği canlı sayfanın HTML'inde yok, aktarılamadı
+    return ''; // aracı bilinmeyen Wix "html" gömmesi: aktarılamadı
   }
 
-  function bodyHtml(post) {
+  function bodyHtml(post, tool) {
     let html = post.body;
-    html = html.replace(/<!--embed:(\d+)-->/g, (_, n) => embedHtml(post.embeds[Number(n)]));
+    html = html.replace(/<!--embed:(\d+)-->/g, (_, n) => embedHtml(post.embeds[Number(n)], tool, post));
     html = html.replace(/<img\b[^>]*>/g, (tag) => {
       const src = /\ssrc="([^"]*)"/.exec(tag)[1];
       const alt = (/\salt="([^"]*)"/.exec(tag) || [, ''])[1];
@@ -330,6 +338,7 @@ ${c.contactBlock()}
   }
 
   for (const post of posts.values()) {
+    const tool = await toolForPost(post.slug);
     const path = postPath(post.slug);
     const cover = coverOf(post);
     const first = post.categories[0];
@@ -384,7 +393,7 @@ ${c.wave()}
 <div class="container post__layout">
 <div class="post__main">
 ${cover && !cover.inBody ? `<figure class="post__cover${cover.height > cover.width ? ' post__cover--tall' : ''}"><img src="${cover.src}" alt="${esc(cover.alt)}" width="${cover.width}" height="${cover.height}" decoding="async"></figure>\n` : ''}<div class="post__body"${langAttrs(post.slug)}>
-${bodyHtml(post)}
+${bodyHtml(post, tool)}
 </div>
 </div>
 <aside class="post__aside" aria-label="Blog kategorileri">

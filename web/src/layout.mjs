@@ -105,8 +105,9 @@ function brand() {
 </a>`;
 }
 
-function navLinks(section, className) {
+function navLinks(section, className, { desktop = false } = {}) {
   return nav
+    .filter((item) => !desktop || item.desktop !== false)
     .map((item) => `<a class="${className}" href="${item.path}"${item.section === section ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`)
     .join('\n');
 }
@@ -120,7 +121,7 @@ export function siteHeader({ section = 'none', waMessage } = {}) {
 <div class="container site-header__inner">
 ${brand()}
 <nav class="site-nav" aria-label="Ana menü">
-${navLinks(section, 'site-nav__link')}
+${navLinks(section, 'site-nav__link', { desktop: true })}
 </nav>
 <div class="site-header__actions">
 <a class="site-header__phone" href="${telLink()}" title="${esc(site.phoneDisplay)}">${icon('phone', { size: 18 })}<span>Ara: ${esc(site.phoneDisplay)}</span></a>

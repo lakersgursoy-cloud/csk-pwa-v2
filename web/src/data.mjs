@@ -7,7 +7,7 @@
 //               slogan, sloganLines[2], motto, lines{herSeviye, herKulac, yerYesil, tekArma},
 //               since{year, lessons, club}, footerNote, defaultDescription, crest{src,width,height}, crestSmall{…} }
 // routes      { home, programlar, minikler, … notFound }  → kök-mutlak yol ("/programlar/")
-// nav         [{ label, path, section }]            üst ve alt menü; section = sayfa nesnesindeki `section`
+// nav         [{ label, path, section, desktop? }]  üst ve alt menü (desktop:false → masaüstü üst bantta yok); section = sayfa nesnesindeki `section`
 // legalNav    [{ label, path, section }]            alt banttaki yasal metin bağlantıları
 // photos      { anahtar: null | { src, width, height, alt } }   null = fotoğraf henüz yok
 // messages    { anahtar: "WhatsApp'a ön-dolu mesaj" }           layout.waLink(mesaj) ile bağlantıya çevrilir
@@ -76,18 +76,20 @@ export const routes = {
   sogutozu: '/tesisler/sogutozu/',
   kulup: '/kulup/',
   iletisim: '/iletisim/',
+  araclar: '/araclar/',
   blog: '/blog/', // canlı sitedeki adresle aynı; yazılar /post/<slug>/, kategoriler /blog/categories/<slug>/
   gizlilik: '/privacy-policy/', // canlı sitedeki adresle aynı
   kvkk: '/kvkk/',
   notFound: '/404.html',
 };
 
-// section değerleri: 'home' | 'programlar' | 'tesisler' | 'takim' | 'kulup' | 'blog' | 'iletisim' | 'none'
+// section değerleri: 'home' | 'programlar' | 'tesisler' | 'takim' | 'kulup' | 'araclar' | 'blog' | 'iletisim' | 'none'
 export const nav = [
   { label: 'Programlar', path: routes.programlar, section: 'programlar' },
   { label: 'Tesisler', path: routes.tesisler, section: 'tesisler' },
   { label: 'Yarış takımı', path: routes.yarisTakimi, section: 'takim' },
   { label: 'Kulüp', path: routes.kulup, section: 'kulup' },
+  { label: 'Araçlar', path: routes.araclar, section: 'araclar', desktop: false }, // üst bantta yer yok (≥1280'de iki satıra iter); menü ve alt bantta var
   { label: 'Blog', path: routes.blog, section: 'blog' },
   { label: 'İletişim', path: routes.iletisim, section: 'iletisim' },
 ];

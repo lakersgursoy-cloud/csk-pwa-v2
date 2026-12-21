@@ -1,0 +1,335 @@
+{
+ "about": "Canlı blog yazılarındaki ÇSK Lab araçları (Wix \"html\" gömmeleri). Her biri src/assets/<file> içinde kendi başına çalışan bir HTML belgesidir; yazıda ve /araclar/ sayfasında sandbox iframe ile gösterilir. Yükseklik: araç belgesi postMessage({cskEmbedHeight}) ile bildirir; height ilk çizim içindir (phone: 340 px, wide: 680 px genişlikte ölçüldü). Kaynak: canlı site, 21 Aralık 2026.",
+ "tools": [
+  {
+   "post": "25-metrede-kac-kulac-atilmali",
+   "file": "arac-25-metrede-kac-kulac-atilmali.html",
+   "title": "Kulaç sayısı",
+   "group": "hesap",
+   "no": 16,
+   "height": {
+    "phone": 447,
+    "wide": 434
+   }
+  },
+  {
+   "post": "kulac-temposu-hesaplama",
+   "file": "arac-kulac-temposu-hesaplama.html",
+   "title": "Kulaç temposu",
+   "group": "hesap",
+   "no": 17,
+   "height": {
+    "phone": 376,
+    "wide": 361
+   }
+  },
+  {
+   "post": "swolf-nedir-nasil-hesaplanir",
+   "file": "arac-swolf-nedir-nasil-hesaplanir.html",
+   "title": "SWOLF",
+   "group": "hesap",
+   "no": 18,
+   "height": {
+    "phone": 375,
+    "wide": 360
+   }
+  },
+  {
+   "post": "daha-az-kulacla-daha-hizli-yuzme",
+   "file": "arac-daha-az-kulacla-daha-hizli-yuzme.html",
+   "title": "Hız ve verim",
+   "group": "hesap",
+   "no": 20,
+   "height": {
+    "phone": 464,
+    "wide": 432
+   }
+  },
+  {
+   "post": "25-metre-en-iyi-derece-ve-bes-deneme-ortalamasi",
+   "file": "arac-25-metre-en-iyi-derece-ve-bes-deneme-ortalamasi.html",
+   "title": "Beş denemeni karşılaştır",
+   "group": "hesap",
+   "no": null,
+   "height": {
+    "phone": 507,
+    "wide": 450
+   }
+  },
+  {
+   "post": "yuzme-performans-lab-ankara",
+   "file": "arac-yuzme-performans-lab-ankara.html",
+   "title": "ÇSK Performance Lab – Anonim Demo",
+   "group": "hesap",
+   "no": null,
+   "height": {
+    "phone": 1168,
+    "wide": 958
+   }
+  },
+  {
+   "post": "yüzme-baraj-hesaplayıcı-ve-yaş-kategorisi-bulucu-ücretsiz-araçlar",
+   "file": "arac-yuzme-baraj-hesaplayici-ve-yas-kategorisi-bulucu-ucretsiz-ar.html",
+   "title": "ÇSK Yüzme Performans ve Baraj Araçları",
+   "group": "hesap",
+   "no": null,
+   "height": {
+    "phone": 1645,
+    "wide": 1093
+   }
+  },
+  {
+   "post": "sirtustu-ilk-ve-ikinci-25-metre-ara-zaman-analizi",
+   "file": "arac-sirtustu-ilk-ve-ikinci-25-metre-ara-zaman-analizi.html",
+   "title": "İki boy arasındaki farkı bul",
+   "group": "hesap",
+   "no": null,
+   "height": {
+    "phone": 400,
+    "wide": 397
+   }
+  },
+  {
+   "post": "performans-lab",
+   "file": "arac-performans-lab.html",
+   "title": "Başlangıç",
+   "group": "rehber",
+   "no": null,
+   "height": {
+    "phone": 426,
+    "wide": 404
+   }
+  },
+  {
+   "post": "serbest-stilde-dogru-kulac-nasil-atilir",
+   "file": "arac-serbest-stilde-dogru-kulac-nasil-atilir.html",
+   "title": "Kulaç tekniği",
+   "group": "soru",
+   "no": 1,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "serbest-stil-el-suya-giris",
+   "file": "arac-serbest-stil-el-suya-giris.html",
+   "title": "El girişi",
+   "group": "soru",
+   "no": 2,
+   "height": {
+    "phone": 254,
+    "wide": 268
+   }
+  },
+  {
+   "post": "serbest-stilde-su-tutusu-yuksek-dirsek",
+   "file": "arac-serbest-stilde-su-tutusu-yuksek-dirsek.html",
+   "title": "Su tutuşu",
+   "group": "soru",
+   "no": 3,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "serbest-yuzmede-omuz-kalca-rotasyonu",
+   "file": "arac-serbest-yuzmede-omuz-kalca-rotasyonu.html",
+   "title": "Gövde dönüşü",
+   "group": "soru",
+   "no": 4,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "serbest-stilde-kol-toparlanma",
+   "file": "arac-serbest-stilde-kol-toparlanma.html",
+   "title": "Kolun geri gelişi",
+   "group": "soru",
+   "no": 5,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "serbest-yuzmede-nasil-nefes-alinir",
+   "file": "arac-serbest-yuzmede-nasil-nefes-alinir.html",
+   "title": "Nefes alma",
+   "group": "soru",
+   "no": 6,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "yuzmede-suya-nefes-verme",
+   "file": "arac-yuzmede-suya-nefes-verme.html",
+   "title": "Suda nefes verme",
+   "group": "soru",
+   "no": 7,
+   "height": {
+    "phone": 233,
+    "wide": 268
+   }
+  },
+  {
+   "post": "nefes-alirken-on-kolun-dusmesi",
+   "file": "arac-nefes-alirken-on-kolun-dusmesi.html",
+   "title": "Öndeki kol",
+   "group": "soru",
+   "no": 8,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "iki-mi-uc-kulacta-bir-mi-nefes",
+   "file": "arac-iki-mi-uc-kulacta-bir-mi-nefes.html",
+   "title": "Nefes sıklığı",
+   "group": "soru",
+   "no": 9,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "serbest-yuzerken-yana-sapma",
+   "file": "arac-serbest-yuzerken-yana-sapma.html",
+   "title": "Yana sapma",
+   "group": "soru",
+   "no": 10,
+   "height": {
+    "phone": 233,
+    "wide": 268
+   }
+  },
+  {
+   "post": "yuzerken-bacaklar-neden-batar",
+   "file": "arac-yuzerken-bacaklar-neden-batar.html",
+   "title": "Bacak dengesi",
+   "group": "soru",
+   "no": 11,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "serbest-stil-ayak-vurusu",
+   "file": "arac-serbest-stil-ayak-vurusu.html",
+   "title": "Ayak vuruşu",
+   "group": "soru",
+   "no": 12,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "iki-dort-alti-ayak-vurusu",
+   "file": "arac-iki-dort-alti-ayak-vurusu.html",
+   "title": "Vuruş sayısı",
+   "group": "soru",
+   "no": 13,
+   "height": {
+    "phone": 233,
+    "wide": 268
+   }
+  },
+  {
+   "post": "ayak-vurusunda-dizleri-fazla-bukme",
+   "file": "arac-ayak-vurusunda-dizleri-fazla-bukme.html",
+   "title": "Diz hareketi",
+   "group": "soru",
+   "no": 14,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "ayak-vuruyorum-ama-ilerleyemiyorum",
+   "file": "arac-ayak-vuruyorum-ama-ilerleyemiyorum.html",
+   "title": "Ayakla ilerleme",
+   "group": "soru",
+   "no": 15,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "25-metre-yuzunce-neden-yoruluyorum",
+   "file": "arac-25-metre-yuzunce-neden-yoruluyorum.html",
+   "title": "Efor kontrolü",
+   "group": "soru",
+   "no": 19,
+   "height": {
+    "phone": 233,
+    "wide": 268
+   }
+  },
+  {
+   "post": "sirtustu-yuzme-nasil-ogrenilir",
+   "file": "arac-sirtustu-yuzme-nasil-ogrenilir.html",
+   "title": "Sırtüstüne giriş",
+   "group": "soru",
+   "no": 21,
+   "height": {
+    "phone": 233,
+    "wide": 268
+   }
+  },
+  {
+   "post": "sirtustu-yuzerken-kalca-neden-batar",
+   "file": "arac-sirtustu-yuzerken-kalca-neden-batar.html",
+   "title": "Kalça dengesi",
+   "group": "soru",
+   "no": 22,
+   "height": {
+    "phone": 233,
+    "wide": 268
+   }
+  },
+  {
+   "post": "sirtustunde-el-suya-girisi",
+   "file": "arac-sirtustunde-el-suya-girisi.html",
+   "title": "El girişi",
+   "group": "soru",
+   "no": 23,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "sirtustu-ayak-vurusu",
+   "file": "arac-sirtustu-ayak-vurusu.html",
+   "title": "Ayak ritmi",
+   "group": "soru",
+   "no": 24,
+   "height": {
+    "phone": 233,
+    "wide": 242
+   }
+  },
+  {
+   "post": "sirtustu-yuzerken-duz-gitme",
+   "file": "arac-sirtustu-yuzerken-duz-gitme.html",
+   "title": "Düz yüzme",
+   "group": "soru",
+   "no": 25,
+   "height": {
+    "phone": 233,
+    "wide": 268
+   }
+  }
+ ]
+}

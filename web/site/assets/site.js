@@ -37,3 +37,19 @@
     else if (wide.addListener) wide.addListener(onChange);
   }
 })();
+
+// ÇSK Lab araçları (/araclar/ ve blog yazıları): araç belgesi kendi yüksekliğini postMessage ile bildirir;
+// iframe o yüksekliğe getirilir. Yalnızca sayfadaki araç iframe'lerinden gelen sayı kabul edilir.
+(function () {
+  window.addEventListener('message', function (e) {
+    var h = e.data && e.data.cskEmbedHeight;
+    if (typeof h !== 'number' || !isFinite(h)) return;
+    var frames = document.querySelectorAll('iframe[data-tool-frame]');
+    for (var i = 0; i < frames.length; i++) {
+      if (frames[i].contentWindow === e.source) {
+        frames[i].height = String(Math.max(120, Math.min(4000, Math.ceil(h))));
+        return;
+      }
+    }
+  });
+})();

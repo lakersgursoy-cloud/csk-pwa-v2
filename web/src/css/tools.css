@@ -1,0 +1,60 @@
+/* tools.css — /araclar/ sayfası ve blog yazısındaki ÇSK Lab araçları (src/pages/tools.mjs). */
+.tool-embed {
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--c-surface);
+}
+.tool-embed__frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--c-surface);
+}
+.post__body .tool-embed,
+.post .tool-embed {
+  margin-block: 1.5rem;
+}
+
+.tool-lab {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.5rem;
+  border-radius: var(--r-card);
+  background: var(--c-green-deep);
+  color: var(--c-on-green);
+}
+.tool-lab .eyebrow { color: var(--c-on-green-eyebrow); }
+.tool-lab p { color: var(--c-on-green-soft); max-width: 60ch; }
+.tool-lab__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2-md);
+  line-height: 1.1;
+  margin: 0.25rem 0 0.75rem;
+  color: var(--c-on-green);
+}
+.tool-lab .btn { justify-self: start; }
+@media (min-width: 768px) {
+  .tool-lab { grid-template-columns: 1fr auto; padding: 2rem 2.25rem; }
+}
+
+.tool-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+}
+.tool-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card);
+  background: var(--c-surface);
+}
+.tool-card__title {
+  margin: 0;
+  font-size: var(--fs-18);
+  line-height: 1.25;
+}
+.tool-card__more { margin: 0; }

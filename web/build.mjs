@@ -261,7 +261,7 @@ if (CHECK && !errors.length && existsSync(OUT)) {
     for (const e of await readdir(join(OUT, dir), { withFileTypes: true })) {
       const rel = `${pre}${e.name}`;
       if (e.isDirectory()) await walk(join(dir, e.name), `${rel}/`);
-      else if (rel.endsWith('.html') && !expected.has(rel)) errors.push(`site/ güncel değil: ${rel} artık üretilmiyor`);
+      else if (rel.endsWith('.html') && !expected.has(rel) && !(rel.startsWith('assets/') && assetFiles.includes(rel.slice(7)))) errors.push(`site/ güncel değil: ${rel} artık üretilmiyor`);
     }
   };
   await walk('');

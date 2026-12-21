@@ -190,6 +190,20 @@ Yayından önce:
 - [ ] Ücret, takvim ve "çevrim içi randevu" anlatan yazılar yeni sitenin kararlarıyla (ücret rakamı yok, çevrim içi
       randevu yok) çelişebilir; kulüp bu yazıları gözden geçirdi.
 
+## Araçlar (ÇSK Lab)
+
+`/araclar/` sayfası (`src/pages/tools.mjs`, `src/css/tools.css`) iki şeyi gösterir:
+
+- **ÇSK Performance Lab** — `src/assets/performance-lab.html`: canlıdaki Performance Lab sayfasının kopyası
+  (18 araç, TR/EN; tek dosya, dış kaynak yüklemez; Wix site betiği çıkarıldı).
+- **Blog yazılarındaki ÇSK Lab araçları** — `src/assets/arac-*.html`: canlı yazılardaki Wix "html" gömmelerinin
+  kopyası (8 hesaplayıcı, 21 teknik soru, 1 rehber). Liste ve ilk yükseklikler `src/content/araclar.json`.
+  Blog yazısı üretilirken aynı araç yazının içinde, gömmenin durduğu yerde gösterilir (`blog.mjs`).
+
+Araçlar `sandbox` iframe içinde açılır; yüksekliklerini `postMessage({ cskEmbedHeight })` ile bildirirler,
+`src/js/site.js` iframe'i o yüksekliğe getirir. Veri sunucuya gönderilmez. Kaynak: canlı site, 21 Aralık 2026;
+canlıda bir araç değişirse dosyayı yeniden al (yazıyı tarayıcıda açıp gömmenin belgesini kaydetmek yeterli).
+
 ## Yönlendirmeler
 
 `web/redirects.json`, canlı sitedeki (Wix) adreslerin yeni sitedeki karşılığını tutar. **Bu dosya veridir; kendi

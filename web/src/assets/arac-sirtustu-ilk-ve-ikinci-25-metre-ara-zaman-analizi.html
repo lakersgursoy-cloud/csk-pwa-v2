@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İki boy arasındaki farkı bul | ÇSK</title><style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.35 Arial,sans-serif;color:#103c35;background:white}
+main{background:#f1f8f4;border:1px solid #c2dacf;border-radius:17px;overflow:hidden}
+header{background:#074838;color:#fff;padding:14px 16px}small{font-size:11px;font-weight:700;letter-spacing:1.1px;color:#a1efd0}h3{font-size:19px;line-height:1.24;margin:4px 0 0}
+form{padding:12px 14px 14px}p{font-size:13px;margin:0 0 10px}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}label{font-size:12px;font-weight:650}input{display:block;font:16px Arial,sans-serif;color:#123e36;background:#fff;border:1px solid #819e90;border-radius:8px;width:100%;min-width:0;text-align:center;padding:9px 0;margin-top:4px}
+button{background:#075943;color:white;font:600 14px Arial,sans-serif;border:0;border-radius:9px;padding:12px 4px;cursor:pointer;width:100%}button:last-child{background:#e0efe7;color:#114c3d}
+:focus-visible{outline:3px solid #b75e07;outline-offset:1px}nav{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin:10px 0 13px}output{display:block;font-variant-numeric:tabular-nums}.stat{font-size:17px;font-weight:720;margin-bottom:5px}.note{font-size:13px;margin-bottom:12px}.row{display:grid;grid-template-columns:74px minmax(10px,1fr) 69px;gap:6px;align-items:center;font-size:13px;margin-top:6px}.row b{text-align:right}.track{background:#d5e7de;border-radius:4px}.track span{display:block;height:10px;border-radius:4px;background:#198267}.fast .track span{background:#064437}footer{font-size:12px;padding:0 14px 12px;color:#345d50}
+@media(max-width:340px){form{padding:11px 9px}section{gap:4px}label{font-size:11px}.row{font-size:12px}h3{font-size:17px}input{font-size:16px}header{padding:12px}}
+</style>
+</head>
+<body>
+<main><header><small>ÇSK PERFORMANCE LAB</small><h3>İki boy arasındaki farkı bul</h3></header><form autocomplete="off"><p>Başlangıçtan itibaren geçen süreleri gir. Örnek değerleri değiştirebilirsin. Saniye veya dakika:saniye kullanabilirsin.</p><section><label>25 m geçişi<input inputmode="decimal" maxlength="9" value="32" aria-label="25 m geçişi süresi"></label><label>50 m toplamı<input inputmode="decimal" maxlength="9" value="1:10" aria-label="50 m toplamı süresi"></label></section><nav><button type="submit">Hesapla</button><button type="button" id="clear">Temizle</button></nav><output aria-live="polite"><div class="stat">İkinci 25 m 6,00 sn daha uzun sürdü.</div><div class="note">İkinci boy = 70,00 − 32,00 = 38,00 sn</div><div class="row fast"><span>İlk 25 m</span><div class="track" aria-hidden="true"><span style="width:84.21052631578948%"></span></div><b>32,00 sn</b></div><div class="row "><span>İkinci 25 m</span><div class="track" aria-hidden="true"><span style="width:100%"></span></div><b>38,00 sn</b></div></output></form><footer>Hesaplama bu sayfada yapılır. İsim gerekmez.</footer></main><script>
+const form=document.querySelector('form'),out=document.querySelector('output'),ins=[...document.querySelectorAll('input')];
+function parse(s){const m=s.trim().replace(',','.').match(/^(?:(\d{1,2}):)?(\d{1,3})(?:\.(\d{1,2}))?$/);if(!m||(m[1]&&(+m[2]>=60||m[2].length!==2)))return NaN;return (+m[1]||0)*6000+(+m[2])*100+Number((m[3]||'').padEnd(2,'0'))}
+function fmt(v){return (Math.round(v)/100).toFixed(2).replace('.',',')}
+function calc(e){if(e)e.preventDefault();const t=ins.map(i=>parse(i.value));const bad=t.findIndex(x=>!Number.isFinite(x)||x<=0);if(bad>=0){out.textContent='Her alana sıfırdan büyük bir süre gir. Örneğin 31,50 veya 1:05.';ins[bad].focus();return}
+if(t[1]<=t[0]){out.textContent='50 m toplamı 25 m geçişinden büyük olmalı.';ins[1].focus();return}const values=[t[0],t[1]-t[0]],diff=values[1]-values[0],labels=['İlk 25 m','İkinci 25 m'],stat=diff===0?'İki boyun süresi eşit.':'İkinci 25 m '+fmt(Math.abs(diff))+' sn daha '+(diff>0?'uzun':'kısa')+' sürdü.',note='İkinci boy = '+fmt(t[1])+' − '+fmt(t[0])+' = '+fmt(values[1])+' sn';
+out.innerHTML='<div class="stat">'+stat+'</div><div class="note">'+note+'</div>'+values.map((v,i)=>'<div class="row '+(v===Math.min(...values)?'fast':'')+'"><span>'+labels[i]+'</span><div class="track" aria-hidden="true"><span style="width:'+v*100/Math.max(...values)+'%"></span></div><b>'+fmt(v)+' sn</b></div>').join('')}
+form.onsubmit=calc;ins.forEach(el=>el.oninput=()=>{out.textContent=''});document.getElementById('clear').onclick=()=>{ins.forEach(el=>el.value='');out.textContent='';ins[0].focus()};calc()
+</script>
+<script>(function(){function s(){parent.postMessage({cskEmbedHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*')}addEventListener('load',s);addEventListener('resize',s);document.addEventListener('click',function(){setTimeout(s,50)});document.addEventListener('input',function(){setTimeout(s,50)});new MutationObserver(s).observe(document.body,{subtree:true,childList:true,characterData:true});s()})();</script>
+</body>
+</html>
