@@ -10,7 +10,7 @@ const ROUND = n => Math.round(n*100)/100;
 export const strokes = ['freestyle','backstroke','breaststroke','butterfly','medley'];
 export const genders = ['male','female'];
 export const isNumber = (value, min, max) => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
-const out = data => ({ source: SOURCE, apiVersion:'1.1.0', ...data });
+const out = data => ({ source: SOURCE, apiVersion:'1.2.0', ...data });
 export const err = (code, detail) => Object.assign(new Error(detail), {status:code});
 const requireNumber = (n, min, max, label) => { if (!isNumber(n,min,max)) throw err(400, 'invalid_' + label); return n; };
 const requireInt = (n,min,max,label) => {requireNumber(n,min,max,label); if(!Number.isInteger(n))throw err(400,'invalid_'+label);return n;};
@@ -68,4 +68,4 @@ export function findLesson({program,facility}={}) {
  const items=facilities.filter(f=>(!program||f.programIds.includes(program))&&(!facility||f.id===facility));
  return out({matches:items.map(f=>({...f,ownedByClub:false})),availabilityStatus:'requires_confirmation',sourceUrl:OFFICIAL+'/uygunluk',note:'Programme matches only; no live vacancy or booking is asserted.'});
 }
-export const manifest = () => out({version:'1.1.0',access:'read-only public aggregate data; no member data',endpoints:['GET /api/v1','GET /api/v1/benchmarks','GET /api/v1/benchmark/:id','GET /api/v1/baraj','GET /api/v1/institutions','GET /api/v1/institutions/:id','GET /api/v1/lessons','GET /api/v1/protocols','POST /api/v1/calculate/fina','POST /api/v1/calculate/pace','POST /api/v1/calculate/age'],mcp:'/mcp',methodology:PROTOCOL_PAGE});
+export const manifest = () => out({version:'1.2.0',access:'read-only public aggregate data; no member data',endpoints:['GET /api/v1','GET /api/v1/benchmarks','GET /api/v1/benchmark/:id','GET /api/v1/baraj','GET /api/v1/institutions','GET /api/v1/institutions/:id','GET /api/v1/lessons','GET /api/v1/protocols','POST /api/v1/calculate/fina','POST /api/v1/calculate/pace','POST /api/v1/calculate/age'],mcp:'/mcp',methodology:PROTOCOL_PAGE,discovery:{openapi:'/openapi.json',llms:'/llms.txt',researchGraph:'/api/v1/research.jsonld',citations:'/api/v1/citations.csl.json'}});

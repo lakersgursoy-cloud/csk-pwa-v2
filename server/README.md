@@ -55,3 +55,11 @@ Existing endpoints and existing five MCP tools stay compatible. No new service, 
 MCP tools: list_benchmarks, get_benchmark, list_baraj_competitions, calculate_baraj, get_institution, find_lesson, calculate_fina, calculate_pace, calculate_age_category, list_protocols. All are read-only, use bounded inputs, and return sources. TYF numbers are participation thresholds extracted from five official PDFs (four numerical tables and one festival with no published time threshold), 942 populated cells. Null cells must stay null. AQUA base times come from the official 2026 SCM/LCM PDF, with separate validity windows. Expired or missing reference returns no points rather than an invented value.
 
 The public research catalog contains only aggregated published data, no athlete codes or raw measurements. DataCite identity and licensing verification does not establish scientific validation or replication. The service does not collect names, phone numbers, payment information, or athlete histories. A 600 request/minute process-wide throttle protects the new API/MCP routes without storing requester identifiers. No additional hosting is required; the service remains on its existing free plan.
+
+## Public discovery v1.2
+- GET /openapi.json — OpenAPI 3.1 description (REST only; MCP uses Streamable HTTP).
+- GET /llms.txt — concise human and machine-readable source index; AI citation is not guaranteed.
+- GET /api/v1/research.jsonld — Schema.org Dataset data, with DOI identifiers and source articles.
+- GET /api/v1/citations.csl.json — CSL-JSON references generated from the same verified catalog.
+
+No new dependencies, services, credentials, or member data.
