@@ -97,3 +97,28 @@ test('new tools are callable via the real MCP client',async()=>{
  const bad=await client.callTool({name:'calculate_pace',arguments:{distance:50,timeSeconds:0}});assert.equal(bad.isError,true);
  }finally{await client.close();}
 });
+
+test('public discovery accurately describes implemented HTTP operations',async()=>{
+ const spec=(await get('/openapi.json')).body;
+ assert.equal(spec.openapi,'3.1.0');assert.equal(spec.info.version,'1.2.0');
+ const manifest=await get('/api/v1');
+ assert.equal(manifest.body.version,spec.info.version);
+ assert.match(manifest.headers.get('link'),/service-desc/);
+ for(const endpoint of manifest.body.endpoints){const [method,path]=endpoint.split(' ');assert.ok(spec.paths[path.replace(/:([a-z]+)/g,'{$1}')][method.toLowerCase()]);}
+ assert.equal(spec.paths['/api/v1/calculate/pace'].post.requestBody.content['application/json'].schema.required.length,2);
+ assert.equal((await fetch(base+'/openapi.json',{method:'POST'})).status,405);
+});
+test('DOI citations and JSON-LD metadata are derived from the same public catalog',async()=>{
+ const data=(await get('/api/v1/benchmarks')).body.datasets;
+ const c=(await get('/api/v1/citations.csl.json')).body;
+ const graph=await get('/api/v1/research.jsonld');
+ assert.match(graph.headers.get('content-type'),/^application\/ld\+json/);
+ assert.equal(c.length,3);assert.equal(graph.body['@graph'].length,3);
+ for(const item of data){
+  const citation=c.find(x=>x.DOI===item.doi);assert.equal(citation.title,item.title);
+  const node=graph.body['@graph'].find(x=>x['@id']===item.doiUrl);assert.equal(node.name,item.title);assert.equal(node.license,item.licenseUrl);assert.equal(node.subjectOf.length,2);
+ }
+ const docs=await fetch(base+'/llms.txt');assert.match(docs.headers.get('content-type'),/^text\/plain/);
+ const t=await docs.text();for(const item of data)assert.ok(t.includes(item.doiUrl));
+ assert.match(t,/not peer review/);
+});
