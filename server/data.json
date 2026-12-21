@@ -1,6 +1,6 @@
 {
   "schema": "csk.club.v1",
-  "reviewed": "2026-11-04",
+  "reviewed": "2026-12-21",
   "club": {
     "name": "Çukurambar Spor Kulübü",
     "alternateNames": [
@@ -29,9 +29,9 @@
   },
   "links": {
     "email": "cukurambarsporkulubu@gmail.com",
-    "website": "https://www.cukurambaryuzmekulubu.com",
-    "booking": "https://www.cukurambaryuzmekulubu.com/online-yer-ay-rt-n",
-    "programs": "https://www.cukurambaryuzmekulubu.com/pricing-plans/plans-pricing",
+    "website": "https://www.cukurambarsporkulubu.com",
+    "booking": "https://www.cukurambarsporkulubu.com/online-yer-ay-rt-n",
+    "programs": "https://www.cukurambarsporkulubu.com/",
     "instagram": "https://www.instagram.com/cukurambaryuzmekulubu"
   },
   "programs": [
@@ -101,7 +101,7 @@
       "address": "Beştepeler Mah. Yaşam Cd. 1. Sk. No:7/B, Yenimahalle/Ankara",
       "use": "Yetişkin birebir dersleri",
       "ownedByClub": false,
-      "page": "https://www.cukurambaryuzmekulubu.com/sogutozu-yuzme-kursu"
+      "page": "https://www.cukurambarsporkulubu.com/sogutozu-yuzme-kursu"
     },
     {
       "id": "hosdere",
@@ -109,7 +109,7 @@
       "area": "Hoşdere",
       "use": "Çocuk yüzme dersleri",
       "ownedByClub": false,
-      "page": "https://www.cukurambaryuzmekulubu.com/hosdere-yuzme-kursu"
+      "page": "https://www.cukurambarsporkulubu.com/hosdere-yuzme-kursu"
     },
     {
       "id": "oran",
@@ -118,7 +118,7 @@
       "address": "İlkbahar Güneypark Küme Evleri 19B",
       "use": "Çocuk dersleri, yarış takımı, Masters",
       "ownedByClub": false,
-      "page": "https://www.cukurambaryuzmekulubu.com/oran-yuzme-kursu"
+      "page": "https://www.cukurambarsporkulubu.com/oran-yuzme-kursu"
     }
   ],
   "publishedSchedule": {
