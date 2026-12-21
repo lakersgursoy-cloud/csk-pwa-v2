@@ -17,6 +17,8 @@ function saveUser(u) {
 }
 function logout() {
   localStorage.removeItem("cskUser");
+  talentClear();
+  currentScreen = "home";
   currentUser = null;
   render();
 }
@@ -52,7 +54,7 @@ function renderShell() {
     ankaStop = null;
   }
   const u = currentUser;
-  const marked = currentScreen === "anka" ? "play" : currentScreen;
+  const marked = currentScreen === "anka" ? "play" : currentScreen === "radar" ? "home" : currentScreen;
   const mascot = pickMascot(u, currentScreen);
   appEl.innerHTML = `
     <div class="shell">
@@ -88,6 +90,10 @@ function renderShell() {
     });
     return;
   }
+  if (currentScreen === "radar") {
+    renderTalent(main, u, () => { currentScreen = "home"; render(); });
+    return;
+  }
   if (currentScreen === "play") {
     renderPlay(main, u);
   } else if (currentScreen === "antrenman") {
@@ -121,6 +127,11 @@ function renderShell() {
         <div class="nm">${u.name}</div>
         <p>${u.role === "veli" ? "Çocuğun: " + (u.child || "") : u.title}</p>
       </div>
+      ${u.role === "yonetici" ? `<div class="card">
+        <h2>Phoenix Talent Radar</h2>
+        <p class="mut">5–6 yaş · erken öğrenme sinyali gözlemi · deneme modu, kayıt alınmaz</p>
+        <button class="btn" id="openRadar">Radarı aç</button>
+      </div>` : ""}
       <div class="card">
         <h2>Bugün</h2>
         <p>${TRAININGS[0].date} · ${TRAININGS[0].time}<br><span class="mut">${TRAININGS[0].place}</span></p>
@@ -130,6 +141,8 @@ function renderShell() {
         ${NEWS.map(n => `<p><b>${n.title}</b><br><span class="mut">${n.text}</span></p>`).join("")}
       </div>
     `;
+    const radarBtn = document.getElementById("openRadar");
+    if (radarBtn) radarBtn.onclick = () => { currentScreen = "radar"; render(); };
   }
 }
 

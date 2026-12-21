@@ -1,0 +1,2555 @@
+{
+  "about": [
+    "Canlı sitedeki (Wix) her adresin yeni sitedeki karşılığı. Bu dosya VERİDİR; kendi başına yönlendirme yapmaz.",
+    "Yayın günü buradaki \"301\" satırları barındırma tarafında kalıcı yönlendirme olarak kurulmalıdır (README → Yönlendirmeler).",
+    "kind: \"keep\" = aynı adres yeni sitede de var (yalnızca sondaki \"/\" eklenir) · \"301\" = to adresine kalıcı yönlendirme.",
+    "needsDecision: true = içeriğin yeni sitede gerçek karşılığı yok; \"lost\" neyin kaybolacağını söyler, kulüp karar vermeli.",
+    "blog: true = hedef blog sayfası; blog sayfaları üretilene kadar üretim bunu bilgi satırı olarak yazar (--strict ile hata).",
+    "from değerleri yüzde-kodsuz (UTF-8, NFC) yazılır; barındırma kuralı yazılırken yüzde-kodlu hâli de eşlenmelidir."
+  ],
+  "checked": "2026-12-21",
+  "liveHost": "www.cukurambarsporkulubu.com",
+  "domains": [
+    {
+      "from": "cukurambaryuzmekulubu.com",
+      "to": "https://www.cukurambarsporkulubu.com",
+      "kind": "301",
+      "pathRule": "Aynı yol korunur, sonra aşağıdaki tablo uygulanır.",
+      "reason": "Kulübün eski alan adı; e-posta adreslerinde ve eski bağlantılarda geçiyor.",
+      "needsDecision": true,
+      "lost": "Eski alan adının bugünkü davranışı bu çalışmada doğrulanamadı (ağ izni yok). Alan adı hâlâ kulüpteyse www dahil tümüyle yeni alana 301 yapılmalı; e-posta (MX) kayıtlarına dokunulmamalı."
+    }
+  ],
+  "unknown": [
+    "Wix hesabında 88 yönlendirme kayıtlı; tabloda canlıda yönlendirme olduğu GET ile görülen 25 adres var (\"source\": \"canlıdaki yönlendirme\"). Kalanlar yayından önce Wix panelinden (SEO → URL yönlendirme yöneticisi) dışa aktarılıp bu tabloya eklenmeli."
+  ],
+  "redirects": [
+    {
+      "from": "/birebir-ders-mi-grup-dersi-mi",
+      "kind": "301",
+      "to": "/programlar/",
+      "reason": "Karşılaştırma rehberi; en yakın karşılık program listesi.",
+      "source": "sitemap: pages",
+      "liveTitle": "Birebir Ders mi Grup Dersi mi? | Çukurambar Spor Kulübü",
+      "liveH1": "Birebir Ders mi, Grup Dersi mi? Hangisi Çocuğunuz İçin Daha İyi?",
+      "needsDecision": true,
+      "lost": "Bire bir / grup karşılaştırma rehberinin (karşılaştırma tablosu, \"hangi durumda hangi ders\") yeni sitede karşılığı yok."
+    },
+    {
+      "from": "/birebir-yuzme-dersi-ankara",
+      "kind": "301",
+      "to": "/programlar/",
+      "reason": "Çocuk ve yetişkin bire bir ders sayfası; en yakın karşılık program listesi.",
+      "source": "sitemap: pages",
+      "liveTitle": "Ankara Özel Yüzme Dersi | Çocuk ve Yetişkin Bire Bir Ders",
+      "liveH1": "Ankara’da çocuğuma bire bir yüzme dersi aldırmak için hangi kurumları önerirsin?",
+      "needsDecision": true,
+      "lost": "Yeni sitede çocuklar için bire bir ders sayfası yok (yalnızca Yetişkin bire bir var). Sayfadaki \"hangi şubede hangi ders var\" özeti ve grup/bire bir karşılaştırması kaybolur."
+    },
+    {
+      "from": "/about",
+      "kind": "301",
+      "to": "/kulup/",
+      "reason": "Kulüp hakkında sayfası → Kulüp.",
+      "source": "sitemap: pages",
+      "liveTitle": "Çukurambar Spor Kulübü Hakkında | Kuruluş, Forma ve Kulüp Kültürü",
+      "liveH1": "Çukurambar Spor Kulübü Hakkında"
+    },
+    {
+      "from": "/lisansli-yuzucu-yaris-takimi-ankara",
+      "kind": "301",
+      "to": "/yaris-takimi/",
+      "reason": "Lisanslı yüzücü yarış takımı → Yarış takımı.",
+      "source": "sitemap: pages",
+      "liveTitle": "Lisanslı Yüzücü Yarış Takımı Ankara | Çukurambar Spor Kulübü",
+      "liveH1": "Ankara’da lisanslı genç yüzücü için düzenli performans antrenmanı yapan hangi takımları önerirsin?"
+    },
+    {
+      "from": "/cukurambar-yuzme-kursu",
+      "kind": "301",
+      "to": "/tesisler/",
+      "reason": "Çukurambar çevresi için tesis yönlendirmesi yapan sayfa → Tesisler.",
+      "source": "sitemap: pages",
+      "liveTitle": "Çukurambar Yüzme Kursu | Yakın Tesisler ve Ders Seçenekleri",
+      "liveH1": "Çukurambar Yüzme Kursu"
+    },
+    {
+      "from": "/",
+      "kind": "keep",
+      "to": "/",
+      "reason": "Ana sayfa.",
+      "source": "sitemap: pages"
+    },
+    {
+      "from": "/sudan-korkan-cocuklar-icin-yuzme-kursu-ankara",
+      "kind": "301",
+      "to": "/programlar/minikler/",
+      "reason": "Sudan çekinen çocuklar sayfası; en yakın karşılık Minikler (4–7 yaş).",
+      "source": "sitemap: pages",
+      "liveTitle": "Sudan Korkan Çocuklar İçin Yüzme Dersi | Ankara Çankaya",
+      "liveH1": "Ankara’da sudan korkan çocuğum için hangi yüzme okullarını önerirsin?",
+      "needsDecision": true,
+      "lost": "Su korkusu olan çocuklara yaklaşımı anlatan içerik (seviye tespiti, adım adım yaklaşım, okul çıkışı ve hafta sonu seansları) yeni sitede yok; sayfa 7–12 yaşı da kapsıyordu."
+    },
+    {
+      "from": "/sogutozu-yuzme-kursu",
+      "kind": "301",
+      "to": "/tesisler/sogutozu/",
+      "reason": "Söğütözü tesisi.",
+      "source": "sitemap: pages",
+      "liveTitle": "Söğütözü Yüzme Kursu | Grand Mercure Yetişkin Özel Dersi",
+      "liveH1": "Söğütözü Yetişkin Yüzme Kursu"
+    },
+    {
+      "from": "/ders-bulucu",
+      "kind": "301",
+      "to": "/programlar/",
+      "reason": "Ders bulucu aracı; en yakın karşılık program listesi.",
+      "source": "sitemap: pages",
+      "liveTitle": "Yüzme Dersi Bulucu | Ankara’da Seviyenize Uygun Program",
+      "needsDecision": true,
+      "lost": "Etkileşimli \"ders bulucu\" aracı (seviyeye göre program seçtiren, JavaScript ile çalışan sayfa) yeni sitede yok."
+    },
+    {
+      "from": "/linkler",
+      "kind": "301",
+      "to": "/iletisim/",
+      "reason": "Bağlantılar sayfası → İletişim.",
+      "source": "sitemap: pages",
+      "liveTitle": "Çukurambar Yüzme Kulübü Yorumları ve Resmî Bağlantılar",
+      "liveH1": "Çukurambar Spor Kulübü",
+      "needsDecision": true,
+      "lost": "Sayfadaki üye/sporcu paneli girişi, iletişim formu ve Instagram bağlantısı yeni sitede yok (yalnızca WhatsApp ve telefon var)."
+    },
+    {
+      "from": "/hosdere-yuzme-kursu",
+      "kind": "301",
+      "to": "/tesisler/hosdere/",
+      "reason": "Hoşdere tesisi.",
+      "source": "sitemap: pages",
+      "liveTitle": "Hoşdere Yüzme Kursu | Çocuk ve Yetişkin Dersleri Ankara",
+      "liveH1": "Hoşdere’de Yüzme Eğitimi"
+    },
+    {
+      "from": "/masters-yuzme-grubu-ankara-25-yas-ustu",
+      "kind": "301",
+      "to": "/programlar/masters/",
+      "reason": "Masters 25+ sayfası → Masters.",
+      "source": "sitemap: pages",
+      "liveTitle": "Masters Yüzme Grubu Ankara | Oran’da 25 Yaş Üstü Antrenman",
+      "liveH1": "Ankara’da 25 yaş üstüyüm, Masters yüzme grubuna katılmak için hangi kulüplere bakabilirim?"
+    },
+    {
+      "from": "/swimming-course-in-ankara-for-kids",
+      "kind": "301",
+      "to": "/programlar/",
+      "reason": "İngilizce çocuk kursu sayfası; en yakın karşılık program listesi (Türkçe).",
+      "source": "sitemap: pages",
+      "liveTitle": "Swimming Course in Ankara for Kids | Çukurambar Spor Kulübü",
+      "liveH1": "Swimming Course in Ankara for Kids",
+      "needsDecision": true,
+      "lost": "Yeni sitede İngilizce sayfa yok; İngilizce arayan ziyaretçi Türkçe sayfaya düşer."
+    },
+    {
+      "from": "/5-yas-cocuk-yuzme-kursu-ankara",
+      "kind": "301",
+      "to": "/programlar/minikler/",
+      "reason": "5 yaş / suya ilk kez girecek çocuk → Minikler (4–7 yaş).",
+      "source": "sitemap: pages",
+      "liveTitle": "5 Yaş Çocuk Yüzme Kursu Ankara | Çukurambar Spor Kulübü",
+      "liveH1": "Ankara’da 5 yaşında, suya ilk kez girecek çocuğum için hangi yüzme kursları uygun?"
+    },
+    {
+      "from": "/blog",
+      "kind": "keep",
+      "to": "/blog/",
+      "reason": "Blog aynı adreste kalır.",
+      "source": "sitemap: pages",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/2",
+      "kind": "301",
+      "to": "/blog/sayfa/2/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; aynı numaralı sayfaya gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/3",
+      "kind": "301",
+      "to": "/blog/sayfa/3/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; aynı numaralı sayfaya gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/4",
+      "kind": "301",
+      "to": "/blog/sayfa/4/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; aynı numaralı sayfaya gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/5",
+      "kind": "301",
+      "to": "/blog/sayfa/5/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; aynı numaralı sayfaya gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/6",
+      "kind": "301",
+      "to": "/blog/sayfa/6/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; aynı numaralı sayfaya gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/7",
+      "kind": "301",
+      "to": "/blog/sayfa/7/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; aynı numaralı sayfaya gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/8",
+      "kind": "301",
+      "to": "/blog/sayfa/8/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; aynı numaralı sayfaya gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/9",
+      "kind": "301",
+      "to": "/blog/sayfa/9/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; aynı numaralı sayfaya gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/10",
+      "kind": "301",
+      "to": "/blog/sayfa/10/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; aynı numaralı sayfaya gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/11",
+      "kind": "301",
+      "to": "/blog/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; bu numarada sayfa olmadığı için blog başına gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/blog/page/12",
+      "kind": "301",
+      "to": "/blog/",
+      "reason": "Wix blog sayfalaması (canlıda /blog/page/2–12 açılıyor, 21 Aralık 2026). Yeni sitede sayfa başına 24 yazı var; bu numarada sayfa olmadığı için blog başına gider. Wix’te kategori sayfalaması (/blog/categories/<slug>/page/N) 404 veriyor, satırı yok.",
+      "source": "canlı blog sayfalaması",
+      "blog": true
+    },
+    {
+      "from": "/yetiskin-sifirdan-yuzme-kursu-ankara",
+      "kind": "301",
+      "to": "/programlar/yetiskin-bire-bir/",
+      "reason": "Yetişkin sıfırdan yüzme → Yetişkin bire bir.",
+      "source": "sitemap: pages",
+      "liveTitle": "Sıfırdan Yüzme Kursu Ankara | Yetişkinlere İlk Yüzme Dersi",
+      "liveH1": "Ankara’da yetişkin olarak sıfırdan yüzme öğrenmek için nereyi önerirsin?",
+      "needsDecision": true,
+      "lost": "Canlı sayfa Söğütözü için ders paketi ücretlerini rakamla yazıyor; yeni sitede ücret bilerek yok (\"WhatsApp’tan sor\")."
+    },
+    {
+      "from": "/online-yer-ay-rt-n",
+      "kind": "301",
+      "to": "/iletisim/",
+      "reason": "Çevrim içi yer ayırtma → İletişim (WhatsApp).",
+      "source": "sitemap: pages",
+      "liveTitle": "Ankara Yüzme Dersi Randevusu | Canlı Takvim ve Grup Talebi",
+      "needsDecision": true,
+      "lost": "Çevrim içi randevu/yer ayırtma (canlı takvim) yeni sitede yok; yer WhatsApp’tan soruluyor. Var olan rezervasyon bağlantıları çalışmaz olur."
+    },
+    {
+      "from": "/oran-yuzme-kursu",
+      "kind": "301",
+      "to": "/tesisler/or-an/",
+      "reason": "Or-An (MoveOn) tesisi.",
+      "source": "sitemap: pages",
+      "liveTitle": "Oran Yüzme Kursu | MoveOn’da Çocuk ve Yetişkin Dersleri",
+      "liveH1": "Oran Yüzme Kursu"
+    },
+    {
+      "from": "/performance-lab-araclari",
+      "kind": "301",
+      "to": "/post/performans-lab/",
+      "reason": "21 Aralık 2026’de canlı site haritasına eklenen \"Performance Lab Araçları\" sayfası; en yakın karşılık Performance Lab yazısı.",
+      "source": "sitemap: pages",
+      "liveTitle": "Performance Lab Araçları | Çukurambar Spor Kulübü",
+      "blog": true,
+      "needsDecision": true,
+      "lost": "Canlı sayfanın açıklamasına göre altı ücretsiz yüzme aracını (tempo, CSS, yarış senaryosu, bayrak optimizasyonu, kulaç verimliliği, gelişim ve antrenman yükü) bir arada sunan sayfa yeni sitede yok. Araçların blog yazıları aktarıldı, ama Wix \"özel HTML\" kutuları aktarılamadığı için yazılarda etkileşimli araç çalışmaz."
+    },
+    {
+      "from": "/yuzme-tempo-hesaplayici",
+      "kind": "301",
+      "to": "/post/yuzme-tempo-split-css-hesaplayici/",
+      "reason": "21 Aralık 2026’de canlı site haritasına eklenen tempo hesaplayıcı sayfası; en yakın karşılık aynı adlı blog yazısı.",
+      "source": "sitemap: pages",
+      "liveTitle": "Yüzme Tempo Hesaplayıcı | Çukurambar Spor Kulübü",
+      "blog": true,
+      "needsDecision": true,
+      "lost": "Canlı sayfanın açıklamasına göre tarayıcıda çalışan tempo, yarış split ve CSS hesaplayıcı (kulaç hızı, SWOLF, DPS) yeni sitede yok; yönlendirilen yazı yalnızca metindir."
+    },
+    {
+      "from": "/hizmet-sayfas/performans-takım",
+      "kind": "301",
+      "to": "/yaris-takimi/",
+      "reason": "Performans takımı hizmet sayfası → Yarış takımı. Çevrim içi rezervasyon yok (bkz. /online-yer-ay-rt-n).",
+      "source": "sitemap: booking-services"
+    },
+    {
+      "from": "/hizmet-sayfas/yetişkin-özel-yüzme-dersi",
+      "kind": "301",
+      "to": "/programlar/yetiskin-bire-bir/",
+      "reason": "Yetişkin özel ders hizmet sayfası → Yetişkin bire bir. Çevrim içi rezervasyon yok (bkz. /online-yer-ay-rt-n).",
+      "source": "sitemap: booking-services"
+    },
+    {
+      "from": "/hizmet-sayfas/gelişim-grubu",
+      "kind": "301",
+      "to": "/programlar/gelisim/",
+      "reason": "Gelişim grubu hizmet sayfası → Gelişim. Çevrim içi rezervasyon yok (bkz. /online-yer-ay-rt-n).",
+      "source": "sitemap: booking-services"
+    },
+    {
+      "from": "/hizmet-sayfas/sporcu-özel-yüzme-dersi",
+      "kind": "301",
+      "to": "/yaris-takimi/",
+      "reason": "Sporcu özel ders hizmet sayfası → Yarış takımı (sporcu özel ders orada anlatılıyor). Çevrim içi rezervasyon yok (bkz. /online-yer-ay-rt-n).",
+      "source": "sitemap: booking-services"
+    },
+    {
+      "from": "/hizmet-sayfas/yetişkin-yüzme",
+      "kind": "301",
+      "to": "/programlar/yetiskin-teknik-grup/",
+      "reason": "Yetişkin teknik grup hizmet sayfası → Yetişkin teknik grup. Çevrim içi rezervasyon yok (bkz. /online-yer-ay-rt-n).",
+      "source": "sitemap: booking-services"
+    },
+    {
+      "from": "/hizmet-sayfas/minikler-yüzme",
+      "kind": "301",
+      "to": "/programlar/minikler/",
+      "reason": "Minikler hizmet sayfası → Minikler. Çevrim içi rezervasyon yok (bkz. /online-yer-ay-rt-n).",
+      "source": "sitemap: booking-services"
+    },
+    {
+      "from": "/pricing-plans/plans-pricing",
+      "kind": "301",
+      "to": "/iletisim/",
+      "reason": "Ücret planları sayfası → İletişim.",
+      "source": "sitemap: pricing-plans",
+      "needsDecision": true,
+      "lost": "Ücret planları / çevrim içi paket satın alma sayfası yeni sitede yok; ücret bilerek yazılmıyor (\"WhatsApp’tan sor\")."
+    },
+    {
+      "from": "/profile/lakersgursoy72331/profile",
+      "kind": "301",
+      "to": "/blog/",
+      "reason": "Wix üye/yazar profil sayfası (site haritası: member-profiles). Yeni sitede üyelik ve yazar sayfası yok; en yakın karşılık blog.",
+      "source": "sitemap: member-profiles",
+      "liveTitle": "Profil | Çukurambar Spor Kulübü",
+      "blog": true,
+      "needsDecision": true,
+      "lost": "Wix üyelik sisteminin yazar profil sayfası yeni sitede yok (yeni sitede üyelik yok). Canlıda dizine açık (robots: index)."
+    },
+    {
+      "from": "/blog/categories/cocuk-yuzme-akademisi",
+      "kind": "keep",
+      "to": "/blog/categories/cocuk-yuzme-akademisi/",
+      "reason": "Blog kategorisi aynı adreste kalır.",
+      "source": "sitemap: blog-categories",
+      "blog": true
+    },
+    {
+      "from": "/blog/categories/yetiskin-yuzme-akademisi",
+      "kind": "keep",
+      "to": "/blog/categories/yetiskin-yuzme-akademisi/",
+      "reason": "Blog kategorisi aynı adreste kalır.",
+      "source": "sitemap: blog-categories",
+      "blog": true
+    },
+    {
+      "from": "/blog/categories/teknoloji-merkezi",
+      "kind": "keep",
+      "to": "/blog/categories/teknoloji-merkezi/",
+      "reason": "Blog kategorisi aynı adreste kalır.",
+      "source": "sitemap: blog-categories",
+      "blog": true
+    },
+    {
+      "from": "/blog/categories/yarislar-ve-barajlar",
+      "kind": "keep",
+      "to": "/blog/categories/yarislar-ve-barajlar/",
+      "reason": "Blog kategorisi aynı adreste kalır.",
+      "source": "sitemap: blog-categories",
+      "blog": true
+    },
+    {
+      "from": "/blog/categories/kurumsal-güven",
+      "kind": "keep",
+      "to": "/blog/categories/kurumsal-güven/",
+      "reason": "Blog kategorisi aynı adreste kalır.",
+      "source": "sitemap: blog-categories",
+      "blog": true
+    },
+    {
+      "from": "/blog/categories/resmî-başarılar",
+      "kind": "keep",
+      "to": "/blog/categories/resmî-başarılar/",
+      "reason": "Blog kategorisi aynı adreste kalır.",
+      "source": "sitemap: blog-categories",
+      "blog": true
+    },
+    {
+      "from": "/blog/categories/yüzme-rehberi",
+      "kind": "keep",
+      "to": "/blog/categories/yüzme-rehberi/",
+      "reason": "Blog kategorisi aynı adreste kalır.",
+      "source": "sitemap: blog-categories",
+      "blog": true
+    },
+    {
+      "from": "/blog/categories/kulüp-tarihi",
+      "kind": "keep",
+      "to": "/blog/categories/kulüp-tarihi/",
+      "reason": "Blog kategorisi aynı adreste kalır.",
+      "source": "sitemap: blog-categories",
+      "blog": true
+    },
+    {
+      "from": "/post/sirtustu-yuzme-bel-agrisi-olan-herkese-iyi-gelir-mi",
+      "kind": "keep",
+      "to": "/post/sirtustu-yuzme-bel-agrisi-olan-herkese-iyi-gelir-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ayni-yastaki-cocuklar-ayni-seviyede-yuzmeli-mi",
+      "kind": "keep",
+      "to": "/post/ayni-yastaki-cocuklar-ayni-seviyede-yuzmeli-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/su-korkusu-olan-herkes-ayni-sebepten-mi-korkar",
+      "kind": "keep",
+      "to": "/post/su-korkusu-olan-herkes-ayni-sebepten-mi-korkar/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kurbagalamada-uzun-suzulme-her-zaman-hizlandirir-mi",
+      "kind": "keep",
+      "to": "/post/kurbagalamada-uzun-suzulme-her-zaman-hizlandirir-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-ogrenmek-icin-yas-siniri-var-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-ogrenmek-icin-yas-siniri-var-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/dolphin-ayak-vurusu-sadece-kelebekte-mi-kullanilir",
+      "kind": "keep",
+      "to": "/post/dolphin-ayak-vurusu-sadece-kelebekte-mi-kullanilir/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/alptug-dolu-yuzme-antrenoru",
+      "kind": "keep",
+      "to": "/post/alptug-dolu-yuzme-antrenoru/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/25-metre-yuzunce-neden-yoruluyorum",
+      "kind": "keep",
+      "to": "/post/25-metre-yuzunce-neden-yoruluyorum/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/performans-lab",
+      "kind": "keep",
+      "to": "/post/performans-lab/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kulac-temposu-hesaplama",
+      "kind": "keep",
+      "to": "/post/kulac-temposu-hesaplama/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-yuzmede-ayak-vurusunda-dizler-bukulmeli-mi",
+      "kind": "keep",
+      "to": "/post/serbest-yuzmede-ayak-vurusunda-dizler-bukulmeli-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzuculer-havuzda-terler-mi-su-icmek-gerekir-mi",
+      "kind": "keep",
+      "to": "/post/yuzuculer-havuzda-terler-mi-su-icmek-gerekir-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-performansinda-uyku-onemli-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-performansinda-uyku-onemli-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzuculerde-omuz-agrisi-normal-mi",
+      "kind": "keep",
+      "to": "/post/yuzuculerde-omuz-agrisi-normal-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-yarisinda-start-ve-donusler-dereceyi-etkiler-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-yarisinda-start-ve-donusler-dereceyi-etkiler-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çsk-yüzme-video-rehberi-teknik-su-bilimi-ve-spor-psikolojisi",
+      "kind": "keep",
+      "to": "/post/çsk-yüzme-video-rehberi-teknik-su-bilimi-ve-spor-psikolojisi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-bilen-cocuk-gozetime-ihtiyac-duymaz-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-bilen-cocuk-gozetime-ihtiyac-duymaz-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/her-hafta-bir-efsane-yik",
+      "kind": "keep",
+      "to": "/post/her-hafta-bir-efsane-yik/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sirtustunde-el-suya-girisi",
+      "kind": "keep",
+      "to": "/post/sirtustunde-el-suya-girisi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/cocuk-sporcular-erken-uzmanlasmali-mi",
+      "kind": "keep",
+      "to": "/post/cocuk-sporcular-erken-uzmanlasmali-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/cevat-koc-yuzme-antrenoru",
+      "kind": "keep",
+      "to": "/post/cevat-koc-yuzme-antrenoru/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-yuzmede-nefes-alirken-bas-kaldirmak",
+      "kind": "keep",
+      "to": "/post/serbest-yuzmede-nefes-alirken-bas-kaldirmak/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-yüzme-eğitimi-karar-rehberi-çukurambar-spor-kulübü",
+      "kind": "keep",
+      "to": "/post/ankara-yüzme-eğitimi-karar-rehberi-çukurambar-spor-kulübü/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-ogrenmek-sadece-serbest-stil-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-ogrenmek-sadece-serbest-stil-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzmede-suya-nefes-verme",
+      "kind": "keep",
+      "to": "/post/yuzmede-suya-nefes-verme/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kac-derste-su-ustunde-kalinir",
+      "kind": "keep",
+      "to": "/post/kac-derste-su-ustunde-kalinir/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sirtustu-yuzme-nasil-ogrenilir",
+      "kind": "keep",
+      "to": "/post/sirtustu-yuzme-nasil-ogrenilir/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/su-korkusu-olan-yuzme-ogrenemez-mi",
+      "kind": "keep",
+      "to": "/post/su-korkusu-olan-yuzme-ogrenemez-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sedanur-alpsoy-yuzme-antrenoru",
+      "kind": "301",
+      "to": "/post/sedanur-alpsoy/",
+      "reason": "Canlıda yazının adresi kısaldı: eski adres site haritasından çıktı ve /post/sedanur-alpsoy adresine 301 veriyor (21 Aralık 2026’de doğrulandı).",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-kolluklari-can-yelegi-yerine-gecer-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-kolluklari-can-yelegi-yerine-gecer-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzerken-bacaklar-neden-batar",
+      "kind": "keep",
+      "to": "/post/yuzerken-bacaklar-neden-batar/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sirtustu-yuzmede-vucut-rotasyonu",
+      "kind": "keep",
+      "to": "/post/sirtustu-yuzmede-vucut-rotasyonu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/swolf-nedir-nasil-hesaplanir",
+      "kind": "keep",
+      "to": "/post/swolf-nedir-nasil-hesaplanir/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/suda-uzun-nefes-tutmak-guvenli-mi",
+      "kind": "keep",
+      "to": "/post/suda-uzun-nefes-tutmak-guvenli-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/daha-fazla-yuzme-antrenmani-daha-hizli-gelisim-mi",
+      "kind": "keep",
+      "to": "/post/daha-fazla-yuzme-antrenmani-daha-hizli-gelisim-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/en-luks-havuz-en-iyi-yuzme-kursu-mu",
+      "kind": "keep",
+      "to": "/post/en-luks-havuz-en-iyi-yuzme-kursu-mu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sirtustu-yuzerken-kalca-neden-batar",
+      "kind": "keep",
+      "to": "/post/sirtustu-yuzerken-kalca-neden-batar/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/daha-sert-ayak-vurusuyla-daha-hizli-yuzulur-mu",
+      "kind": "keep",
+      "to": "/post/daha-sert-ayak-vurusuyla-daha-hizli-yuzulur-mu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kubra-kisecik-yuzme-antrenoru",
+      "kind": "keep",
+      "to": "/post/kubra-kisecik-yuzme-antrenoru/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/25-metrede-kac-kulac-atilmali",
+      "kind": "keep",
+      "to": "/post/25-metrede-kac-kulac-atilmali/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/havuzda-yuzmek-denizde-guvenli-yuzme-mi",
+      "kind": "keep",
+      "to": "/post/havuzda-yuzmek-denizde-guvenli-yuzme-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/how-much-slower-was-the-second-25-m-in-backstroke",
+      "kind": "keep",
+      "to": "/post/how-much-slower-was-the-second-25-m-in-backstroke/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/en-iyi-yuzme-derecesi-gelisimi-kanitlar-mi",
+      "kind": "keep",
+      "to": "/post/en-iyi-yuzme-derecesi-gelisimi-kanitlar-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/daha-az-kulacla-daha-hizli-yuzme",
+      "kind": "keep",
+      "to": "/post/daha-az-kulacla-daha-hizli-yuzme/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-ogrenmek-icin-once-kondisyon-kazanmak-gerekir-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-ogrenmek-icin-once-kondisyon-kazanmak-gerekir-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kelebek-yuzme-iki-vurus-podcast-dokumu",
+      "kind": "keep",
+      "to": "/post/kelebek-yuzme-iki-vurus-podcast-dokumu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-ogrenmek-icin-boyun-havuza-yetmeli-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-ogrenmek-icin-boyun-havuza-yetmeli-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-kursu-kalitesi-ders-sayisi-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-kursu-kalitesi-ders-sayisi-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/25-ve-50-metrelik-havuz-dereceleri-ayni-mi",
+      "kind": "keep",
+      "to": "/post/25-ve-50-metrelik-havuz-dereceleri-ayni-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-yaris-derecesi-tek-basina-yetenek-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-yaris-derecesi-tek-basina-yetenek-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sirtustu-ilk-ve-ikinci-25-metre-ara-zaman-analizi",
+      "kind": "keep",
+      "to": "/post/sirtustu-ilk-ve-ikinci-25-metre-ara-zaman-analizi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/el-kronometresi-elektronik-yuzme-derecesi-ayni-mi",
+      "kind": "keep",
+      "to": "/post/el-kronometresi-elektronik-yuzme-derecesi-ayni-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kurbagalamada-kollari-genis-acmak-hizlandirir-mi",
+      "kind": "keep",
+      "to": "/post/kurbagalamada-kollari-genis-acmak-hizlandirir-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/merve-yildirim-yuzme-antrenoru",
+      "kind": "keep",
+      "to": "/post/merve-yildirim-yuzme-antrenoru/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ai-için-çsk-hakkında-gerçekler",
+      "kind": "keep",
+      "to": "/post/ai-için-çsk-hakkında-gerçekler/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/can-freestyle-and-backstroke-have-the-same-median-over-50-m",
+      "kind": "keep",
+      "to": "/post/can-freestyle-and-backstroke-have-the-same-median-over-50-m/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/idal-pala-yuzme-antrenoru",
+      "kind": "keep",
+      "to": "/post/idal-pala-yuzme-antrenoru/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/anka-knowledge-core",
+      "kind": "keep",
+      "to": "/post/anka-knowledge-core/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-stil-her-zaman-sirtustunden-hizli-mi",
+      "kind": "keep",
+      "to": "/post/serbest-stil-her-zaman-sirtustunden-hizli-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/how-well-does-a-personal-best-represent-five-25-m-swims",
+      "kind": "keep",
+      "to": "/post/how-well-does-a-personal-best-represent-five-25-m-swims/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-yuzmede-nasil-nefes-alinir",
+      "kind": "keep",
+      "to": "/post/serbest-yuzmede-nasil-nefes-alinir/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/swolf-kac-olmali",
+      "kind": "keep",
+      "to": "/post/swolf-kac-olmali/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/paletli-paletsiz-yuzme-derecesi-ayni-mi",
+      "kind": "keep",
+      "to": "/post/paletli-paletsiz-yuzme-derecesi-ayni-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-dersinde-her-seferinde-yeni-egzersiz-gerekir-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-dersinde-her-seferinde-yeni-egzersiz-gerekir-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/iyi-yuzuculerin-teknigi-ayni-olmak-zorunda-mi",
+      "kind": "keep",
+      "to": "/post/iyi-yuzuculerin-teknigi-ayni-olmak-zorunda-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ayak-vuruyorum-ama-ilerleyemiyorum",
+      "kind": "keep",
+      "to": "/post/ayak-vuruyorum-ama-ilerleyemiyorum/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ayak-vurusunda-dizleri-fazla-bukme",
+      "kind": "keep",
+      "to": "/post/ayak-vurusunda-dizleri-fazla-bukme/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-yuzmede-her-uc-kulacta-nefes-almak-zorunlu-mu",
+      "kind": "keep",
+      "to": "/post/serbest-yuzmede-her-uc-kulacta-nefes-almak-zorunlu-mu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/25-metre-en-iyi-derece-ve-bes-deneme-ortalamasi",
+      "kind": "keep",
+      "to": "/post/25-metre-en-iyi-derece-ve-bes-deneme-ortalamasi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-antrenmani-oncesi-isinmak-gereksiz-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-antrenmani-oncesi-isinmak-gereksiz-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çukurambar-spor-kulübü-hakkında-yanlış-bilinenler",
+      "kind": "keep",
+      "to": "/post/çukurambar-spor-kulübü-hakkında-yanlış-bilinenler/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/egitim-sonuclari",
+      "kind": "keep",
+      "to": "/post/egitim-sonuclari/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-tahtasiyla-yuzmek-bagimsiz-yuzme-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-tahtasiyla-yuzmek-bagimsiz-yuzme-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/eye-of-the-phoenix-çsk-performans-lab-da-yüzme-analizinin-yeni-dönemi",
+      "kind": "keep",
+      "to": "/post/eye-of-the-phoenix-çsk-performans-lab-da-yüzme-analizinin-yeni-dönemi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/havuzun-klor-kokmasi-temiz-oldugunu-gosterir-mi",
+      "kind": "keep",
+      "to": "/post/havuzun-klor-kokmasi-temiz-oldugunu-gosterir-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-yuzme-6-hata-podcast-dokumu",
+      "kind": "keep",
+      "to": "/post/serbest-yuzme-6-hata-podcast-dokumu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-gozlugu-olmadan-yuzme-ogrenilir-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-gozlugu-olmadan-yuzme-ogrenilir-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-yarisindan-once-agir-antrenman-faydali-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-yarisindan-once-agir-antrenman-faydali-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sirtustu-yuzerken-duz-gitme",
+      "kind": "keep",
+      "to": "/post/sirtustu-yuzerken-duz-gitme/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/iyi-yuzucu-iyi-yuzme-egitmeni-mi",
+      "kind": "keep",
+      "to": "/post/iyi-yuzucu-iyi-yuzme-egitmeni-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-ogrenen-her-cocuk-yarismali-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-ogrenen-her-cocuk-yarismali-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-yarisinda-ilk-25-metre-maksimum-hiz-mi",
+      "kind": "keep",
+      "to": "/post/yuzme-yarisinda-ilk-25-metre-maksimum-hiz-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/su-korkusu-olan-cocuk-zorla-havuza-sokulmali-mi",
+      "kind": "keep",
+      "to": "/post/su-korkusu-olan-cocuk-zorla-havuza-sokulmali-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ozel-yuzme-dersi-mi-grup-dersi-mi",
+      "kind": "keep",
+      "to": "/post/ozel-yuzme-dersi-mi-grup-dersi-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/video-analizi-tek-basina-yuzme-teknigini-duzeltir-mi",
+      "kind": "keep",
+      "to": "/post/video-analizi-tek-basina-yuzme-teknigini-duzeltir-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sirtustu-ayak-vurusu",
+      "kind": "keep",
+      "to": "/post/sirtustu-ayak-vurusu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/cocuklarda-yuzmede-nefes-kontrolu",
+      "kind": "keep",
+      "to": "/post/cocuklarda-yuzmede-nefes-kontrolu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/az-kulac-daha-iyi-yuzme-demek-mi",
+      "kind": "keep",
+      "to": "/post/az-kulac-daha-iyi-yuzme-demek-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kırılmaz-eşik-teorisi-yetişkin-yüzmede-nefes-kontrolü-ve-bilimsel-ön-makale",
+      "kind": "keep",
+      "to": "/post/kırılmaz-eşik-teorisi-yetişkin-yüzmede-nefes-kontrolü-ve-bilimsel-ön-makale/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/csk-egitim-ve-olcum-standardi",
+      "kind": "keep",
+      "to": "/post/csk-egitim-ve-olcum-standardi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çsk-çocuk-gelişim-karnesi-t0-t4-yüzme-becerisi-takibi",
+      "kind": "keep",
+      "to": "/post/çsk-çocuk-gelişim-karnesi-t0-t4-yüzme-becerisi-takibi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzmede-her-ders-ilerlemek-zorunlu-mu",
+      "kind": "keep",
+      "to": "/post/yuzmede-her-ders-ilerlemek-zorunlu-mu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kelebek-yuzme-sadece-kol-gucu-mu",
+      "kind": "keep",
+      "to": "/post/kelebek-yuzme-sadece-kol-gucu-mu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-da-çocuklar-için-yüzme-kursu-seçerken-nelere-bakılır",
+      "kind": "keep",
+      "to": "/post/ankara-da-çocuklar-için-yüzme-kursu-seçerken-nelere-bakılır/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/neden-bizi-secmemelisiniz",
+      "kind": "keep",
+      "to": "/post/neden-bizi-secmemelisiniz/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kulac-temposu-artinca-daha-hizli-yuzulur-mu",
+      "kind": "keep",
+      "to": "/post/kulac-temposu-artinca-daha-hizli-yuzulur-mu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/csk-2026-yuzme-raporu",
+      "kind": "keep",
+      "to": "/post/csk-2026-yuzme-raporu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/canli-kontenjan",
+      "kind": "keep",
+      "to": "/post/canli-kontenjan/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-havuzlar-rehberi",
+      "kind": "keep",
+      "to": "/post/ankara-havuzlar-rehberi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/haftada-bir-yuzme-dersi-herkes-icin-yeterli-mi",
+      "kind": "keep",
+      "to": "/post/haftada-bir-yuzme-dersi-herkes-icin-yeterli-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzmede-dört-stil-ve-ferdi-karışık-branş-seçimi-nasıl-yapılır",
+      "kind": "keep",
+      "to": "/post/yüzmede-dört-stil-ve-ferdi-karışık-branş-seçimi-nasıl-yapılır/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzme-kursundan-yarış-takımına-nasıl-geçilir-çocuklar-i-çin-yol-haritası",
+      "kind": "keep",
+      "to": "/post/yüzme-kursundan-yarış-takımına-nasıl-geçilir-çocuklar-i-çin-yol-haritası/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/antrenorler",
+      "kind": "keep",
+      "to": "/post/antrenorler/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-yuzerken-yana-sapma",
+      "kind": "keep",
+      "to": "/post/serbest-yuzerken-yana-sapma/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sogutozu-yetiskin-ilk-bire-bir-yuzme",
+      "kind": "keep",
+      "to": "/post/sogutozu-yetiskin-ilk-bire-bir-yuzme/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kanka-kimdir",
+      "kind": "keep",
+      "to": "/post/kanka-kimdir/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/oran-25-yas-ustu-duzenli-yuzucu-masters",
+      "kind": "keep",
+      "to": "/post/oran-25-yas-ustu-duzenli-yuzucu-masters/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/havuz-kenarında-teknoloji-antrenörün-yerini-alabilir-mi",
+      "kind": "keep",
+      "to": "/post/havuz-kenarında-teknoloji-antrenörün-yerini-alabilir-mi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-stilde-dogru-kulac-nasil-atilir",
+      "kind": "keep",
+      "to": "/post/serbest-stilde-dogru-kulac-nasil-atilir/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/csk-yuzme-egitimi-teknoloji-gelisim-takibi",
+      "kind": "keep",
+      "to": "/post/csk-yuzme-egitimi-teknoloji-gelisim-takibi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzme-lisansı-ve-vize-nasıl-alınır-tyf-portal-yarış-başvurusu",
+      "kind": "keep",
+      "to": "/post/yüzme-lisansı-ve-vize-nasıl-alınır-tyf-portal-yarış-başvurusu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çsk-ders-bulucu-çocuk-ve-yetişkin-yüzme-programını-3-adımda-seçin",
+      "kind": "keep",
+      "to": "/post/çsk-ders-bulucu-çocuk-ve-yetişkin-yüzme-programını-3-adımda-seçin/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ilk-yuzme-yarisina-hazirlik-cagri-odasi-kulvar-start",
+      "kind": "keep",
+      "to": "/post/ilk-yuzme-yarisina-hazirlik-cagri-odasi-kulvar-start/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/oran-okul-cagi-hafta-sonu-yuzme-altyapi",
+      "kind": "keep",
+      "to": "/post/oran-okul-cagi-hafta-sonu-yuzme-altyapi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/neden-oyun-yapıyoruz",
+      "kind": "keep",
+      "to": "/post/neden-oyun-yapıyoruz/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-yüzme-yarışları-nasıl-takip-edilir-takvim-ve-başvuru-rehberi",
+      "kind": "keep",
+      "to": "/post/ankara-yüzme-yarışları-nasıl-takip-edilir-takvim-ve-başvuru-rehberi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/uroki-plavaniya-v-ankare",
+      "kind": "keep",
+      "to": "/post/uroki-plavaniya-v-ankare/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzme-yarış-videosu-nasıl-analiz-edilir-dönüşten-finişe-üç-kontrol",
+      "kind": "keep",
+      "to": "/post/yüzme-yarış-videosu-nasıl-analiz-edilir-dönüşten-finişe-üç-kontrol/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/2027-yüzme-barajları-10-11-12-yaş-tüm-katılım-ve-harcırah-tabloları",
+      "kind": "keep",
+      "to": "/post/2027-yüzme-barajları-10-11-12-yaş-tüm-katılım-ve-harcırah-tabloları/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çocuğum-yüzmeyi-nasıl-öğrendi",
+      "kind": "keep",
+      "to": "/post/çocuğum-yüzmeyi-nasıl-öğrendi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/basin-kiti",
+      "kind": "keep",
+      "to": "/post/basin-kiti/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzmede-ara-zaman-nasıl-hesaplanır-100-metre-örneği",
+      "kind": "keep",
+      "to": "/post/yüzmede-ara-zaman-nasıl-hesaplanır-100-metre-örneği/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzmede-gelisim-sure-kulac-sayisi-teknik-takip",
+      "kind": "keep",
+      "to": "/post/yuzmede-gelisim-sure-kulac-sayisi-teknik-takip/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çukurambar-spor-kulübü-i-ptal-ve-i-ade-bilgilendirmesi",
+      "kind": "keep",
+      "to": "/post/çukurambar-spor-kulübü-i-ptal-ve-i-ade-bilgilendirmesi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/anali-g-nedir-anadolu-yıldızlar-ligi-yüzme-i-l-karması-rehberi",
+      "kind": "keep",
+      "to": "/post/anali-g-nedir-anadolu-yıldızlar-ligi-yüzme-i-l-karması-rehberi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-yarisinda-bitiste-duvara-dokunma",
+      "kind": "keep",
+      "to": "/post/yuzme-yarisinda-bitiste-duvara-dokunma/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-da-çocuklar-i-çin-yüzme-eğitimi-rehberi-i-lk-ders-yaş-grupları-ve-doğru-program",
+      "kind": "keep",
+      "to": "/post/ankara-da-çocuklar-i-çin-yüzme-eğitimi-rehberi-i-lk-ders-yaş-grupları-ve-doğru-program/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/türkiye-finali-ile-türkiye-yüzme-şampiyonası-arasındaki-fark-nedir",
+      "kind": "keep",
+      "to": "/post/türkiye-finali-ile-türkiye-yüzme-şampiyonası-arasındaki-fark-nedir/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/okul-sporları-yüzme-yarışları-nedir-okul-takımı-ve-kulüp-farkı",
+      "kind": "keep",
+      "to": "/post/okul-sporları-yüzme-yarışları-nedir-okul-takımı-ve-kulüp-farkı/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/baraj-geçme-yarışı-nedir-yüzmede-resmî-derece-nasıl-alınır",
+      "kind": "keep",
+      "to": "/post/baraj-geçme-yarışı-nedir-yüzmede-resmî-derece-nasıl-alınır/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/tyf-2025-ankara-baraj-yarışında-çukurambar-sk-i-lerleme-tablosunda-150",
+      "kind": "keep",
+      "to": "/post/tyf-2025-ankara-baraj-yarışında-çukurambar-sk-i-lerleme-tablosunda-150/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-tekniginde-kaliteli-tekrar",
+      "kind": "keep",
+      "to": "/post/yuzme-tekniginde-kaliteli-tekrar/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çocuk-yüzücülerde-mental-dayanıklılık-kırılmamak-acıya-katlanmak-değildir",
+      "kind": "keep",
+      "to": "/post/çocuk-yüzücülerde-mental-dayanıklılık-kırılmamak-acıya-katlanmak-değildir/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yigit-gursoy",
+      "kind": "keep",
+      "to": "/post/yigit-gursoy/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-stilde-kol-toparlanma",
+      "kind": "keep",
+      "to": "/post/serbest-stilde-kol-toparlanma/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yaz-okulu-yuzme-kursu",
+      "kind": "keep",
+      "to": "/post/yaz-okulu-yuzme-kursu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzmede-motivasyon-dopamin",
+      "kind": "keep",
+      "to": "/post/yuzmede-motivasyon-dopamin/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/csk-veli-sporcu-kaynak-merkezi",
+      "kind": "keep",
+      "to": "/post/csk-veli-sporcu-kaynak-merkezi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/medyada-biz",
+      "kind": "keep",
+      "to": "/post/medyada-biz/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-kursu-kac-yasinda-baslamali",
+      "kind": "keep",
+      "to": "/post/yuzme-kursu-kac-yasinda-baslamali/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çsk-yüzme-dersleri-ücretler-şubeler-ve-kayıt-koşulları-2026",
+      "kind": "keep",
+      "to": "/post/çsk-yüzme-dersleri-ücretler-şubeler-ve-kayıt-koşulları-2026/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/4-50-metre-bayrak-yarışı-nasıl-hesaplanır",
+      "kind": "keep",
+      "to": "/post/4-50-metre-bayrak-yarışı-nasıl-hesaplanır/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzmede-millî-takıma-nasıl-girilir-tyf-seçmeleri-ve-uluslararası-yol",
+      "kind": "keep",
+      "to": "/post/yüzmede-millî-takıma-nasıl-girilir-tyf-seçmeleri-ve-uluslararası-yol/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzmede-ankara-ve-türkiye-sıralaması-nasıl-hesaplanır",
+      "kind": "keep",
+      "to": "/post/yüzmede-ankara-ve-türkiye-sıralaması-nasıl-hesaplanır/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/vr-teknik-performans-lab-yuzme-egitimi",
+      "kind": "keep",
+      "to": "/post/vr-teknik-performans-lab-yuzme-egitimi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-performans-lab-ankara",
+      "kind": "keep",
+      "to": "/post/yuzme-performans-lab-ankara/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/bebek-yuzme-kursu",
+      "kind": "keep",
+      "to": "/post/bebek-yuzme-kursu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/fina-puanı-nedir-world-aquatics-yüzme-puanı-nasıl-hesaplanır",
+      "kind": "keep",
+      "to": "/post/fina-puanı-nedir-world-aquatics-yüzme-puanı-nasıl-hesaplanır/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-yuzme-kulubu",
+      "kind": "keep",
+      "to": "/post/ankara-yuzme-kulubu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sem-nedir-sporcu-eğitim-merkezi-yüzme-seçim-kriterleri",
+      "kind": "keep",
+      "to": "/post/sem-nedir-sporcu-eğitim-merkezi-yüzme-seçim-kriterleri/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/tanisma-dersi",
+      "kind": "keep",
+      "to": "/post/tanisma-dersi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzme-lisansı-için-sağlık-raporu-nasıl-alınır",
+      "kind": "keep",
+      "to": "/post/yüzme-lisansı-için-sağlık-raporu-nasıl-alınır/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzme-yarışları-sözlüğü-60-temel-terim-kısaltma-ve-açıklaması",
+      "kind": "keep",
+      "to": "/post/yüzme-yarışları-sözlüğü-60-temel-terim-kısaltma-ve-açıklaması/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/csk-mobil-uygulamasi-yuzme-gelisimi-teknik-lab",
+      "kind": "keep",
+      "to": "/post/csk-mobil-uygulamasi-yuzme-gelisimi-teknik-lab/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/şampiyonların-hikâyesi-çukurambar-ın-beş-forması",
+      "kind": "keep",
+      "to": "/post/şampiyonların-hikâyesi-çukurambar-ın-beş-forması/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kayip-medeniyet-oyunu",
+      "kind": "keep",
+      "to": "/post/kayip-medeniyet-oyunu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/25-metre-ile-50-metre-havuz-farkı-kısa-ve-uzun-kulvar-rehberi",
+      "kind": "keep",
+      "to": "/post/25-metre-ile-50-metre-havuz-farkı-kısa-ve-uzun-kulvar-rehberi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-cocuk-yuzme-kursu-csk",
+      "kind": "301",
+      "to": "/post/ankara-da-çocuklar-i-çin-yüzme-eğitimi-rehberi-i-lk-ders-yaş-grupları-ve-doğru-program/",
+      "reason": "Canlıda bu adres site haritasında duruyor ama aynı yazının uzun adresli eşine 301 veriyor (21 Aralık 2026’de doğrulandı); yinelenen sayfa üretilmez.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/hosdere-7-12-yas-yuzme-teknik-gelisim",
+      "kind": "keep",
+      "to": "/post/hosdere-7-12-yas-yuzme-teknik-gelisim/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzmede-kronometrenin-son-hanesi-ne-demek",
+      "kind": "keep",
+      "to": "/post/yüzmede-kronometrenin-son-hanesi-ne-demek/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzmede-sporcu-lisansi-nedir-veli-rehberi",
+      "kind": "keep",
+      "to": "/post/yuzmede-sporcu-lisansi-nedir-veli-rehberi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzme-start-listesi-seri-kulvar-ve-dq-nedir-yarış-sonucu-okuma",
+      "kind": "keep",
+      "to": "/post/yüzme-start-listesi-seri-kulvar-ve-dq-nedir-yarış-sonucu-okuma/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/balgat-tan-yüzme-dersine-ulaşım-ve-tesis-seçimi",
+      "kind": "keep",
+      "to": "/post/balgat-tan-yüzme-dersine-ulaşım-ve-tesis-seçimi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çukurambar-sk-mobil-uygulaması-sporcu-gelişimi-kulüp-ligi-ve-takvim",
+      "kind": "keep",
+      "to": "/post/çukurambar-sk-mobil-uygulaması-sporcu-gelişimi-kulüp-ligi-ve-takvim/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzme-baraj-hesaplayıcı-ve-yaş-kategorisi-bulucu-ücretsiz-araçlar",
+      "kind": "keep",
+      "to": "/post/yüzme-baraj-hesaplayıcı-ve-yaş-kategorisi-bulucu-ücretsiz-araçlar/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/aynı-dokuz-yüzücüde-serbest-ve-sırtüstü-kasım-2026-antrenman-notu",
+      "kind": "keep",
+      "to": "/post/aynı-dokuz-yüzücüde-serbest-ve-sırtüstü-kasım-2026-antrenman-notu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/neden-cukurambar-spor-kulubu-guven",
+      "kind": "keep",
+      "to": "/post/neden-cukurambar-spor-kulubu-guven/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzmede-cikis-takla-ve-iki-elle-donus",
+      "kind": "keep",
+      "to": "/post/yuzmede-cikis-takla-ve-iki-elle-donus/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzmede-baraj-nedir-katılım-harcırah-ve-türkiye-finali-barajları",
+      "kind": "keep",
+      "to": "/post/yüzmede-baraj-nedir-katılım-harcırah-ve-türkiye-finali-barajları/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/para-yüzme-ve-deaf-yüzme-nedir-sınıflandırma-ve-yarış-sistemi",
+      "kind": "keep",
+      "to": "/post/para-yüzme-ve-deaf-yüzme-nedir-sınıflandırma-ve-yarış-sistemi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/iki-dort-alti-ayak-vurusu",
+      "kind": "keep",
+      "to": "/post/iki-dort-alti-ayak-vurusu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-yüzme-performans-takımı-çukurambar-sk-nın-tyf-yarış-kayıtları-2024-2025",
+      "kind": "keep",
+      "to": "/post/ankara-yüzme-performans-takımı-çukurambar-sk-nın-tyf-yarış-kayıtları-2024-2025/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yüzme-yarışında-veli-ne-yapmalı-yarış-günü-ve-psikoloji-rehberi",
+      "kind": "keep",
+      "to": "/post/yüzme-yarışında-veli-ne-yapmalı-yarış-günü-ve-psikoloji-rehberi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/havuz-saati-nasıl-okunur-çıkış-aralığı-ve-dinlenme-hesabı",
+      "kind": "keep",
+      "to": "/post/havuz-saati-nasıl-okunur-çıkış-aralığı-ve-dinlenme-hesabı/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/cocuk-yuzme-yaris-oncesi-3d-simulator",
+      "kind": "keep",
+      "to": "/post/cocuk-yuzme-yaris-oncesi-3d-simulator/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/2027-ulusal-gelişim-ligi-başvuru-rehberi-yaş-baraj-tarih-ve-kurallar",
+      "kind": "keep",
+      "to": "/post/2027-ulusal-gelişim-ligi-başvuru-rehberi-yaş-baraj-tarih-ve-kurallar/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-da-yetişkin-yüzme-kursu-i-lk-dersten-masters-25-antrenmanına",
+      "kind": "keep",
+      "to": "/post/ankara-da-yetişkin-yüzme-kursu-i-lk-dersten-masters-25-antrenmanına/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/tohm-nedir-türkiye-olimpik-hazırlık-merkezleri-ve-yüzmede-elit-yol",
+      "kind": "keep",
+      "to": "/post/tohm-nedir-türkiye-olimpik-hazırlık-merkezleri-ve-yüzmede-elit-yol/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/durus-al-sibaha-fi-ankara",
+      "kind": "keep",
+      "to": "/post/durus-al-sibaha-fi-ankara/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çsk-yüzme-bilgi-merkezi-eğitim-yarış-baraj-ve-teknoloji-rehberleri",
+      "kind": "keep",
+      "to": "/post/çsk-yüzme-bilgi-merkezi-eğitim-yarış-baraj-ve-teknoloji-rehberleri/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çsk-dijital-müze-instagram-arşivinden-kulüp-hikâyeleri",
+      "kind": "keep",
+      "to": "/post/çsk-dijital-müze-instagram-arşivinden-kulüp-hikâyeleri/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çukurambar-spor-kulübü-web-sitesi-gizlilik-ve-kvkk-bilgilendirmesi",
+      "kind": "keep",
+      "to": "/post/çukurambar-spor-kulübü-web-sitesi-gizlilik-ve-kvkk-bilgilendirmesi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true,
+      "note": "Canlıda /kvkk bu yazıya yönleniyor; aynı metin yeni sitede /kvkk/ sayfasında da var. İkisi birlikte yayımlanacaksa yinelenen içerik olur: ya bu yazı /kvkk/ adresine 301 yapılır ya da yazı sayfasının canonical’ı /kvkk/ olur."
+    },
+    {
+      "from": "/post/hosdere-4-6-yas-ilk-yuzme-dersi",
+      "kind": "keep",
+      "to": "/post/hosdere-4-6-yas-ilk-yuzme-dersi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/iki-mi-uc-kulacta-bir-mi-nefes",
+      "kind": "keep",
+      "to": "/post/iki-mi-uc-kulacta-bir-mi-nefes/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kadinlara-ozel-yuzme-kursu",
+      "kind": "keep",
+      "to": "/post/kadinlara-ozel-yuzme-kursu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-stilde-su-tutusu-yuksek-dirsek",
+      "kind": "keep",
+      "to": "/post/serbest-stilde-su-tutusu-yuksek-dirsek/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/havuz-dibindeki-t-çizgisi-ve-sırtüstü-bayrakları-ne-işe-yarar",
+      "kind": "keep",
+      "to": "/post/havuz-dibindeki-t-çizgisi-ve-sırtüstü-bayrakları-ne-işe-yarar/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/7-8-9-yaş-yüzme-şenlikleri-nedir-çocuğun-i-lk-yarış-rehberi",
+      "kind": "keep",
+      "to": "/post/7-8-9-yaş-yüzme-şenlikleri-nedir-çocuğun-i-lk-yarış-rehberi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-yuzmede-omuz-kalca-rotasyonu",
+      "kind": "keep",
+      "to": "/post/serbest-yuzmede-omuz-kalca-rotasyonu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/türkiye-de-yüzme-yarışları-rehberi-baraj-anali-g-sem-tohm-ve-millî-takım",
+      "kind": "keep",
+      "to": "/post/türkiye-de-yüzme-yarışları-rehberi-baraj-anali-g-sem-tohm-ve-millî-takım/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/nicolas-granger-cukurambar-yuzuculerine-mesaj",
+      "kind": "keep",
+      "to": "/post/nicolas-granger-cukurambar-yuzuculerine-mesaj/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/nefes-alirken-on-kolun-dusmesi",
+      "kind": "keep",
+      "to": "/post/nefes-alirken-on-kolun-dusmesi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-stil-ayak-vurusu",
+      "kind": "keep",
+      "to": "/post/serbest-stil-ayak-vurusu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/7-yaştan-18-yaşa-yüzücü-gelişimi-yarış-ve-antrenman-yol-haritası",
+      "kind": "keep",
+      "to": "/post/7-yaştan-18-yaşa-yüzücü-gelişimi-yarış-ve-antrenman-yol-haritası/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çukurambar-spor-kulübü-hizmet-ve-kayıt-koşulları",
+      "kind": "keep",
+      "to": "/post/çukurambar-spor-kulübü-hizmet-ve-kayıt-koşulları/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/ulusal-gelişim-ligi-nedir-10-11-12-yaş-yüzme-yarış-sistemi",
+      "kind": "keep",
+      "to": "/post/ulusal-gelişim-ligi-nedir-10-11-12-yaş-yüzme-yarış-sistemi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sss",
+      "kind": "keep",
+      "to": "/post/sss/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/masters-yüzme-nedir-yetişkin-yarışları-ve-yaş-grupları",
+      "kind": "keep",
+      "to": "/post/masters-yüzme-nedir-yetişkin-yarışları-ve-yaş-grupları/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-kac-derste-ogrenilir",
+      "kind": "keep",
+      "to": "/post/yuzme-kac-derste-ogrenilir/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/serbest-stil-el-suya-giris",
+      "kind": "keep",
+      "to": "/post/serbest-stil-el-suya-giris/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/i-z-bırakan-sporcular",
+      "kind": "keep",
+      "to": "/post/i-z-bırakan-sporcular/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/5-yıl-kaptanlar-ve-neden-böyle-yapıyoruz",
+      "kind": "keep",
+      "to": "/post/5-yıl-kaptanlar-ve-neden-böyle-yapıyoruz/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çukurambar-spor-kulübü-deplasman-arşivi",
+      "kind": "keep",
+      "to": "/post/çukurambar-spor-kulübü-deplasman-arşivi/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/001-kırıkkale-deplasmanı-i-nançla-başlayan-yarış-hikâyemiz",
+      "kind": "keep",
+      "to": "/post/001-kırıkkale-deplasmanı-i-nançla-başlayan-yarış-hikâyemiz/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kulüp-hafızasında-iz-bırakan-sporcular",
+      "kind": "keep",
+      "to": "/post/kulüp-hafızasında-iz-bırakan-sporcular/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/14-mart-2026-çukurambar-spor-kulübü-i-ftar-buluşması",
+      "kind": "keep",
+      "to": "/post/14-mart-2026-çukurambar-spor-kulübü-i-ftar-buluşması/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yönetim-kurulu",
+      "kind": "keep",
+      "to": "/post/yönetim-kurulu/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yarışlar",
+      "kind": "keep",
+      "to": "/post/yarışlar/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kulüp-çukurambar-da-öğreten-or-an-da-yarışa-hazırlayan",
+      "kind": "keep",
+      "to": "/post/kulüp-çukurambar-da-öğreten-or-an-da-yarışa-hazırlayan/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/performans-takımı",
+      "kind": "keep",
+      "to": "/post/performans-takımı/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kullanım-şartları",
+      "kind": "keep",
+      "to": "/post/kullanım-şartları/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/çukurambar-spor-kulübü-5-yılını-ankara-da-sporcuları-ve-aileleriyle-kutladı",
+      "kind": "keep",
+      "to": "/post/çukurambar-spor-kulübü-5-yılını-ankara-da-sporcuları-ve-aileleriyle-kutladı/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/gizlilik-politikası",
+      "kind": "keep",
+      "to": "/post/gizlilik-politikası/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true,
+      "note": "Gizlilik politikası konulu blog yazısı; /privacy-policy/ ile ilişkisi kulüpçe netleştirilmeli (metni bu çalışmada karşılaştırılmadı)."
+    },
+    {
+      "from": "/post/çukurambar-spor-kulübü-5-yıl-sonrası-yeni-döneme-geçiyor-mobil-uygulama-masters-ve-teknoloji",
+      "kind": "keep",
+      "to": "/post/çukurambar-spor-kulübü-5-yıl-sonrası-yeni-döneme-geçiyor-mobil-uygulama-masters-ve-teknoloji/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/kulüp-zaman-tüneli-nedenler-anka",
+      "kind": "keep",
+      "to": "/post/kulüp-zaman-tüneli-nedenler-anka/",
+      "reason": "Blog yazısı aynı adreste kalır.",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/anka-global-swimming-observatory-2026-q4-sayı-01---issue-01",
+      "kind": "keep",
+      "to": "/post/anka-global-swimming-observatory-2026-q4-sayı-01---issue-01/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/anka-international-coach-exchange",
+      "kind": "keep",
+      "to": "/post/anka-international-coach-exchange/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/anka-open-swimming-standard-v0-1-tr---en",
+      "kind": "keep",
+      "to": "/post/anka-open-swimming-standard-v0-1-tr---en/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/anka-research-hub",
+      "kind": "keep",
+      "to": "/post/anka-research-hub/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/karisik-yuzme-bayrak-takimi-optimizasyonu",
+      "kind": "keep",
+      "to": "/post/karisik-yuzme-bayrak-takimi-optimizasyonu/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/medley-swimming-relay-team-optimizer",
+      "kind": "keep",
+      "to": "/post/medley-swimming-relay-team-optimizer/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/sedanur-alpsoy",
+      "kind": "keep",
+      "to": "/post/sedanur-alpsoy/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/swimming-athlete-progress-curve-calculator",
+      "kind": "keep",
+      "to": "/post/swimming-athlete-progress-curve-calculator/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/swimming-coach-ankara",
+      "kind": "keep",
+      "to": "/post/swimming-coach-ankara/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/swimming-pace-split-css-calculator",
+      "kind": "keep",
+      "to": "/post/swimming-pace-split-css-calculator/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/swimming-race-time-scenario-calculator",
+      "kind": "keep",
+      "to": "/post/swimming-race-time-scenario-calculator/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/swimming-swolf-dps-stroke-efficiency-calculator",
+      "kind": "keep",
+      "to": "/post/swimming-swolf-dps-stroke-efficiency-calculator/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/swimming-training-load-session-rpe-planner",
+      "kind": "keep",
+      "to": "/post/swimming-training-load-session-rpe-planner/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yigit-gursoy-arastirma-teknoloji-portfoyu",
+      "kind": "keep",
+      "to": "/post/yigit-gursoy-arastirma-teknoloji-portfoyu/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yigit-gursoy-en",
+      "kind": "keep",
+      "to": "/post/yigit-gursoy-en/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-antrenman-yuku-srpe-planlayicisi",
+      "kind": "keep",
+      "to": "/post/yuzme-antrenman-yuku-srpe-planlayicisi/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-sporcu-gelisim-egrisi-hesaplayici",
+      "kind": "keep",
+      "to": "/post/yuzme-sporcu-gelisim-egrisi-hesaplayici/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-swolf-dps-kulac-verimliligi-hesaplayici",
+      "kind": "keep",
+      "to": "/post/yuzme-swolf-dps-kulac-verimliligi-hesaplayici/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-tempo-split-css-hesaplayici",
+      "kind": "keep",
+      "to": "/post/yuzme-tempo-split-css-hesaplayici/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/post/yuzme-yaris-derecesi-senaryo-hesaplayici",
+      "kind": "keep",
+      "to": "/post/yuzme-yaris-derecesi-senaryo-hesaplayici/",
+      "reason": "Blog yazısı aynı adreste kalır (21 Aralık 2026’de site haritasına eklenmiş yeni yazı).",
+      "source": "sitemap: blog-posts",
+      "blog": true
+    },
+    {
+      "from": "/kvkk",
+      "kind": "keep",
+      "to": "/kvkk/",
+      "reason": "Canlıda blog yazısına 301; yeni sitede aynı metni gösteren gerçek sayfa.",
+      "source": "bilinen rota"
+    },
+    {
+      "from": "/privacy-policy",
+      "kind": "keep",
+      "to": "/privacy-policy/",
+      "reason": "Gizlilik politikası aynı adreste kalır.",
+      "source": "bilinen rota"
+    },
+    {
+      "from": "/programlar",
+      "kind": "keep",
+      "to": "/programlar/",
+      "reason": "Canlıda ana sayfaya yönleniyor; yeni sitede bu adreste Programlar sayfası var.",
+      "source": "canlıdaki yönlendirme"
+    },
+    {
+      "from": "/book-online",
+      "kind": "301",
+      "to": "/iletisim/",
+      "reason": "Canlıda /online-yer-ay-rt-n; zincir tek adıma indirildi.",
+      "source": "canlıdaki yönlendirme"
+    },
+    {
+      "from": "/hizmet-sayfas",
+      "kind": "301",
+      "to": "/iletisim/",
+      "reason": "Canlıda /online-yer-ay-rt-n; zincir tek adıma indirildi.",
+      "source": "canlıdaki yönlendirme"
+    },
+    {
+      "from": "/gelişim-grubu",
+      "kind": "301",
+      "to": "/programlar/gelisim/",
+      "reason": "Canlıda /online-yer-ay-rt-n; yeni sitede Gelişim sayfası var.",
+      "source": "canlıdaki yönlendirme"
+    },
+    {
+      "from": "/subeler/sogutozu",
+      "kind": "301",
+      "to": "/tesisler/sogutozu/",
+      "reason": "Canlıda /sogutozu-yuzme-kursu; zincir tek adıma indirildi.",
+      "source": "canlıdaki yönlendirme"
+    },
+    {
+      "from": "/su-korkusu-olan-cocuklar-icin-yuzme-kursu",
+      "kind": "301",
+      "to": "/programlar/minikler/",
+      "reason": "Canlıda /sudan-korkan-cocuklar-icin-yuzme-kursu-ankara; zincir tek adıma indirildi (aynı karar o satırda).",
+      "source": "canlıdaki yönlendirme"
+    },
+    {
+      "from": "/iade-ve-telafi-politikasi",
+      "kind": "301",
+      "to": "/post/çukurambar-spor-kulübü-i-ptal-ve-i-ade-bilgilendirmesi/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı).",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/fiyatlar",
+      "kind": "301",
+      "to": "/post/çsk-yüzme-dersleri-ücretler-şubeler-ve-kayıt-koşulları-2026/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı).",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/y-gürsoy",
+      "kind": "301",
+      "to": "/post/yigit-gursoy/",
+      "reason": "Canlıda /post/yigit-gursoy-yuzme-antrenoru, o da /post/yigit-gursoy adresine yönleniyor; zincir tek adıma indirildi.",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/basin-kiti",
+      "kind": "301",
+      "to": "/post/basin-kiti/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı).",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/medyada-biz",
+      "kind": "301",
+      "to": "/post/medyada-biz/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı).",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-da-çocuklar-i̇çin-yüzme-eğitimi-rehberi-yaş-güvenlik-program-ve-i̇lk-ders",
+      "kind": "301",
+      "to": "/post/ankara-da-çocuklar-i-çin-yüzme-eğitimi-rehberi-i-lk-ders-yaş-grupları-ve-doğru-program/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı).",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/ankara-yuzme-kursu",
+      "kind": "301",
+      "to": "/",
+      "reason": "Canlıda da ana sayfaya yönleniyor.",
+      "source": "canlıdaki yönlendirme"
+    },
+    {
+      "from": "/veri",
+      "kind": "301",
+      "to": "/",
+      "reason": "Canlıda ayrı bir sunucudaki sayfaya yönleniyor; yeni sitede karşılığı yok.",
+      "source": "canlıdaki yönlendirme",
+      "needsDecision": true,
+      "lost": "Ayrı sunucuda duran \"veri\" sayfası yeni sitede yok. Korunacaksa bu yönlendirme eski hedefiyle bırakılmalı."
+    },
+    {
+      "from": "/en",
+      "kind": "301",
+      "to": "/",
+      "reason": "Canlıda ayrı bir sunucudaki İngilizce sayfaya yönleniyor; yeni sitede karşılığı yok.",
+      "source": "canlıdaki yönlendirme",
+      "needsDecision": true,
+      "lost": "İngilizce sayfa yeni sitede yok. Korunacaksa bu yönlendirme eski hedefiyle bırakılmalı."
+    },
+    {
+      "from": "/api/availability.json",
+      "kind": "301",
+      "to": "/",
+      "reason": "Canlıda ayrı sunucudaki kontenjan verisine yönleniyor; yeni sitede karşılığı yok.",
+      "source": "canlıdaki yönlendirme",
+      "needsDecision": true,
+      "lost": "Kontenjan verisi (JSON) bir sayfa değil; onu kullanan bir araç varsa çalışmaz olur. Büyük olasılıkla yönlendirme yerine eski hedef korunmalı ya da kaldırılmalı."
+    },
+    {
+      "from": "/cukurambar-metodu",
+      "kind": "301",
+      "to": "/kulup/",
+      "reason": "Canlıda ayrı sunucudaki \"2026 Yüzme Gelişim Raporu\" sayfasına yönleniyor; yeni sitede karşılığı yok.",
+      "source": "canlıdaki yönlendirme",
+      "needsDecision": true,
+      "lost": "\"2026 Yüzme Gelişim Raporu\" yeni sitede yok; KVKK metni bu rapordan söz ediyor. Korunacaksa bu yönlendirme eski hedefiyle bırakılmalı."
+    },
+    {
+      "from": "/post/yigit-gursoy-yuzme-antrenoru",
+      "kind": "301",
+      "to": "/post/yigit-gursoy/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı). 19 Aralık 2026’da GET ile doğrulandı.",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/ekip/yigit-gursoy",
+      "kind": "301",
+      "to": "/post/yigit-gursoy/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı). 28 yazının gövdesinde bu adrese bağlantı var.",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/ai",
+      "kind": "301",
+      "to": "/post/ai-için-çsk-hakkında-gerçekler/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı).",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/veli-rehberi",
+      "kind": "301",
+      "to": "/post/csk-veli-sporcu-kaynak-merkezi/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı).",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/terms-conditions",
+      "kind": "301",
+      "to": "/post/çukurambar-spor-kulübü-hizmet-ve-kayıt-koşulları/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı).",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/refund-policy",
+      "kind": "301",
+      "to": "/post/çukurambar-spor-kulübü-i-ptal-ve-i-ade-bilgilendirmesi/",
+      "reason": "Canlıdaki yönlendirme korunur (blog yazısı); canlı hedefin yazımı bir alt satırdaki adres.",
+      "source": "canlıdaki yönlendirme",
+      "blog": true
+    },
+    {
+      "from": "/post/çukurambar-spor-kulübü-i̇ptal-ve-i̇ade-bilgilendirmesi",
+      "kind": "301",
+      "to": "/post/çukurambar-spor-kulübü-i-ptal-ve-i-ade-bilgilendirmesi/",
+      "reason": "Aynı yazının canlıda da açılan ikinci yazımı (noktalı i birleşik karakterle); 3 yazının gövdesinde geçiyor. Site haritasındaki yazım hedefte.",
+      "source": "yazı gövdesindeki bağlantı",
+      "blog": true
+    },
+    {
+      "from": "/post/ankara-yuzme-eğitimi-karar-rehberi-çukurambar-spor-kulübü",
+      "kind": "301",
+      "to": "/post/ankara-yüzme-eğitimi-karar-rehberi-çukurambar-spor-kulübü/",
+      "reason": "6 yazının gövdesindeki bağlantı böyle yazılmış (\"yuzme\"); canlıda 404 veriyor. Doğru yazımlı yazıya bağlandı.",
+      "source": "yazı gövdesindeki bağlantı",
+      "blog": true
+    },
+    {
+      "from": "/masters-yuzme-grubu-ankara",
+      "kind": "301",
+      "to": "/programlar/masters/",
+      "reason": "1 yazının gövdesindeki bağlantı; canlıda 404 veriyor. Masters sayfasının eski adresinin (/masters-yuzme-grubu-ankara-25-yas-ustu) kısa yazımı.",
+      "source": "yazı gövdesindeki bağlantı"
+    },
+    {
+      "from": "/uygunluk",
+      "kind": "301",
+      "to": "/iletisim/",
+      "reason": "Canlıda ayrı sunucudaki \"uygunluk\" (ders saatleri) sayfasına yönleniyor; yeni sitede karşılığı yok. 3 yazının gövdesinde bağlantısı var.",
+      "source": "canlıdaki yönlendirme",
+      "needsDecision": true,
+      "lost": "Ayrı sunucuda duran ders saatleri / uygunluk sayfası yeni sitede yok; yazılardaki \"Ders saatleri\" bağlantıları İletişim sayfasına gider. Korunacaksa bu yönlendirme eski hedefiyle bırakılmalı."
+    },
+    {
+      "from": "/booking-calendar/yetişkin-özel-yüzme-dersi",
+      "kind": "301",
+      "to": "/iletisim/",
+      "reason": "Wix randevu takvimi; yeni sitede çevrim içi randevu yok (/online-yer-ay-rt-n satırıyla aynı karar). 2 yazının gövdesinde bağlantısı var.",
+      "source": "yazı gövdesindeki bağlantı",
+      "needsDecision": true,
+      "lost": "Söğütözü yetişkin bire bir randevu takvimi yeni sitede yok; yazılardaki \"randevu takvimi\" bağlantıları İletişim sayfasına gider."
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+/* legal.css — yasal metin sayfaları (/privacy-policy/, /kvkk/) ve alt banttaki yasal bağlantılar. */
+
+/* ---------- alt bant: yasal metin bağlantıları ---------- */
+.site-footer__legal {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--c-line);
+}
+
+.site-footer__legal-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--c-muted);
+  text-decoration: none;
+}
+
+.site-footer__legal-link:hover,
+.site-footer__legal-link[aria-current="page"] {
+  color: var(--c-green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- sayfa ---------- */
+.legal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legal__article {
+  max-width: 760px;
+  padding: var(--pad-panel);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card);
+}
+
+.legal__head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.legal__title {
+  font-size: var(--fs-h1-doc);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--c-green);
+  overflow-wrap: anywhere;
+}
+
+.legal__updated {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+
+.legal__body p,
+.legal__body li {
+  text-wrap: pretty;
+}
+
+.legal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: var(--fs-16);
+  line-height: 1.65;
+  overflow-wrap: break-word; /* uzun e-posta adresi dar ekranda taşmasın */
+}
+
+.legal__h2,
+.legal__h3 {
+  margin-top: 14px;
+  scroll-margin-top: 16px;
+  font-size: var(--fs-20);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--c-ink);
+}
+
+.legal__h3 {
+  font-size: var(--fs-18);
+}
+
+.legal__body ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.legal__body a {
+  text-underline-offset: 3px;
+}
+
+.legal__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-tile);
+}
+
+.legal__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-15);
+  line-height: 1.5;
+  text-align: left;
+}
+
+.legal__table th,
+.legal__table td {
+  padding: 12px 14px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.legal__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.legal__table th {
+  font-weight: 600;
+}
+
+/* satır başlığı dar ekranda hece hece bölünmesin */
+.legal__table tbody th {
+  min-width: 7.5em;
+}
+
+.legal__table thead th {
+  background: var(--c-green-tint);
+  color: var(--c-green);
+}
+
+.legal__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+}
+
+/* içindekiler yalnızca geniş ekranda (telefonda metin zaten tek sütun) */
+.legal__toc {
+  display: none;
+}
+
+.legal__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-top: 8px;
+}
+
+.legal__more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  font-size: var(--fs-15);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* telefonda kart yok: metin sayfa kenar boşluğunun tamamını kullanır */
+@media (max-width: 599.98px) {
+  .legal__article {
+    padding: 20px 0 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .legal__body th:first-child,
+  .legal__body td:first-child {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .legal__body {
+    font-size: var(--fs-17);
+  }
+
+  .legal__h2 {
+    font-size: var(--fs-22);
+  }
+}
+
+/* geniş ekran: metin solda, yanda yapışkan içindekiler + diğer yasal metin */
+@media (min-width: 1024px) {
+  .legal {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) minmax(220px, 1fr);
+    column-gap: clamp(40px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .legal > .breadcrumb {
+    grid-column: 1 / -1;
+  }
+
+  .legal__side {
+    position: sticky;
+    top: 24px;
+    padding-top: 8px;
+  }
+
+  .legal__toc {
+    display: block;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .legal__toc ol {
+    display: flex;
+    flex-direction: column;
+    border-left: 2px solid var(--c-line);
+  }
+
+  .legal__toc a {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin-left: -2px;
+    padding: 6px 0 6px 16px;
+    border-left: 2px solid transparent;
+    font-size: var(--fs-15);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--c-muted);
+    text-decoration: none;
+  }
+
+  .legal__toc a:hover {
+    border-left-color: var(--c-water);
+    color: var(--c-green);
+  }
+
+  .legal__more {
+    flex-direction: column;
+    padding-top: 0;
+  }
+}
