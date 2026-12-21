@@ -1,0 +1,95 @@
+[
+  {
+    "id": "backstroke-splits",
+    "title": "How much slower was the second 25 m in backstroke?",
+    "creator": "ÇSK Performance Lab",
+    "publisher": "Zenodo",
+    "publicationYear": 2026,
+    "doi": "10.5281/zenodo.25196032",
+    "doiUrl": "https://doi.org/10.5281/zenodo.25196032",
+    "registryUrl": "https://api.datacite.org/dois/10.5281/zenodo.25196032",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "verifiedAt": "2026-12-21",
+    "registryState": "findable",
+    "resourceType": "Dataset",
+    "source": "ÇSK Performance Lab",
+    "measurementDate": "2026-12-02",
+    "sample": {
+      "swimmers": 7,
+      "paired_lengths": 7
+    },
+    "method": "İkinci boy = 50 m toplamı − ilk 25 m. Bireysel fark = ikinci boy − ilk boy. Yedi farkın ortancası alındı.",
+    "results": {
+      "slower_second_length_count": 7,
+      "median_delta_s": 9,
+      "mean_delta_s": 10.3,
+      "median_first_s": 35,
+      "median_second_s": 45
+    },
+    "limitations": "Tek antrenman. Çıkış, dönüş ve efor etkileri ayrılmadı.",
+    "article": "https://www.cukurambarsporkulubu.com/post/sirtustu-ilk-ve-ikinci-25-metre-ara-zaman-analizi",
+    "englishArticle": "https://www.cukurambarsporkulubu.com/post/how-much-slower-was-the-second-25-m-in-backstroke"
+  },
+  {
+    "id": "best-vs-mean",
+    "title": "How well does the fastest 25 m swim in a session represent all five attempts?",
+    "creator": "ÇSK Performance Lab",
+    "publisher": "Zenodo",
+    "publicationYear": 2026,
+    "doi": "10.5281/zenodo.25197288",
+    "doiUrl": "https://doi.org/10.5281/zenodo.25197288",
+    "registryUrl": "https://api.datacite.org/dois/10.5281/zenodo.25197288",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "verifiedAt": "2026-12-21",
+    "registryState": "findable",
+    "resourceType": "Dataset",
+    "source": "ÇSK Performance Lab",
+    "measurementDate": "2026-10-23",
+    "sample": {
+      "swimmers": 6,
+      "attempts_per_stroke": 5,
+      "swims": 60
+    },
+    "method": "Her stilde yüzücü başına beş sürenin ortalamasından en kısa süre çıkarıldı. Altı farkın ortalaması son adımda yuvarlandı.",
+    "results": {
+      "freestyle_mean_gap_s": 0.89,
+      "backstroke_mean_gap_s": 1.9
+    },
+    "limitations": "Çıkış biçimleri farklı. Tek oturumdan genel stil üstünlüğü çıkarılamaz.",
+    "article": "https://www.cukurambarsporkulubu.com/post/25-metre-en-iyi-derece-ve-bes-deneme-ortalamasi",
+    "englishArticle": "https://www.cukurambarsporkulubu.com/post/how-well-does-a-personal-best-represent-five-25-m-swims"
+  },
+  {
+    "id": "paired-50m",
+    "title": "Can freestyle and backstroke have the same median over 50 m?",
+    "creator": "ÇSK Performance Lab",
+    "publisher": "Zenodo",
+    "publicationYear": 2026,
+    "doi": "10.5281/zenodo.25197287",
+    "doiUrl": "https://doi.org/10.5281/zenodo.25197287",
+    "registryUrl": "https://api.datacite.org/dois/10.5281/zenodo.25197287",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "verifiedAt": "2026-12-21",
+    "registryState": "findable",
+    "resourceType": "Dataset",
+    "source": "ÇSK Performance Lab",
+    "measurementDate": "2026-11-13",
+    "sample": {
+      "swimmers": 9,
+      "swims": 18
+    },
+    "method": "Aynı dokuz yüzücünün paletsiz, duvardan itişle 50 m serbest ve sırtüstü sürelerinde her stilin ortancası ve ortalaması hesaplandı.",
+    "results": {
+      "freestyle_median_s": 65,
+      "backstroke_median_s": 65,
+      "freestyle_mean_s": 67.3,
+      "backstroke_mean_s": 68
+    },
+    "limitations": "Grup ortancalarının eşitliği kişisel sürelerin eşitliğini göstermez.",
+    "article": "https://www.cukurambarsporkulubu.com/post/ayn%C4%B1-dokuz-y%C3%BCz%C3%BCc%C3%BCde-serbest-ve-s%C4%B1rt%C3%BCst%C3%BC-kas%C4%B1m-2026-antrenman-notu",
+    "englishArticle": "https://www.cukurambarsporkulubu.com/post/can-freestyle-and-backstroke-have-the-same-median-over-50-m"
+  }
+]

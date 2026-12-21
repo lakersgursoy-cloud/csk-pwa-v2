@@ -1,0 +1,16 @@
+{
+  "source": "World Aquatics",
+  "sourceUrl": "https://resources.fina.org/fina/document/2026/09/05/9b48fb98-233c-4ce9-b67b-bc6163319bbd/Points-Base-times-SCM-and-LCM-2026_09.2026.pdf",
+  "formulaUrl": "https://www.worldaquatics.com/swimming/points",
+  "verifiedAt": "2026-12-21",
+  "tables": {
+    "25": {"validFrom": "2026-09-01", "validUntil": "2027-08-31", "rows": {
+      "50-freestyle":[19.90,22.83],"100-freestyle":[44.84,49.93],"200-freestyle":[98.61,109.36],"400-freestyle":[212.25,230.25],"800-freestyle":[440.46,474.00],"1500-freestyle":[846.88,908.24],
+      "50-backstroke":[22.11,25.23],"100-backstroke":[48.16,54.02],"200-backstroke":[105.12,117.33],"50-breaststroke":[24.95,28.37],"100-breaststroke":[55.28,62.36],"200-breaststroke":[119.52,132.50],"50-butterfly":[21.32,23.72],"100-butterfly":[47.68,52.71],"200-butterfly":[106.85,119.32],"100-medley":[49.28,55.11],"200-medley":[108.88,121.63],"400-medley":[234.81,255.48]
+    }},
+    "50": {"validFrom":"2026-01-01","validUntil":"2026-12-31","rows":{
+      "50-freestyle":[20.91,23.61],"100-freestyle":[46.40,51.71],"200-freestyle":[102.00,112.23],"400-freestyle":[219.96,234.18],"800-freestyle":[452.12,484.12],"1500-freestyle":[870.67,920.48],
+      "50-backstroke":[23.55,26.86],"100-backstroke":[51.60,57.13],"200-backstroke":[111.92,123.14],"50-breaststroke":[25.95,29.16],"100-breaststroke":[56.88,64.13],"200-breaststroke":[125.48,137.55],"50-butterfly":[22.27,24.43],"100-butterfly":[49.45,54.60],"200-butterfly":[110.34,121.81],"200-medley":[112.69,125.70],"400-medley":[242.50,263.65]
+    }}
+  }
+}
