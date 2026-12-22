@@ -1,9 +1,10 @@
 /* Tema C sitesinin sayfalarını sanal saatle kare kare kaydeder; kareler doğrudan ffmpeg'e aktarılır.
-   Kullanım: node capture.js <iş.json> --site=<site-c klasörü> --out=<çıktı klasörü> [--only=ad,ad] [--quick]
-   iş: { defaults:{w,h,dsf,fps,mobile,scale,q}, clips:[{ name, path, dur, warm?, scroll?:[[sn, konum]…], glide?, samples?:[sn…], night?, raw? }] }
+   Kullanım: node capture.js <iş.json> --site=<site-c klasörü> --out=<çıktı klasörü> [--only=ad,ad] [--quick] [--kartlar=<klasör>]
+   iş: { defaults:{w,h,dsf,fps,mobile,scale,q}, clips:[{ name, path, dur, warm?, scroll?:[[sn, konum]…], glide?, samples?:[sn…], night?, raw?, sahne? }] }
      konum: sayı (px) | {p: 0…1 ana sayfa yolculuğunun ilerlemesi} | {vh: ekran yüksekliği katı} | {px} — verilenler toplanır
      warm:  sahne canlandıktan sonra kayıt başlamadan beklenen süre (sn); yoksa kayıt sayfa açılır açılmaz başlar
      glide: { at, v, ramp, until?, out? } — "at" saniyesinden sonra kare başına v CSS pikseli hızla aşağı süzülür
+     sahne: true — canlı sahne kullanan kart sayfası (cards/acilis.html gibi): sahne parametreleri ona da eklenir
    Çıktı: <out>/clips/<ad>.mp4 ve .json (kare sayısı, hatalar), <out>/frames/<ad>-NNNN.png (samples).
    Gerekenler: Node 22, Playwright + Chromium, ffmpeg. Ayrıntı: README.md */
 const { chromium } = require('playwright');
@@ -16,12 +17,16 @@ const args = process.argv.slice(2);
 const opt = (k) => (args.find((a) => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
 if (!args[0] || !opt('site') || !opt('out')) { console.error('Kullanım: node capture.js <iş.json> --site=<site-c klasörü> --out=<çıktı klasörü> [--only=ad,ad] [--quick]'); process.exit(64); }
 const job = JSON.parse(fs.readFileSync(args[0], 'utf8'));
-const SITE = path.resolve(opt('site')), OUT = path.resolve(opt('out')), CARDS = path.join(__dirname, 'cards');
+const SITE = path.resolve(opt('site')), OUT = path.resolve(opt('out')), CARDS = path.resolve(opt('kartlar') || path.join(__dirname, 'cards'));
 const only = opt('only').split(',').filter(Boolean);
 const QUICK = args.includes('--quick');
 const DEBUG = !!process.env.CAPDEBUG;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const to = (p, label, ms = 120000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('ZAMAN AŞIMI: ' + label)), ms))]);
+// zaman aşımı bekçisi: söz yerine gelince sayacı siler (silinmezse süreç son adımdan sonra iki dakika açık kalır)
+const to = (p, label, ms = 120000) => {
+  let h;
+  return Promise.race([p, new Promise((_, rej) => { h = setTimeout(() => rej(new Error('ZAMAN AŞIMI: ' + label)), ms); })]).finally(() => clearTimeout(h));
+};
 
 // küçük dosya sunucusu: /_v/… → cards/, gerisi → site klasörü
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
@@ -79,7 +84,9 @@ function pchip(xs, ys) {
     page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
     page.on('pageerror', (e) => errs.push('pageerror: ' + String(e).slice(0, 200)));
     // ?scale ve ?q çözünürlüğü ve kaliteyi sabitler; akis=1 yumuşak geçişlerin (küreler, arma, kamera) sürmesini sağlar
-    const qs = c.path.includes('.html') || c.raw ? '' : `?scale=${c.scale}&q=${c.q}&akis=1` + (c.night != null ? `&night=${c.night}` : '');
+    // Kart sayfaları (.html) parametre almaz; "sahne": true verilen kart, canlı sahne kullandığı için alır.
+    const sq = `scale=${c.scale}&q=${c.q}&akis=1` + (c.night != null ? `&night=${c.night}` : '');
+    const qs = c.raw || (c.path.includes('.html') && !c.sahne) ? '' : (c.path.includes('?') ? '&' : '?') + sq;
     await page.goto(base + c.path + qs, { waitUntil: 'load' });
     await page.evaluate(async () => {
       await document.fonts.ready;

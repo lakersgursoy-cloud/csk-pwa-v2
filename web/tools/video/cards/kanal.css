@@ -1,0 +1,79 @@
+/* Kanal kartları (açılış ve kapanış): canlı havuz sahnesi + arma + imza.
+   Marka: koyu yeşil (#0F5C36) ve beyaz; yardımcı renk su mavisi. Arma yalnızca görsel olarak kullanılır
+   (assets/arma.png), yeniden çizilmez ve renklendirilmez: bu yüzden sahnenin üstünde, tonlama katmanlarının
+   DIŞINDA durur. Yazıların hareketi kanal.js'in her karede yazdığı --p değişkeniyle (0 → 1) yürür. */
+:root {
+  --yesil: #0F5C36; --koyu: #052616; --su: #9fe8d6;
+  --cx: 50%; --cy: 37%; --ty: 62%; /* armanın merkezi ve yazı bloğunun üst kenarı */
+  --aw: 31vh; /* armanın genişliği */
+  --u: 1vh; /* ölçü birimi: yatayda ekran yüksekliğinin, dikeyde genişliğinin yüzde biri */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--koyu); }
+body { position: relative; color: #fff; font-family: Figtree, system-ui, sans-serif; }
+#sahne { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
+.c-gl #sahne { opacity: 1; }
+/* sahne yokken (WebGL yok) kart yine de markalı kalır */
+body::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(130% 85% at var(--cx) var(--cy), #15794a 0%, var(--yesil) 36%, #0a4227 70%, var(--koyu) 100%);
+}
+.c-gl body::before { display: none; }
+
+/* tonlama: sahnenin rengini marka yeşiline çeker (parlaklık korunur). Arma bu katmanın üstündedir. */
+.ton { position: absolute; inset: 0; background: var(--yesil); mix-blend-mode: color; opacity: 0; pointer-events: none; }
+/* perde: kenarları ve yazının arkasını koyulaştırır; yazı her karede okunur kalır */
+.perde {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(70% 34% at 50% calc(var(--ty) + 9 * var(--u)), rgba(3, 30, 17, 0.62) 0%, rgba(3, 30, 17, 0) 100%),
+    radial-gradient(120% 120% at var(--cx) var(--cy), rgba(3, 30, 17, 0) 38%, rgba(3, 30, 17, 0.7) 100%);
+}
+
+.halka { position: absolute; left: var(--cx); top: var(--cy); width: 0; height: 0; }
+.halka i {
+  position: absolute; left: calc(var(--aw) * -0.71); top: calc(var(--aw) * -0.71); width: calc(var(--aw) * 1.42); height: calc(var(--aw) * 1.42);
+  border-radius: 50%; border: calc(0.16 * var(--u)) solid rgba(255, 255, 255, 0.5);
+  transform: scale(var(--s, 0.55)); opacity: var(--o, 0);
+}
+.arma {
+  position: absolute; left: var(--cx); top: var(--cy); width: calc(var(--aw) * var(--ak, 1));
+  transform: translate(-50%, calc(-50% + (1 - var(--p, 0)) * 4%)) scale(calc(0.93 + 0.07 * var(--p, 0)));
+  opacity: var(--p, 0);
+  filter: drop-shadow(0 calc(1.9 * var(--u)) calc(3.6 * var(--u)) rgba(2, 24, 13, 0.55)) drop-shadow(0 0 calc(4.7 * var(--u)) rgba(255, 255, 255, 0.2));
+}
+.arma img { display: block; width: 100%; height: auto; }
+.yazi { position: absolute; left: 0; right: 0; top: var(--ty); text-align: center; padding: 0 6vw; }
+.imza, .cizgi, .alt, .motto, .abone { opacity: var(--p, 0); transform: translateY(calc((1 - var(--p, 0)) * 1.7 * var(--u))); }
+.imza {
+  margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: calc(4.6 * var(--u)); line-height: 1.2;
+  letter-spacing: -0.012em; white-space: nowrap; text-shadow: 0 calc(0.3 * var(--u)) calc(2.2 * var(--u)) rgba(2, 24, 13, 0.6);
+}
+.imza span { white-space: nowrap; }
+.cizgi {
+  width: calc(8 * var(--u)); height: calc(0.3 * var(--u)); margin: calc(3 * var(--u)) auto calc(2.7 * var(--u)); border-radius: 2px;
+  background: rgba(255, 255, 255, 0.6); transform: scaleX(calc(0.2 + 0.8 * var(--p, 0)));
+}
+.alt { margin: 0; font-weight: 600; font-size: calc(2 * var(--u)); letter-spacing: 0.24em; text-transform: uppercase; color: var(--su); }
+.alt[hidden] { display: none; }
+.motto { margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 600; font-size: calc(2.9 * var(--u)); color: var(--su); text-shadow: 0 0 calc(2 * var(--u)) rgba(2, 24, 13, 0.6); }
+.motto em { font-style: italic; }
+.abone {
+  display: inline-block; margin-top: calc(4.2 * var(--u)); padding: calc(1.7 * var(--u)) calc(4.6 * var(--u)); border-radius: 999px;
+  background: #fff; color: var(--yesil); font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700;
+  font-size: calc(2.8 * var(--u)); letter-spacing: -0.005em; box-shadow: 0 calc(1.4 * var(--u)) calc(3.6 * var(--u)) rgba(2, 24, 13, 0.4);
+}
+.yazisiz .arma, .yazisiz .yazi, .yazisiz .halka { display: none; }
+
+/* dikey (9:16) kart: ölçüler ekran genişliğine bağlı. Shorts, Reels ve TikTok arayüzü üstte, altta ve sağda yer
+   kapladığı için arma ve yazı ortadaki güvenli bölgede kalır; imza iki satıra bölünür. */
+@media (max-aspect-ratio: 1/1) {
+  :root { --u: 1vw; --aw: 44vw; --cy: 36%; --ty: 55.5%; }
+  .yazi { padding: 0 14vw; }
+  .imza { font-size: calc(6.2 * var(--u)); line-height: 1.16; white-space: normal; }
+  .imza span { display: block; }
+  .cizgi { width: calc(11 * var(--u)); height: calc(0.45 * var(--u)); margin: calc(4.2 * var(--u)) auto calc(3.8 * var(--u)); }
+  .alt { font-size: calc(2.9 * var(--u)); }
+  .motto { font-size: calc(4.2 * var(--u)); }
+  .abone { font-size: calc(4.1 * var(--u)); padding: calc(2.5 * var(--u)) calc(6.6 * var(--u)); margin-top: calc(6 * var(--u)); }
+}

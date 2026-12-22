@@ -1,0 +1,17 @@
+{
+ "defaults": {"w": 1280, "h": 720, "dsf": 1.5, "fps": 30, "mobile": false, "scale": 1.5, "q": 1},
+ "clips": [
+  {"name": "acilis-a-yatay", "path": "/_v/acilis.html?k=a", "sahne": true, "w": 1280, "h": 720, "dur": 3.0, "warm": 0},
+  {"name": "acilis-a-dikey", "path": "/_v/acilis.html?k=a", "sahne": true, "w": 720, "h": 1280, "dur": 3.0, "warm": 0},
+  {"name": "kapanis-a-yatay", "path": "/_v/kapanis.html?k=a", "sahne": true, "w": 1280, "h": 720, "dur": 5.0, "warm": 0},
+  {"name": "kapanis-a-dikey", "path": "/_v/kapanis.html?k=a", "sahne": true, "w": 720, "h": 1280, "dur": 5.0, "warm": 0},
+  {"name": "acilis-b-yatay", "path": "/_v/acilis.html?k=b", "sahne": true, "w": 1280, "h": 720, "dur": 3.0, "warm": 0},
+  {"name": "acilis-b-dikey", "path": "/_v/acilis.html?k=b", "sahne": true, "w": 720, "h": 1280, "dur": 3.0, "warm": 0},
+  {"name": "kapanis-b-yatay", "path": "/_v/kapanis.html?k=b", "sahne": true, "w": 1280, "h": 720, "dur": 5.0, "warm": 0},
+  {"name": "kapanis-b-dikey", "path": "/_v/kapanis.html?k=b", "sahne": true, "w": 720, "h": 1280, "dur": 5.0, "warm": 0},
+  {"name": "acilis-c-yatay", "path": "/_v/acilis.html?k=c", "sahne": true, "w": 1280, "h": 720, "dur": 3.0, "warm": 0},
+  {"name": "acilis-c-dikey", "path": "/_v/acilis.html?k=c", "sahne": true, "w": 720, "h": 1280, "dur": 3.0, "warm": 0},
+  {"name": "kapanis-c-yatay", "path": "/_v/kapanis.html?k=c", "sahne": true, "w": 1280, "h": 720, "dur": 5.0, "warm": 0},
+  {"name": "kapanis-c-dikey", "path": "/_v/kapanis.html?k=c", "sahne": true, "w": 720, "h": 1280, "dur": 5.0, "warm": 0}
+ ]
+}

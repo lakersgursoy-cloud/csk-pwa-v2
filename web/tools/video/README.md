@@ -36,9 +36,31 @@ clock.js              sanal saat: sayfaya her kareden önce eklenir
 assemble.py           klipleri birleştirir; sayfalar arası "odak" geçişi, sonda siyaha kapanış, sessiz ses izi
 sheet.py              kareleri tek bir kontrol tablosunda toplar
 cards/                açılış ve kapanış kartları (intro.html, outro.html, kart.css)
+                      kanal kartları: acilis.html, kapanis.html, kanal.css, kanal.js, kanal-kavramlar.js
+kare.js               kanal kartlarından tek kareler alır (kavram denemeleri, kontrol tabloları)
+kanal.is.json         kanal kartlarının kayıt listesi (kavram × açılış/kapanış × yatay/dikey)
 masaustu.is.json      masaüstü (1280×720 görünüm × 1,5 = 1920×1080) kayıt listesi: hangi sayfa, ne kadar, nasıl kaydırılır
 masaustu.kurgu.json   masaüstü kurgusu: kliplerin sırası, kullanılan aralıkları ve geçiş süreleri
 ```
+
+## Kanal kartları: canlı havuzlu açılış ve kapanış
+
+Kanalın her videosunda kullanılacak açılış (3 sn) ve kapanış (5 sn) ekranları; yatay (1920×1080) ve dikey (1080×1920).
+Arka plan sitenin kendi canlı havuz sahnesidir, üstünde arma (yalnızca görsel olarak) ve imza durur.
+
+```
+node web/tools/video/kare.js --site=web/site-c --out=/tmp/kare --kart=acilis,kapanis --k=a,b,c \
+     --bicim=yatay,dikey --t=0,1,2,2.9                         # tek kareler (deneme: --hizli)
+
+node web/tools/video/capture.js web/tools/video/kanal.is.json \
+     --site=web/site-c --out=/tmp/kanal --only=acilis-b-yatay  # klip → /tmp/kanal/clips/acilis-b-yatay.mp4
+```
+
+- Kavramlar (kamera yolu, yerleşim, süreler) `cards/kanal-kavramlar.js` içindedir; alanları dosyanın başında anlatılır.
+- Adres parametreleri: `k` kavram · `alt` imzanın altına kısa satır (ör. dizinin adı) · `yazi=0` yalnızca sahne
+  (yazı ve grafik ekranlarının arkası için) · `t` çizelgeyi o saniyede dondurur.
+- Zaman çizelgesi sahnenin ilk karesi çizildikten sonra 0'dan başlar; kayıt listesinde kartlar `"warm": 0` ve
+  `"sahne": true` ile verilir. Kayıttan sonra klibin `.json` dosyasında `"cls":"c-gl"` ve `"errs":[]` olmalıdır.
 
 ## Nasıl çalışır?
 
