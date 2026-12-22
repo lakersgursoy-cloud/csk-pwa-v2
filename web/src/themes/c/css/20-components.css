@@ -209,23 +209,27 @@
   background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--k-foam) 22%, transparent), transparent);
 }
 
-/* koyu/parlayan panelin içindeki eylem: sedef */
+/* koyu/parlayan panelin içindeki eylem (söz paneli, takım bandı, Performance Lab): birincil eylemle aynı ışık —
+   beyaz bir düğme ekranın en parlak öğesi olur, paleti bozardı */
 .theme-c .btn--light,
 .theme-c .btn--light:hover {
-  background: linear-gradient(180deg, var(--k-foam) 0%, var(--k-soft) 100%);
+  background: var(--k-grad-cta);
   border-color: transparent;
   color: var(--k-on-cta);
 }
 
 .theme-c .btn--light {
-  box-shadow: inset 0 1px 0 var(--k-foam), 0 12px 28px -12px var(--k-abyss);
+  box-shadow: inset 0 1px 0 var(--kc-sheen), 0 0 0 1px var(--kc-aqua-soft), 0 12px 30px -10px var(--kc-aqua-glow);
 }
 
 .theme-c .btn--light::before {
-  background: radial-gradient(120% 150% at 50% 120%, color-mix(in srgb, var(--k-mint-hi) 55%, transparent), transparent 66%);
+  background: radial-gradient(120% 150% at 50% -30%, var(--kc-sheen), transparent 64%);
 }
 
-.theme-c .btn--light:focus-visible,
+.theme-c .btn--light:focus-visible {
+  box-shadow: inset 0 1px 0 var(--kc-sheen), var(--kc-ring), 0 12px 30px -10px var(--kc-aqua-glow);
+}
+
 .theme-c .btn--outline:focus-visible {
   box-shadow: var(--kc-ring);
 }

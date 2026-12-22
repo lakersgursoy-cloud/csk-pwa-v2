@@ -1,7 +1,8 @@
 /* Tema C · küçük arayüz davranışları. Bağımlılık yok; bu dosya hiç çalışmasa da site eksiksizdir.
    1) <html> durum sınıfları: c-js (betik çalıştı), c-scrolled (sayfa kaydırıldı → üst bant cam olur).
    2) Pencerenin kaydırma çubuğu tema renklerini alır (renkler css/00-tokens.css'ten okunur).
-   3) Belirme: ekranın altında kalan bölüm parçaları görünür olunca yumuşakça gelir. Gizli durum yalnızca buradan,
+   3) Araçlar sayfası: yana kayan geçiş şeridinde odaklanan etiket görünür yere kaydırılır.
+   4) Belirme: ekranın altında kalan bölüm parçaları görünür olunca yumuşakça gelir. Gizli durum yalnızca buradan,
       yalnızca yüklenince ekranda OLMAYAN öğelere eklenir; hareket azaltılmışsa ya da IntersectionObserver yoksa hiç eklenmez. */
 (function () {
   'use strict';
@@ -36,7 +37,24 @@
     /* renkler okunamazsa tarayıcının koyu çubuğu kalır */
   }
 
-  // ---- 3) belirme ----
+  // ---- 3) Araçlar: yana kayan geçiş şeridi ----
+  // Odaklanan etiket şeridin sönen sağ ucunda (css/44-tools-blog-legal.css: 36px) ya da sol kenarın dışında kalmasın.
+  var jump = document.querySelector('.tool-jump__inner');
+  if (jump) {
+    jump.addEventListener('focusin', function (e) {
+      var chip = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (!chip) return;
+      window.requestAnimationFrame(function () {
+        if (jump.scrollWidth <= jump.clientWidth) return; // şerit sığıyor: kaydırılacak bir şey yok
+        var b = jump.getBoundingClientRect(), c = chip.getBoundingClientRect();
+        var over = c.right - (b.right - 42), under = b.left + 6 - c.left;
+        if (under > 0) jump.scrollLeft -= under;
+        else if (over > 0) jump.scrollLeft += Math.min(over, -under); // etiketin başı görünür kalsın
+      });
+    });
+  }
+
+  // ---- 4) belirme ----
   var rm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   if ((rm && rm.matches) || !('IntersectionObserver' in window)) return;
 

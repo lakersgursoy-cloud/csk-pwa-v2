@@ -235,6 +235,14 @@ html.c-rm .theme-c.c-page--tesisler .page-hero__intro::before {
   }
 }
 
+/* tek program (Söğütözü): kart bütün satıra gerilmez; üstteki fotoğrafın sütununda (2fr / 1fr, 24px ara) durur.
+   680px: ad · süre · bağlantı tek satıra sığsın diye alt sınır. 980px: .venue-top'un iki sütuna geçtiği genişlik. */
+@media (min-width: 980px) {
+  .theme-c .venue-progs--n1 {
+    grid-template-columns: minmax(0, max(680px, calc((100% - 24px) * 2 / 3)));
+  }
+}
+
 @media (min-width: 768px) and (hover: hover) {
   .theme-c .venue-progs__item:hover {
     transform: translateY(-2px);

@@ -19,7 +19,7 @@
    Her pencerenin posteri kendi kadrajına göre ayarlanır: aşağıda "pencereye göre poster". */
 
 .theme-c .c-backdrop {
-  --bd-h: max(460px, min(78vh, 760px));
+  --bd-h: max(var(--bd-min, 460px), min(78vh, 760px)); /* --bd-min: pencereye göre en küçük yükseklik (ör. Araçlar, 44-…css) */
   --u: calc(var(--bd-h) / 100); /* poster çizimlerinin birimi: bant yüksekliğinin %1'i */
   --bd-ink: var(--k-abyss);
   --bd-veil: 0%;
@@ -43,7 +43,7 @@
 
 @supports (height: 1svh) {
   .theme-c .c-backdrop {
-    --bd-h: max(460px, min(78svh, 760px)); /* telefonda adres çubuğu gizlenince bant sıçramasın */
+    --bd-h: max(var(--bd-min, 460px), min(78svh, 760px)); /* telefonda adres çubuğu gizlenince bant sıçramasın */
   }
 }
 
@@ -422,7 +422,7 @@ html.c-gl .theme-c .c-backdrop__poster {
 
   .theme-c .c-backdrop--portal {
     --hz: -77.1;
-    --sx: 50%;
+    --sx: 67%; /* sahnenin bakış ekseni sağda: shots.mjs → shift [0.34, 0] = yarı genişliğin 0,34'ü = pencerenin %17'si */
     --far: 77;
     --r0: 157.1deg;
     --r1: 164.3deg;
@@ -606,7 +606,8 @@ html.c-gl .theme-c .c-backdrop__poster {
     }
 
     .theme-c .c-backdrop--portal {
-      --hz: -49.7;
+      --sx: 62.5%; /* dik ekranda shift [0.25, …] = pencerenin %12,5'i */
+      --hz: -56.7; /* shift y 0.44, fov 0.9 */
       --far: 51.3;
       --poy: 33;
       --prx: 17;
@@ -727,6 +728,32 @@ html.c-gl .theme-c .c-backdrop__poster {
       --py2: 72.2;
       --ox: calc(50% - var(--u) * 1.2);
       --oz: 30.7;
+    }
+  }
+
+  /* portal: canlı kadraj bandın en/boy oranına göre dar ve geniş kadraj arasında karışır (c-scene.js: k = 0.75 … 1.25
+     arasında yumuşak geçiş; dik tablette ikisinin ortasıdır). Poster aynı hesabı CSS'te yapar, yukarıdaki iki sabit
+     kadrajın yerine geçer: --pa bandın en/boy oranı, --pk karışım, --ptan görüş açısı. Sabitler shots.mjs → iletisim'den
+     gelir (fov 0.6 / dar 0.9, shift [0.34, 0] / dar [0.25, 0.44]); ölçüler görüş açısıyla ters orantılıdır
+     (geniş kadrajda --far 77, --poy 49.5, --prx 25.6, --pry 24.6 → × 0.6). Desteklemeyen tarayıcıda sabit kadrajlar kalır. */
+  @supports (container-type: size) and (width: calc(1px * tan(atan2(1cqw, 1cqh)))) {
+    .theme-c .c-backdrop--portal {
+      container-type: size;
+    }
+
+    .theme-c .c-backdrop--portal .c-backdrop__poster {
+      --pa: tan(atan2(100cqw, 100cqh));
+      --pt: clamp(0, (var(--pa) - 0.75) * 2, 1);
+      --pk: calc(var(--pt) * var(--pt) * (3 - 2 * var(--pt)));
+      --ptan: calc(0.9 + (0.6 * clamp(1, 0.95 / var(--pa), 1.5) - 0.9) * var(--pk));
+      --sx: calc(62.5% + 4.5% * var(--pk));
+      --hz: calc(28 + 22 * var(--pk) - 76.25 / var(--ptan));
+      --ox: var(--sx);
+      --oz: var(--hz);
+      --far: calc(46.16 / var(--ptan));
+      --poy: calc(29.7 / var(--ptan));
+      --prx: calc(15.36 / var(--ptan));
+      --pry: calc(14.76 / var(--ptan));
     }
   }
 

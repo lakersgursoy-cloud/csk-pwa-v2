@@ -7,10 +7,8 @@
    düşeyde bant yüksekliğinin %47'sinde. Bu yüzden bölümün kendi üst boşluğu sıfırlanır ve arma
    .club-hero'ya değil, sayfanın üstünden başlayan .site-main'e göre yerleştirilir; yazılar armanın altından başlar.
    --club-bd, 11-backdrop.css'teki --bd-h ile aynı formüldür (orada değişirse burada da değişmeli). */
-/* Pencerenin sayfaya göre ayarı (11-backdrop.css → --bd-veil): yazıların kendi gölgesi var; katedral parlak kalsın. */
-.theme-c .c-backdrop--katedral {
-  --bd-veil: 16%;
-}
+/* Pencerenin üstünde tül yok (11-backdrop.css → --bd-veil varsayılanı %0): yazıların kendi gölgesi var; katedral
+   parlak kalır. */
 
 .theme-c #kulup.section--first {
   padding-top: 0;
@@ -62,6 +60,22 @@
   );
   transform: translateX(-50%);
   pointer-events: none;
+  transition: opacity 1.4s var(--k-ease);
+}
+
+/* canlı sahne yazıların arkasını kendisi de kısar: gölge yarıya iner, armanın çevresindeki ışık açılır */
+html.c-gl .theme-c .club-hero__eyebrow::before {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-c .club-hero__eyebrow::before {
+    transition: none;
+  }
+}
+
+html.c-rm .theme-c .club-hero__eyebrow::before {
+  transition: none;
 }
 
 .theme-c .club-hero__crest {

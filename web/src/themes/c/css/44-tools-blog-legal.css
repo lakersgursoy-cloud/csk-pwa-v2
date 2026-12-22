@@ -1,5 +1,6 @@
 /* Tema C · 44-tools-blog-legal — /araclar/, /blog/ (+ yazı sayfası) ve yasal metinler.
-   Araçlar: açık temalı araç belgeleri cam bir çerçevenin içinde "ışıklı ekran" gibi durur (belgelere dokunulmaz).
+   Araçlar: açık temalı araç belgeleri ters çevrilip cam kartın üstüne ışıkla çizilir (belgelere dokunulmaz);
+   karışımı desteklemeyen tarayıcıda cam bir çerçevenin içinde açık bir "ekran" olarak kalır.
    Blog: yazı yokken tek cam panel; kart, kategori, sayfalama ve yazı sayfası aynı reçetelerle.
    Yasal metin: sakin belge — parıltı yok, düz yüzey, rahat satır uzunluğu. */
 
@@ -11,6 +12,35 @@
 @media (max-width: 767px) {
   .theme-c.c-page--araclar .page-hero__top {
     margin-top: clamp(36px, 19svh, 168px);
+  }
+}
+
+/* kısa telefonda (568–743px yükseklik) pencere en az 580px: sahnedeki arma bandın üçte birindedir; 460px'lik bantta
+   kırıntı hapının altına giriyordu, böylece hap ile "ÇSK Lab" etiketinin arasına yerleşir. Yatay tutuşta dokunulmaz. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .theme-c .c-backdrop--dalis {
+    --bd-min: 580px;
+  }
+}
+
+/* geniş ekranda giriş cümlesi başlığın altına iner (İletişim'deki gibi, 45-contact-404.css): sağ yarı sahneye kalır —
+   Araçlar'da arma ve kemerler, Blog'da ufuk yazısız görünür */
+@media (min-width: 768px) {
+  :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(16px, 2.2vw, 24px);
+  }
+
+  :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__headline,
+  :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro {
+    flex: 0 1 auto;
+  }
+
+  /* yalnızca cümle daralır; başlık tek satırda kalır ("Yüzme araçları" 568px) */
+  :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro {
+    max-width: min(100%, 560px);
+    padding-bottom: 0;
   }
 }
 
@@ -55,13 +85,28 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
   margin-inline: 0;
   gap: 4px;
   padding: 5px;
-  background: color-mix(in srgb, var(--k-deep-2) 74%, transparent);
+  background: color-mix(in srgb, var(--k-deep-2) 94%, transparent); /* neredeyse opak: araç kartlarının üstünde bulanmaz */
   border: 1px solid var(--k-hairline);
   border-radius: var(--r-pill);
   box-shadow: var(--k-top-light), var(--k-shadow);
   -webkit-backdrop-filter: var(--k-blur);
   backdrop-filter: var(--k-blur);
   pointer-events: auto;
+}
+
+/* telefonda satır yana kayar: sağ uç sönerek biter (devamı olduğu anlaşılır); sona kaydırılınca son etiket
+   sönen bölgenin dışında kalır. 660px: beş etiketin (620px) sayfa sütununa sığdığı genişlik — etiketler değişirse
+   bu değer de değişmeli; sığan şeridin ucu söndürülmez. */
+@media (max-width: 659.98px) {
+  .theme-c .tool-jump__inner {
+    padding-right: 36px;
+    /* klavyeyle odaklanan etiket sönen uçta kalmasın: zorunlu yakalama (tools.css) odağın görünür yere kaymasını
+       engelliyordu; kaydırma payı sönen ucu hesaba katar (kalanı js/c-site.js tamamlar) */
+    scroll-snap-type: none;
+    scroll-padding-inline: 6px 42px;
+    -webkit-mask-image: linear-gradient(90deg, var(--k-abyss) calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, var(--k-abyss) calc(100% - 36px), transparent);
+  }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -92,6 +137,29 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
 .theme-c #performance-lab,
 .theme-c .tool-sub__title {
   scroll-margin-top: calc(var(--k-header-h) + 84px);
+}
+
+/* tek kartlı grup (Rehber): başlık aracın yanında, onun ortasında durur ve sütunu taşıyacak kadar büyür
+   (bölüm başlığı ölçüsü); üste yaslı küçük başlığın altında yarım ekran boş kalıyordu */
+@media (min-width: 1024px) {
+  .theme-c .tool-group--split .stack {
+    align-items: center;
+  }
+
+  .theme-c .tool-group--split .section-head {
+    gap: 18px;
+  }
+
+  .theme-c .tool-group--split .section-head__title {
+    font-size: clamp(2.125rem, 1.45rem + 3.2vw, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+
+  .theme-c .tool-group--split .section-head__lead {
+    max-width: 30ch;
+    font-size: var(--fs-lead);
+  }
 }
 
 /* ---------- Performance Lab paneli ---------- */
@@ -185,6 +253,37 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
   background: var(--k-foam);
 }
 
+/* Araç "ışıkla çizilir": açık belge ters çevrilir (renk tonu korunur) ve cam kartın üstüne "screen" ile bindirilir;
+   beyaz zemin kaybolur, koyu yazı ışığa döner. Belgeye dokunulmaz.
+   DİKKAT: süzgeç belgedeki her şeyi çevirir. Bugün araçlarda fotoğraf, arma ya da emoji yok; biri eklenirse
+   o araç bu kuralın dışında bırakılmalı (arma ve fotoğraf ters çevrilmez).
+   Karışım desteklenmiyorsa yukarıdaki açık "ekran" kalır. */
+@supports (mix-blend-mode: screen) {
+  .theme-c .tool-embed {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .theme-c .tool-embed__frame {
+    background: transparent;
+    filter: invert(1) hue-rotate(180deg);
+    mix-blend-mode: screen;
+  }
+}
+
+/* zorlanmış renklerde ve baskıda süzgeç yok: belge kendi açık hâliyle görünür */
+@media print, (forced-colors: active) {
+  .theme-c .tool-embed {
+    background: var(--k-foam);
+  }
+
+  .theme-c .tool-embed__frame {
+    background: var(--k-foam);
+    filter: none;
+    mix-blend-mode: normal;
+  }
+}
+
 .theme-c .tool-card__more {
   padding: 2px 12px 0;
 }
@@ -249,6 +348,12 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
   height: 68px;
   filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--k-abyss) 70%, transparent))
     drop-shadow(0 0 16px color-mix(in srgb, var(--k-aqua) 34%, transparent));
+}
+
+/* ikincil düğme iki kat camın üstünde durur; gün batımının yansıması arkasından geçince yazısı soluyordu
+   (sahne, zemini görsel olan yazının arkasını kısmaz): camın altına bir kat gölge */
+.theme-c .blog-empty .btn--outline {
+  background: var(--k-glass), linear-gradient(var(--k-scrim), var(--k-scrim));
 }
 
 @media (min-width: 600px) {

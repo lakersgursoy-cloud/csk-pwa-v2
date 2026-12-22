@@ -4694,8 +4694,26 @@ body.theme-c::after {
   opacity: 1;
 }
 
+/* gölgenin koyuluğu tek değerden okunur (aşağıdaki kaydırma animasyonu da aynı değeri kullanır):
+   canlı sahne yazıların arkasını kendisi kıstığı için iç sayfalarda gölge yarıya iner, gök görünür.
+   Ana sayfa, JS'siz ve WebGL'siz durumlar tam gölgede kalır. */
+@property --k-hdr-shade {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.92;
+}
+
+.theme-c .site-header {
+  --k-hdr-shade: 0.92;
+  transition: --k-hdr-shade 1.2s ease; /* sahnenin belirme süresiyle aynı: gölge sıçramadan açılır */
+}
+
+html.c-gl .theme-c:not(.c-home) .site-header {
+  --k-hdr-shade: 0.45;
+}
+
 html.c-js .theme-c .site-header::before {
-  opacity: 0.92;
+  opacity: var(--k-hdr-shade);
   transition: opacity 0.4s var(--k-ease);
 }
 
@@ -4731,7 +4749,7 @@ html.c-js.c-scrolled .theme-c .site-header::after {
 
 @keyframes c-header-shade {
   from {
-    opacity: 0.92;
+    opacity: var(--k-hdr-shade);
   }
 
   to {
@@ -4747,6 +4765,28 @@ html.c-js.c-scrolled .theme-c .site-header::after {
   to {
     opacity: 1;
   }
+}
+
+/* ana sayfa yolculuğu sürerken (html.c-journey, js/c-journey.js) sahne yapışık durur, bandın altından içerik
+   geçmez: cam ve ince çizgi belirmez, yalnızca üstteki gölge kalır. Yolculuk bitince sınıf kalkar, cam geri gelir.
+   Ana sayfada bant, betik çalışınca kaydırma animasyonuyla değil sınıflarla (c-journey, c-scrolled) yönetilir:
+   animasyon opaklığı sahiplenirse yolculuğun bitişinde gölgeden cama geçiş tek karede olur; sınıfla 0,4 sn sürer. */
+html.c-js .theme-c.c-home .site-header::before,
+html.c-js .theme-c.c-home .site-header::after {
+  animation: none;
+}
+
+html.c-js.c-journey .theme-c.c-home .site-header::before {
+  opacity: var(--k-hdr-shade);
+}
+
+html.c-js.c-journey .theme-c.c-home .site-header::after {
+  opacity: 0;
+}
+
+/* yolculuk sırasında menü açılırsa bant yine tabakayla tek parça olur (aşağıdaki menü kuralı ezilmesin) */
+html.c-js.c-journey body.theme-c.c-home .site-header:has(.menu[open])::after {
+  opacity: 1;
 }
 
 .theme-c .site-header__inner {
@@ -5145,12 +5185,19 @@ html body.theme-c .site-header:has(.menu[open])::after {
   color: var(--k-dim);
 }
 
+/* bağlantılar iki sütun, aşağı doğru okunur (her ekranda): 7 bağlantı = 4 + 3 satır; sayı değişirse satır sayısı da.
+   Sütun en çok 176px: tek sütunlu alt bantta (900px altı) iki sütun birbirinden kopmaz. */
 .theme-c .site-footer__nav {
-  gap: 0 26px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 176px));
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  gap: 0 24px;
 }
 
 .theme-c .site-footer__link {
   position: relative;
+  justify-self: start;
   min-width: var(--tap);
   color: var(--k-soft);
 }
@@ -5221,16 +5268,13 @@ html body.theme-c .site-header:has(.menu[open])::after {
     height: 108px;
   }
 
-  /* bağlantılar iki sütun, aşağı doğru okunur */
   .theme-c .site-footer__nav {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 32px;
     padding-top: 6px;
   }
 
   .theme-c .site-footer__link {
-    justify-self: start;
     font-size: var(--fs-16);
   }
 
@@ -5368,7 +5412,7 @@ html.c-js .theme-c .c-reveal.is-in {
    Her pencerenin posteri kendi kadrajına göre ayarlanır: aşağıda "pencereye göre poster". */
 
 .theme-c .c-backdrop {
-  --bd-h: max(460px, min(78vh, 760px));
+  --bd-h: max(var(--bd-min, 460px), min(78vh, 760px)); /* --bd-min: pencereye göre en küçük yükseklik (ör. Araçlar, 44-…css) */
   --u: calc(var(--bd-h) / 100); /* poster çizimlerinin birimi: bant yüksekliğinin %1'i */
   --bd-ink: var(--k-abyss);
   --bd-veil: 0%;
@@ -5392,7 +5436,7 @@ html.c-js .theme-c .c-reveal.is-in {
 
 @supports (height: 1svh) {
   .theme-c .c-backdrop {
-    --bd-h: max(460px, min(78svh, 760px)); /* telefonda adres çubuğu gizlenince bant sıçramasın */
+    --bd-h: max(var(--bd-min, 460px), min(78svh, 760px)); /* telefonda adres çubuğu gizlenince bant sıçramasın */
   }
 }
 
@@ -5771,7 +5815,7 @@ html.c-gl .theme-c .c-backdrop__poster {
 
   .theme-c .c-backdrop--portal {
     --hz: -77.1;
-    --sx: 50%;
+    --sx: 67%; /* sahnenin bakış ekseni sağda: shots.mjs → shift [0.34, 0] = yarı genişliğin 0,34'ü = pencerenin %17'si */
     --far: 77;
     --r0: 157.1deg;
     --r1: 164.3deg;
@@ -5955,7 +5999,8 @@ html.c-gl .theme-c .c-backdrop__poster {
     }
 
     .theme-c .c-backdrop--portal {
-      --hz: -49.7;
+      --sx: 62.5%; /* dik ekranda shift [0.25, …] = pencerenin %12,5'i */
+      --hz: -56.7; /* shift y 0.44, fov 0.9 */
       --far: 51.3;
       --poy: 33;
       --prx: 17;
@@ -6076,6 +6121,32 @@ html.c-gl .theme-c .c-backdrop__poster {
       --py2: 72.2;
       --ox: calc(50% - var(--u) * 1.2);
       --oz: 30.7;
+    }
+  }
+
+  /* portal: canlı kadraj bandın en/boy oranına göre dar ve geniş kadraj arasında karışır (c-scene.js: k = 0.75 … 1.25
+     arasında yumuşak geçiş; dik tablette ikisinin ortasıdır). Poster aynı hesabı CSS'te yapar, yukarıdaki iki sabit
+     kadrajın yerine geçer: --pa bandın en/boy oranı, --pk karışım, --ptan görüş açısı. Sabitler shots.mjs → iletisim'den
+     gelir (fov 0.6 / dar 0.9, shift [0.34, 0] / dar [0.25, 0.44]); ölçüler görüş açısıyla ters orantılıdır
+     (geniş kadrajda --far 77, --poy 49.5, --prx 25.6, --pry 24.6 → × 0.6). Desteklemeyen tarayıcıda sabit kadrajlar kalır. */
+  @supports (container-type: size) and (width: calc(1px * tan(atan2(1cqw, 1cqh)))) {
+    .theme-c .c-backdrop--portal {
+      container-type: size;
+    }
+
+    .theme-c .c-backdrop--portal .c-backdrop__poster {
+      --pa: tan(atan2(100cqw, 100cqh));
+      --pt: clamp(0, (var(--pa) - 0.75) * 2, 1);
+      --pk: calc(var(--pt) * var(--pt) * (3 - 2 * var(--pt)));
+      --ptan: calc(0.9 + (0.6 * clamp(1, 0.95 / var(--pa), 1.5) - 0.9) * var(--pk));
+      --sx: calc(62.5% + 4.5% * var(--pk));
+      --hz: calc(28 + 22 * var(--pk) - 76.25 / var(--ptan));
+      --ox: var(--sx);
+      --oz: var(--hz);
+      --far: calc(46.16 / var(--ptan));
+      --poy: calc(29.7 / var(--ptan));
+      --prx: calc(15.36 / var(--ptan));
+      --pry: calc(14.76 / var(--ptan));
     }
   }
 
@@ -6363,23 +6434,27 @@ html.c-rm .theme-c .c-backdrop__scrim::before {
   background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--k-foam) 22%, transparent), transparent);
 }
 
-/* koyu/parlayan panelin içindeki eylem: sedef */
+/* koyu/parlayan panelin içindeki eylem (söz paneli, takım bandı, Performance Lab): birincil eylemle aynı ışık —
+   beyaz bir düğme ekranın en parlak öğesi olur, paleti bozardı */
 .theme-c .btn--light,
 .theme-c .btn--light:hover {
-  background: linear-gradient(180deg, var(--k-foam) 0%, var(--k-soft) 100%);
+  background: var(--k-grad-cta);
   border-color: transparent;
   color: var(--k-on-cta);
 }
 
 .theme-c .btn--light {
-  box-shadow: inset 0 1px 0 var(--k-foam), 0 12px 28px -12px var(--k-abyss);
+  box-shadow: inset 0 1px 0 var(--kc-sheen), 0 0 0 1px var(--kc-aqua-soft), 0 12px 30px -10px var(--kc-aqua-glow);
 }
 
 .theme-c .btn--light::before {
-  background: radial-gradient(120% 150% at 50% 120%, color-mix(in srgb, var(--k-mint-hi) 55%, transparent), transparent 66%);
+  background: radial-gradient(120% 150% at 50% -30%, var(--kc-sheen), transparent 64%);
 }
 
-.theme-c .btn--light:focus-visible,
+.theme-c .btn--light:focus-visible {
+  box-shadow: inset 0 1px 0 var(--kc-sheen), var(--kc-ring), 0 12px 30px -10px var(--kc-aqua-glow);
+}
+
 .theme-c .btn--outline:focus-visible {
   box-shadow: var(--kc-ring);
 }
@@ -7429,6 +7504,7 @@ html.c-rm .theme-c .c-backdrop__scrim::before {
      c-gl    ilk kare çizildi → tuval görünür, poster söner
      c-nogl  WebGL yok / bağlam kayboldu → poster kalır (hafifçe canlı), yolculuk tek ekrana iner
      c-rm    hareket azaltıldı → uçuş yok, tek ekran
+     c-journey  yolculuk sürüyor (ray uzun, sahne yapışık; c-journey.js yazar) → üst bant cam olmaz (10-chrome.css)
    UÇUŞ yalnızca betik çalışınca başlar: c-journey.js raya "is-live" yazar (hareket azaltılmışsa yazmaz). O gelene kadar
    ve JS'siz tarayıcıda sayfa tek ekranlık posterdir; uzun, boş bir kaydırma kalmaz.
    KATMANLAR (sahnenin içinde): poster 0 < tuval 1 < perde 2 < bölümler, gösterge, ipucu 3
@@ -7483,11 +7559,12 @@ html.c-rm .theme-c .c-backdrop__scrim::before {
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 1.2s ease;
 }
 
+/* geçiş yalnızca belirirken: bağlam kaybolursa (c-gl kalkar) boş tuval hemen gizlenir, poster hemen geri gelir */
 html.c-gl .theme-c .c-stage > canvas {
   opacity: 1;
+  transition: opacity 1.2s ease;
 }
 
 html.c-nogl .theme-c .c-stage > canvas {
@@ -7893,7 +7970,6 @@ html.c-nogl .theme-c .c-stage > canvas {
   z-index: 0;
   overflow: hidden;
   background: var(--k-grad-sky);
-  transition: visibility 0s linear 1.3s; /* tuval posterin üstünde belirir; poster ancak ondan sonra kalkar */
 }
 
 /* kare ve dike yakın ekran: bakış ekseni ortada, biraz aşağıda */
@@ -7923,9 +7999,10 @@ html.c-nogl .theme-c .c-stage > canvas {
   display: block;
 }
 
-/* tuval gelince poster boyanmaz */
+/* tuval gelince poster boyanmaz: tuval posterin üstünde belirir, poster ancak ondan sonra kalkar */
 html.c-gl .theme-c .c-poster {
   visibility: hidden;
+  transition: visibility 0s linear 1.3s;
 }
 
 html.c-nogl .theme-c .c-poster {
@@ -8693,8 +8770,8 @@ html.c-nogl .theme-c .c-poster {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-c .c-stage > canvas,
-  .theme-c .c-poster,
+  html.c-gl .theme-c .c-stage > canvas,
+  html.c-gl .theme-c .c-poster,
   .theme-c .c-skip .icon {
     transition: none;
   }
@@ -9857,6 +9934,14 @@ html.c-rm .theme-c.c-page--tesisler .page-hero__intro::before {
   }
 }
 
+/* tek program (Söğütözü): kart bütün satıra gerilmez; üstteki fotoğrafın sütununda (2fr / 1fr, 24px ara) durur.
+   680px: ad · süre · bağlantı tek satıra sığsın diye alt sınır. 980px: .venue-top'un iki sütuna geçtiği genişlik. */
+@media (min-width: 980px) {
+  .theme-c .venue-progs--n1 {
+    grid-template-columns: minmax(0, max(680px, calc((100% - 24px) * 2 / 3)));
+  }
+}
+
 @media (min-width: 768px) and (hover: hover) {
   .theme-c .venue-progs__item:hover {
     transform: translateY(-2px);
@@ -10232,10 +10317,8 @@ html.c-rm .theme-c .team-hero__line::before {
    düşeyde bant yüksekliğinin %47'sinde. Bu yüzden bölümün kendi üst boşluğu sıfırlanır ve arma
    .club-hero'ya değil, sayfanın üstünden başlayan .site-main'e göre yerleştirilir; yazılar armanın altından başlar.
    --club-bd, 11-backdrop.css'teki --bd-h ile aynı formüldür (orada değişirse burada da değişmeli). */
-/* Pencerenin sayfaya göre ayarı (11-backdrop.css → --bd-veil): yazıların kendi gölgesi var; katedral parlak kalsın. */
-.theme-c .c-backdrop--katedral {
-  --bd-veil: 16%;
-}
+/* Pencerenin üstünde tül yok (11-backdrop.css → --bd-veil varsayılanı %0): yazıların kendi gölgesi var; katedral
+   parlak kalır. */
 
 .theme-c #kulup.section--first {
   padding-top: 0;
@@ -10287,6 +10370,22 @@ html.c-rm .theme-c .team-hero__line::before {
   );
   transform: translateX(-50%);
   pointer-events: none;
+  transition: opacity 1.4s var(--k-ease);
+}
+
+/* canlı sahne yazıların arkasını kendisi de kısar: gölge yarıya iner, armanın çevresindeki ışık açılır */
+html.c-gl .theme-c .club-hero__eyebrow::before {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-c .club-hero__eyebrow::before {
+    transition: none;
+  }
+}
+
+html.c-rm .theme-c .club-hero__eyebrow::before {
+  transition: none;
 }
 
 .theme-c .club-hero__crest {
@@ -10499,7 +10598,8 @@ html.c-rm .theme-c .team-hero__line::before {
 
 /* ==== themes/c/44-tools-blog-legal.css ==== */
 /* Tema C · 44-tools-blog-legal — /araclar/, /blog/ (+ yazı sayfası) ve yasal metinler.
-   Araçlar: açık temalı araç belgeleri cam bir çerçevenin içinde "ışıklı ekran" gibi durur (belgelere dokunulmaz).
+   Araçlar: açık temalı araç belgeleri ters çevrilip cam kartın üstüne ışıkla çizilir (belgelere dokunulmaz);
+   karışımı desteklemeyen tarayıcıda cam bir çerçevenin içinde açık bir "ekran" olarak kalır.
    Blog: yazı yokken tek cam panel; kart, kategori, sayfalama ve yazı sayfası aynı reçetelerle.
    Yasal metin: sakin belge — parıltı yok, düz yüzey, rahat satır uzunluğu. */
 
@@ -10511,6 +10611,35 @@ html.c-rm .theme-c .team-hero__line::before {
 @media (max-width: 767px) {
   .theme-c.c-page--araclar .page-hero__top {
     margin-top: clamp(36px, 19svh, 168px);
+  }
+}
+
+/* kısa telefonda (568–743px yükseklik) pencere en az 580px: sahnedeki arma bandın üçte birindedir; 460px'lik bantta
+   kırıntı hapının altına giriyordu, böylece hap ile "ÇSK Lab" etiketinin arasına yerleşir. Yatay tutuşta dokunulmaz. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .theme-c .c-backdrop--dalis {
+    --bd-min: 580px;
+  }
+}
+
+/* geniş ekranda giriş cümlesi başlığın altına iner (İletişim'deki gibi, 45-contact-404.css): sağ yarı sahneye kalır —
+   Araçlar'da arma ve kemerler, Blog'da ufuk yazısız görünür */
+@media (min-width: 768px) {
+  :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(16px, 2.2vw, 24px);
+  }
+
+  :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__headline,
+  :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro {
+    flex: 0 1 auto;
+  }
+
+  /* yalnızca cümle daralır; başlık tek satırda kalır ("Yüzme araçları" 568px) */
+  :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro {
+    max-width: min(100%, 560px);
+    padding-bottom: 0;
   }
 }
 
@@ -10555,13 +10684,28 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
   margin-inline: 0;
   gap: 4px;
   padding: 5px;
-  background: color-mix(in srgb, var(--k-deep-2) 74%, transparent);
+  background: color-mix(in srgb, var(--k-deep-2) 94%, transparent); /* neredeyse opak: araç kartlarının üstünde bulanmaz */
   border: 1px solid var(--k-hairline);
   border-radius: var(--r-pill);
   box-shadow: var(--k-top-light), var(--k-shadow);
   -webkit-backdrop-filter: var(--k-blur);
   backdrop-filter: var(--k-blur);
   pointer-events: auto;
+}
+
+/* telefonda satır yana kayar: sağ uç sönerek biter (devamı olduğu anlaşılır); sona kaydırılınca son etiket
+   sönen bölgenin dışında kalır. 660px: beş etiketin (620px) sayfa sütununa sığdığı genişlik — etiketler değişirse
+   bu değer de değişmeli; sığan şeridin ucu söndürülmez. */
+@media (max-width: 659.98px) {
+  .theme-c .tool-jump__inner {
+    padding-right: 36px;
+    /* klavyeyle odaklanan etiket sönen uçta kalmasın: zorunlu yakalama (tools.css) odağın görünür yere kaymasını
+       engelliyordu; kaydırma payı sönen ucu hesaba katar (kalanı js/c-site.js tamamlar) */
+    scroll-snap-type: none;
+    scroll-padding-inline: 6px 42px;
+    -webkit-mask-image: linear-gradient(90deg, var(--k-abyss) calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, var(--k-abyss) calc(100% - 36px), transparent);
+  }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -10592,6 +10736,29 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
 .theme-c #performance-lab,
 .theme-c .tool-sub__title {
   scroll-margin-top: calc(var(--k-header-h) + 84px);
+}
+
+/* tek kartlı grup (Rehber): başlık aracın yanında, onun ortasında durur ve sütunu taşıyacak kadar büyür
+   (bölüm başlığı ölçüsü); üste yaslı küçük başlığın altında yarım ekran boş kalıyordu */
+@media (min-width: 1024px) {
+  .theme-c .tool-group--split .stack {
+    align-items: center;
+  }
+
+  .theme-c .tool-group--split .section-head {
+    gap: 18px;
+  }
+
+  .theme-c .tool-group--split .section-head__title {
+    font-size: clamp(2.125rem, 1.45rem + 3.2vw, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+
+  .theme-c .tool-group--split .section-head__lead {
+    max-width: 30ch;
+    font-size: var(--fs-lead);
+  }
 }
 
 /* ---------- Performance Lab paneli ---------- */
@@ -10685,6 +10852,37 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
   background: var(--k-foam);
 }
 
+/* Araç "ışıkla çizilir": açık belge ters çevrilir (renk tonu korunur) ve cam kartın üstüne "screen" ile bindirilir;
+   beyaz zemin kaybolur, koyu yazı ışığa döner. Belgeye dokunulmaz.
+   DİKKAT: süzgeç belgedeki her şeyi çevirir. Bugün araçlarda fotoğraf, arma ya da emoji yok; biri eklenirse
+   o araç bu kuralın dışında bırakılmalı (arma ve fotoğraf ters çevrilmez).
+   Karışım desteklenmiyorsa yukarıdaki açık "ekran" kalır. */
+@supports (mix-blend-mode: screen) {
+  .theme-c .tool-embed {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .theme-c .tool-embed__frame {
+    background: transparent;
+    filter: invert(1) hue-rotate(180deg);
+    mix-blend-mode: screen;
+  }
+}
+
+/* zorlanmış renklerde ve baskıda süzgeç yok: belge kendi açık hâliyle görünür */
+@media print, (forced-colors: active) {
+  .theme-c .tool-embed {
+    background: var(--k-foam);
+  }
+
+  .theme-c .tool-embed__frame {
+    background: var(--k-foam);
+    filter: none;
+    mix-blend-mode: normal;
+  }
+}
+
 .theme-c .tool-card__more {
   padding: 2px 12px 0;
 }
@@ -10749,6 +10947,12 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
   height: 68px;
   filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--k-abyss) 70%, transparent))
     drop-shadow(0 0 16px color-mix(in srgb, var(--k-aqua) 34%, transparent));
+}
+
+/* ikincil düğme iki kat camın üstünde durur; gün batımının yansıması arkasından geçince yazısı soluyordu
+   (sahne, zemini görsel olan yazının arkasını kısmaz): camın altına bir kat gölge */
+.theme-c .blog-empty .btn--outline {
+  background: var(--k-glass), linear-gradient(var(--k-scrim), var(--k-scrim));
 }
 
 @media (min-width: 600px) {
@@ -11098,6 +11302,41 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
 @media (max-width: 767px) {
   .theme-c.c-page--iletisim .page-hero__top {
     margin-top: clamp(36px, 19svh, 168px);
+  }
+}
+
+/* dik ekran (telefon, dik tablet): başlık halkanın altında başlar. Halkanın alt kenarı bandın yüksekliğine (--ilt-bd =
+   11-backdrop.css → --bd-h) ve en/boy oranına bağlıdır: telefonda bandın %41'i, dik tablette pencere dar ve geniş
+   kadrajın karışımıdır (c-scene.js), halka büyüyüp ortaya iner (yaklaşık 0,669 × en − 0,1225 × bant), en çok %69.
+   106px: başlığın üst boşluksuz yeri (120) eksi halkayla arasındaki pay. shots.mjs → iletisim değişirse yeniden ölçülmeli. */
+@media (max-aspect-ratio: 1/1) {
+  .theme-c.c-page--iletisim .page-hero__top {
+    --ilt-bd: max(460px, min(78vh, 760px));
+    margin-top: max(36px, 19vh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px);
+  }
+
+  @supports (height: 1svh) {
+    .theme-c.c-page--iletisim .page-hero__top {
+      --ilt-bd: max(460px, min(78svh, 760px));
+      margin-top: max(36px, 19svh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px);
+    }
+  }
+}
+
+/* yatay, dar ekran (yatay telefon, küçük dizüstü): halka yazının sağındadır; başlık ve cümle halkanın sol kenarından
+   önce biter, başlık tek satırda kalacak kadar küçülür. Halkanın sol kenarı = pencerenin %66,4'ü − bandın %21'i. */
+@media (max-width: 1179px) and (min-aspect-ratio: 1001/1000) {
+  .theme-c.c-page--iletisim .page-hero {
+    --ilt-w: calc(66.4vw - max(97px, min(16.5vh, 160px)) - 24px - var(--gutter));
+  }
+
+  .theme-c.c-page--iletisim .page-hero__headline,
+  .theme-c.c-page--iletisim .page-hero__intro {
+    max-width: min(100%, 560px, var(--ilt-w));
+  }
+
+  .theme-c.c-page--iletisim .page-hero__title {
+    font-size: min(clamp(2.875rem, 1.75rem + 5.6vw, 5.75rem), var(--ilt-w) / 6.15); /* başlık 36–92 px arasında 5,6–6,05 em genişliğindedir */
   }
 }
 

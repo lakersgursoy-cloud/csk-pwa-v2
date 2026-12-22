@@ -7,6 +7,7 @@
      c-gl    ilk kare çizildi → tuval görünür, poster söner
      c-nogl  WebGL yok / bağlam kayboldu → poster kalır (hafifçe canlı), yolculuk tek ekrana iner
      c-rm    hareket azaltıldı → uçuş yok, tek ekran
+     c-journey  yolculuk sürüyor (ray uzun, sahne yapışık; c-journey.js yazar) → üst bant cam olmaz (10-chrome.css)
    UÇUŞ yalnızca betik çalışınca başlar: c-journey.js raya "is-live" yazar (hareket azaltılmışsa yazmaz). O gelene kadar
    ve JS'siz tarayıcıda sayfa tek ekranlık posterdir; uzun, boş bir kaydırma kalmaz.
    KATMANLAR (sahnenin içinde): poster 0 < tuval 1 < perde 2 < bölümler, gösterge, ipucu 3
@@ -61,11 +62,12 @@
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 1.2s ease;
 }
 
+/* geçiş yalnızca belirirken: bağlam kaybolursa (c-gl kalkar) boş tuval hemen gizlenir, poster hemen geri gelir */
 html.c-gl .theme-c .c-stage > canvas {
   opacity: 1;
+  transition: opacity 1.2s ease;
 }
 
 html.c-nogl .theme-c .c-stage > canvas {
@@ -471,7 +473,6 @@ html.c-nogl .theme-c .c-stage > canvas {
   z-index: 0;
   overflow: hidden;
   background: var(--k-grad-sky);
-  transition: visibility 0s linear 1.3s; /* tuval posterin üstünde belirir; poster ancak ondan sonra kalkar */
 }
 
 /* kare ve dike yakın ekran: bakış ekseni ortada, biraz aşağıda */
@@ -501,9 +502,10 @@ html.c-nogl .theme-c .c-stage > canvas {
   display: block;
 }
 
-/* tuval gelince poster boyanmaz */
+/* tuval gelince poster boyanmaz: tuval posterin üstünde belirir, poster ancak ondan sonra kalkar */
 html.c-gl .theme-c .c-poster {
   visibility: hidden;
+  transition: visibility 0s linear 1.3s;
 }
 
 html.c-nogl .theme-c .c-poster {
@@ -1271,8 +1273,8 @@ html.c-nogl .theme-c .c-poster {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-c .c-stage > canvas,
-  .theme-c .c-poster,
+  html.c-gl .theme-c .c-stage > canvas,
+  html.c-gl .theme-c .c-poster,
   .theme-c .c-skip .icon {
     transition: none;
   }

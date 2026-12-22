@@ -39,8 +39,8 @@ export const SHOTS = {
     narrow: { shift: [0, 0.06] } },
   blog: { id: 'ufuk', kind: 'sky', cam: [-70, 7, 30], look: [-67.62, 2.67, 10.62], night: 0.12, fov: 0.55, drift: 0.5,
     narrow: { look: [-70, 2.67, 10.47], shift: [0, 0.17] } },
-  iletisim: { id: 'portal', kind: 'sky', cam: [0, 3.9, 0.6], look: [0, -2.2, -3.4], night: 0.35, fov: 0.6, drift: 0.5,
-    narrow: { shift: [0, 0.3] } },
+  iletisim: { id: 'portal', kind: 'sky', cam: [0, 3.9, 0.6], look: [0, -2.2, -3.4], night: 0.35, fov: 0.6, drift: 0.5, shift: [0.34, 0],
+    narrow: { fov: 0.9, shift: [0.25, 0.44] } },
   none: { id: 'bos-gok', kind: 'sky', cam: [-9, 5, 22], look: [0, 0, -10], night: 0.7, fov: 0.55, drift: 0.5 },
 };
 

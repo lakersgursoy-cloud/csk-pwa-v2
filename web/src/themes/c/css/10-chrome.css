@@ -240,8 +240,26 @@ body.theme-c::after {
   opacity: 1;
 }
 
+/* gölgenin koyuluğu tek değerden okunur (aşağıdaki kaydırma animasyonu da aynı değeri kullanır):
+   canlı sahne yazıların arkasını kendisi kıstığı için iç sayfalarda gölge yarıya iner, gök görünür.
+   Ana sayfa, JS'siz ve WebGL'siz durumlar tam gölgede kalır. */
+@property --k-hdr-shade {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.92;
+}
+
+.theme-c .site-header {
+  --k-hdr-shade: 0.92;
+  transition: --k-hdr-shade 1.2s ease; /* sahnenin belirme süresiyle aynı: gölge sıçramadan açılır */
+}
+
+html.c-gl .theme-c:not(.c-home) .site-header {
+  --k-hdr-shade: 0.45;
+}
+
 html.c-js .theme-c .site-header::before {
-  opacity: 0.92;
+  opacity: var(--k-hdr-shade);
   transition: opacity 0.4s var(--k-ease);
 }
 
@@ -277,7 +295,7 @@ html.c-js.c-scrolled .theme-c .site-header::after {
 
 @keyframes c-header-shade {
   from {
-    opacity: 0.92;
+    opacity: var(--k-hdr-shade);
   }
 
   to {
@@ -293,6 +311,28 @@ html.c-js.c-scrolled .theme-c .site-header::after {
   to {
     opacity: 1;
   }
+}
+
+/* ana sayfa yolculuğu sürerken (html.c-journey, js/c-journey.js) sahne yapışık durur, bandın altından içerik
+   geçmez: cam ve ince çizgi belirmez, yalnızca üstteki gölge kalır. Yolculuk bitince sınıf kalkar, cam geri gelir.
+   Ana sayfada bant, betik çalışınca kaydırma animasyonuyla değil sınıflarla (c-journey, c-scrolled) yönetilir:
+   animasyon opaklığı sahiplenirse yolculuğun bitişinde gölgeden cama geçiş tek karede olur; sınıfla 0,4 sn sürer. */
+html.c-js .theme-c.c-home .site-header::before,
+html.c-js .theme-c.c-home .site-header::after {
+  animation: none;
+}
+
+html.c-js.c-journey .theme-c.c-home .site-header::before {
+  opacity: var(--k-hdr-shade);
+}
+
+html.c-js.c-journey .theme-c.c-home .site-header::after {
+  opacity: 0;
+}
+
+/* yolculuk sırasında menü açılırsa bant yine tabakayla tek parça olur (aşağıdaki menü kuralı ezilmesin) */
+html.c-js.c-journey body.theme-c.c-home .site-header:has(.menu[open])::after {
+  opacity: 1;
 }
 
 .theme-c .site-header__inner {
@@ -691,12 +731,19 @@ html body.theme-c .site-header:has(.menu[open])::after {
   color: var(--k-dim);
 }
 
+/* bağlantılar iki sütun, aşağı doğru okunur (her ekranda): 7 bağlantı = 4 + 3 satır; sayı değişirse satır sayısı da.
+   Sütun en çok 176px: tek sütunlu alt bantta (900px altı) iki sütun birbirinden kopmaz. */
 .theme-c .site-footer__nav {
-  gap: 0 26px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 176px));
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  gap: 0 24px;
 }
 
 .theme-c .site-footer__link {
   position: relative;
+  justify-self: start;
   min-width: var(--tap);
   color: var(--k-soft);
 }
@@ -767,16 +814,13 @@ html body.theme-c .site-header:has(.menu[open])::after {
     height: 108px;
   }
 
-  /* bağlantılar iki sütun, aşağı doğru okunur */
   .theme-c .site-footer__nav {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 32px;
     padding-top: 6px;
   }
 
   .theme-c .site-footer__link {
-    justify-self: start;
     font-size: var(--fs-16);
   }
 

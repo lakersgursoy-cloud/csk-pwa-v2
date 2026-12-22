@@ -11,6 +11,7 @@
    Bu yapı yoksa (başka bir sayfa) betik hiçbir şey yapmaz. */
 (function () {
   'use strict';
+  var doc = document.documentElement;
   var track = document.getElementById('c-track');
   var stage = document.getElementById('c-stage');
   if (!track || !stage) return;
@@ -33,8 +34,8 @@
   function lerp3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 
   /* ---------- kaydırma → ilerleme (0…1) → metin bölümleri; WebGL olmadan da çalışır ---------- */
-  var RANGES = [[-1, -0.5, 0.1, 0.2], [0.3, 0.37, 0.52, 0.6], [0.8, 0.9, 1.5, 2]]; // belirme başı/sonu, silinme başı/sonu
-  var sTarget = 0, sCam = -1, sText = -1, chOp = [1, 0, 0];
+  var RANGES = [[-1, 0.1], [0.35, 0.5], [0.88, 2]]; // bölümün göründüğü ilerleme aralığı: başı, sonu
+  var sTarget = 0, sCam = -1, sText = -1, chOp = [1, 0, 0], settling = false;
   // uçuş betikle başlar: ray ancak şimdi uzar (30-home.css: is-live). Hareket azaltılmışsa tek ekran kalır.
   function arm() { track.classList.toggle('is-live', !rm.matches); }
   arm();
@@ -44,29 +45,39 @@
     var t = track.getBoundingClientRect(), s = stage.getBoundingClientRect(), span = t.height - s.height;
     return span > 1 ? clamp((s.top - t.top) / span, 0, 1) : 0;
   }
-  function band(s, r) {
-    if (s <= r[0] || s >= r[3]) return 0;
-    if (s < r[1]) return (s - r[0]) / (r[1] - r[0]);
-    return s > r[2] ? (r[3] - s) / (r[3] - r[2]) : 1;
-  }
-  function text(s) {
-    if (Math.abs(s - sText) < 1e-4) return;
+  // Yarı saydam yazı sahnenin üstünde okunmaz (ölçüm: opaklık 0,5–0,8 arasında karşıtlık 3:1'in altında kalır). Bu
+  // yüzden yazı kaydırmayla birlikte soluklaşmaz: bölüm aralığına girince kısa sürede (~0,4 sn) kendisi belirir,
+  // aralıktan çıkınca aynı hızla söner. Duran ekranda yazı ya tamdır ya da hiç yoktur; silik bir iz kalmaz.
+  // dt yoksa (sahne çalışmıyor ya da sabit ölçek) değer doğrudan yazılır.
+  function text(s, dt) {
+    if (Math.abs(s - sText) < 1e-4 && !settling) return;
     sText = s;
+    settling = false;
     chapters.forEach(function (el, i) {
-      var r = RANGES[i], o = band(s, r);
+      var r = RANGES[i], want = s >= r[0] && s <= r[1] ? 1 : 0, o = chOp[i];
+      o = dt && Math.abs(want - o) > 0.01 ? o + (want - o) * Math.min(1, dt * 7) : want;
+      if (o !== want) settling = true;
       chOp[i] = o;
       el.style.opacity = o.toFixed(3);
-      el.style.transform = 'translate3d(0,' + ((1 - o) * (s > (r[1] + r[2]) / 2 ? -24 : 24)).toFixed(1) + 'px,0)';
-      el.classList.toggle('is-off', o < 0.15);
+      el.style.transform = 'translate3d(0,' + ((1 - o) * (s > (r[0] + r[1]) / 2 ? -24 : 24)).toFixed(1) + 'px,0)';
+      el.classList.toggle('is-off', o < 0.5); // sönük yazı tıklanmaz; odak gelirse sayfa bölüme döner
     });
     if (gauge) gauge.style.setProperty('--p', s.toFixed(4));
     if (hint) hint.style.opacity = Math.max(0, 1 - s * 14).toFixed(2);
   }
+  // yolculuk sürerken (ray uzun, sahne yapışık) <html> c-journey alır: bant cam olmaz (10-chrome.css). Sahne yukarı
+  // kaymaya başlayınca sınıf kalkar; yoksa söz ve arma camsız bandın altından, marka yazısının içinden geçer.
+  function mark() {
+    doc.classList.toggle('c-journey', track.classList.contains('is-live') && !doc.classList.contains('c-nogl') && track.getBoundingClientRect().bottom > stage.offsetHeight - 1);
+  }
   function onScroll() {
     sTarget = progress();
+    mark();
     if (!S || !S.live) text(sTarget); // sahne çalışırken metin kamerayla birlikte, yumuşatılmış ilerler
   }
   window.addEventListener('scroll', onScroll, { passive: true });
+  // bağlam belirme/sönme sürerken kaybolursa kare gelmez: yazı yarı saydam kalmasın, yerine otursun
+  if (canvas) canvas.addEventListener('webglcontextlost', function () { text(sTarget); });
   // klavye: silik bir bölümdeki bağlantıya odaklanınca sayfa o bölümün konumuna döner
   chapters.forEach(function (el, i) {
     el.addEventListener('focusin', function () {
@@ -154,6 +165,13 @@
     if (S && S.redraw) S.redraw();
   }
   window.addEventListener('resize', relayout);
+  // kutular gerçekten değişince yeniden ölç: sahne (hareket azaltılmışken resize anında vh'li yükseklikler eskidir)
+  // ve ray (WebGL sonradan düşerse tek ekrana iner; c-journey kalkar)
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(relayout);
+    ro.observe(stage);
+    ro.observe(track);
+  }
   if (rm.addEventListener) rm.addEventListener('change', function () { arm(); relayout(); });
   window.addEventListener('load', relayout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
@@ -207,7 +225,7 @@
     onFrame: function (dt) {
       // ilk karede ve sabit ölçekte (deneme) kamera doğrudan yerine oturur
       sCam = sCam < 0 || S.fixed || !S.live ? sTarget : sCam + (sTarget - sCam) * Math.min(1, dt * 4.5);
-      text(sCam);
+      text(sCam, S.live && !S.fixed ? dt : 0);
       camera(sCam);
     }
   });

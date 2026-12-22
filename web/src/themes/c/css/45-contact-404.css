@@ -28,6 +28,41 @@
   }
 }
 
+/* dik ekran (telefon, dik tablet): başlık halkanın altında başlar. Halkanın alt kenarı bandın yüksekliğine (--ilt-bd =
+   11-backdrop.css → --bd-h) ve en/boy oranına bağlıdır: telefonda bandın %41'i, dik tablette pencere dar ve geniş
+   kadrajın karışımıdır (c-scene.js), halka büyüyüp ortaya iner (yaklaşık 0,669 × en − 0,1225 × bant), en çok %69.
+   106px: başlığın üst boşluksuz yeri (120) eksi halkayla arasındaki pay. shots.mjs → iletisim değişirse yeniden ölçülmeli. */
+@media (max-aspect-ratio: 1/1) {
+  .theme-c.c-page--iletisim .page-hero__top {
+    --ilt-bd: max(460px, min(78vh, 760px));
+    margin-top: max(36px, 19vh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px);
+  }
+
+  @supports (height: 1svh) {
+    .theme-c.c-page--iletisim .page-hero__top {
+      --ilt-bd: max(460px, min(78svh, 760px));
+      margin-top: max(36px, 19svh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px);
+    }
+  }
+}
+
+/* yatay, dar ekran (yatay telefon, küçük dizüstü): halka yazının sağındadır; başlık ve cümle halkanın sol kenarından
+   önce biter, başlık tek satırda kalacak kadar küçülür. Halkanın sol kenarı = pencerenin %66,4'ü − bandın %21'i. */
+@media (max-width: 1179px) and (min-aspect-ratio: 1001/1000) {
+  .theme-c.c-page--iletisim .page-hero {
+    --ilt-w: calc(66.4vw - max(97px, min(16.5vh, 160px)) - 24px - var(--gutter));
+  }
+
+  .theme-c.c-page--iletisim .page-hero__headline,
+  .theme-c.c-page--iletisim .page-hero__intro {
+    max-width: min(100%, 560px, var(--ilt-w));
+  }
+
+  .theme-c.c-page--iletisim .page-hero__title {
+    font-size: min(clamp(2.875rem, 1.75rem + 5.6vw, 5.75rem), var(--ilt-w) / 6.15); /* başlık 36–92 px arasında 5,6–6,05 em genişliğindedir */
+  }
+}
+
 /* Başlığın ve giriş cümlesinin arkasındaki pus (20-components.css) yalnızca posterin üstünde kalır: canlı sahne
    yazıların arkasını kendisi kısar (c-scene.js → shade); ikinci bir kat pencereyi boşuna karartırdı. */
 .theme-c.c-page--iletisim .page-hero__headline::before,

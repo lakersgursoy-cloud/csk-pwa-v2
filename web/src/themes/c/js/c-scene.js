@@ -50,8 +50,11 @@
     return [0.2126 * Math.pow(v[0] / k, 2.2) + 0.7152 * Math.pow(v[1] / k, 2.2) + 0.0722 * Math.pow(v[2] / k, 2.2), v.length > 3 ? v[3] : 1];
   }
 
-  doc.classList.toggle('c-rm', rm.matches);
-  onRm(function () { doc.classList.toggle('c-rm', rm.matches); });
+  // tercih yalnızca olayla güncellenir: rm.matches her karede okunursa Chromium saklı değeri sessizce yeniler ve
+  // change olayı hiç gelmez (sayfa açıkken açılan "hareketi azalt" yok sayılırdı)
+  var reduced = rm.matches;
+  doc.classList.toggle('c-rm', reduced);
+  onRm(function (e) { reduced = e.matches; doc.classList.toggle('c-rm', reduced); });
 
   var UNIFORMS = ['uRes', 'uTime', 'uCam', 'uRot', 'uTan', 'uShift', 'uRip', 'uUnder', 'uNight', 'uSun', 'uOrb', 'uOrbA', 'uQ', 'uDip', 'uCrest', 'uCrestOn', 'uShade', 'uShadeL', 'uShadeK'];
   var VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -256,8 +259,9 @@ float up = rd.y;
 vec3 deep = vec3(0.0, 0.018, 0.04);
 vec3 water = mix(deep, vec3(0.02, 0.3, 0.36), smoothstep(-0.7, 0.95, up));
 float fwd = max(-rd.z, 0.0);
-water += vec3(0.04, 0.3, 0.28) * exp(-abs(up + 0.02) * 6.0) * pow(fwd, 5.0);
-water += vec3(0.3, 0.9, 0.75) * exp(-abs(up + 0.01) * 22.0) * pow(fwd, 40.0) * 0.5;
+// ufuk parıltısı: abs() yerine yuvarlatılmış tepe; abs'in kırığı ufukta ekranı boydan boya kesen sert bir çizgi yapıyordu
+water += vec3(0.04, 0.3, 0.28) * exp(-sqrt((up + 0.02) * (up + 0.02) + 0.0025) * 6.0) * pow(fwd, 5.0);
+water += vec3(0.3, 0.9, 0.75) * exp(-sqrt((up + 0.01) * (up + 0.01) + 0.0009) * 22.0) * pow(fwd, 40.0) * 0.5;
 vec3 col; float tmax;
 if (up > 0.0) {
 float t = -ro.y / up; tmax = t;
@@ -751,9 +755,9 @@ gl_FragColor = vec4(col, 1.0);
     var orbs = new Float32Array(12), orbA = new Float32Array([1, 1, 1]);
     var clear = [], shades = [], stale = true, rects = [], rectsAt = 0;
     var shaded = [], shade = new Float32Array(40), shadeL = new Float32Array(10);
-    var raf = 0, last = 0, winAt = 0, calls = 0, draws = 0, strikes = 0, fast = 0;
+    var raf = 0, last = 0, winAt = 0, calls = 0, draws = 0, strikes = 0, fast = 0, good = 0, hold = 2, tried = false;
 
-    function calm() { return rm.matches || !!o.still || frozen; } // kalıcı durağan: tek kare
+    function calm() { return reduced || !!o.still || frozen; } // kalıcı durağan: tek kare
 
     /* ---------- program: derleme arka planda biter, ilk boyamayı tutmaz ---------- */
     function build() {
@@ -1016,14 +1020,22 @@ gl_FragColor = vec4(col, 1.0);
       winAt = now;
       calls = draws = 0;
       if (perDraw > budget * 1.4) {
-        fast = 0;
+        fast = good = 0;
+        if (tried) { hold = Math.min(64, hold * 2); tried = false; } // deneme tutmadı: bir sonrakini daha geç yap
         if (boosted) { quality = 0; boosted = boost = false; }
         else if (scale > minScale) scale = Math.max(minScale, scale * clamp(Math.sqrt(budget * 1.2 / perDraw), 0.5, 0.9));
         else if (quality > 0 && pQ == null) quality = 0;
         else if (o.freeze && ++strikes > 1) { frozen = true; scale = startScale; sync(); redraw(); }
       } else {
         strikes = 0;
-        if (perCall > (cap ? 0.02 : 0.0145)) fast = 0;
+        tried = false; // son deneme tuttu
+        if (perCall > (cap ? 0.02 : 0.0145)) {
+          fast = 0;
+          // sınırsız sahne (ana sayfa) 60 Hz'de buraya düşer: bir takılmadan sonra, art arda iyi geçen saniyelerin
+          // ardından başlangıç ölçeğine doğru adım adım geri çıkar; tutmazsa bekleme iki katına çıkar (en çok 64 sn)
+          if (!cap && scale < startScale && ++good >= hold) { scale = Math.min(startScale, scale * 1.15); good = 0; tried = true; }
+          else if (!cap && scale >= startScale && hold > 2 && ++good >= 20) { hold = 2; good = 0; } // başlangıç ölçeği 20 sn tuttu: bekleme sıfırlanır
+        }
         else if (scale < maxScale) scale = Math.min(maxScale, scale * 1.08);
         else if (boost && ++fast > 2) { quality = 1; boosted = true; }
       }
@@ -1035,7 +1047,8 @@ gl_FragColor = vec4(col, 1.0);
       if (!ready || !cssW || !cssH) return;
       var el = last ? (now - last) / 1000 : 0.016;
       calls++;
-      if (cap && S.live && last && el < budget - 0.004) return; // kare hızı sınırı
+      // kare hızı sınırı; sınır verilmemiş sahne de yüksek tazelemeli ekranda (90 Hz üstü) her kareyi çizmez: 120 → 60, 144 → 72
+      if (S.live && last && el < (cap ? budget - 0.004 : 0.0105)) return;
       last = S.live ? now : 0;
       var dt = Math.min(0.1, el);
       if (S.live) S.time += dt;
