@@ -53,6 +53,7 @@ web/
     assets/            arma ve fotoğraflar; blog-*.jpg/png blog yazılarının görselleri
   redirects.json       canlı sitedeki adreslerin yeni sitedeki karşılığı (veri; yayında barındırmaya kurulur)
   tools/               içe aktarma betikleri (import-blog.mjs, fetch-blog-images.mjs); üretim bunları çalıştırmaz
+  tools/video/         Tema C tanıtım videosunun kayıt ve birleştirme araçları (üretim bunları da çalıştırmaz)
   site/                üretilen çıktı
 ```
 
@@ -97,6 +98,7 @@ src/themes/c/
 - WebGL yoksa ya da "hareketi azalt" açıksa sahne yerine CSS posteri kalır, ana sayfa yolculuğu tek ekrana iner;
   içerik her durumda okunur.
 - Arma yalnızca görsel olarak kullanılır (`assets/arma.png`), yeniden çizilmez.
+- Tanıtım videosu bu çıktının gerçek ekran kaydından üretilir; araçlar ve adımlar `tools/video/README.md` içinde.
 - Yalnızca Chromium'da, yazılım çizimiyle denendi. Gerçek telefonda akıcılık ve Safari/Firefox görünümü ölçülmedi;
   yayına almadan önce gerçek cihazda bakılmalı.
 

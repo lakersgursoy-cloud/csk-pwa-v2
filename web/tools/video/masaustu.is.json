@@ -1,0 +1,23 @@
+{
+  "defaults": {"w": 1280, "h": 720, "dsf": 1.5, "fps": 30, "mobile": false, "scale": 1.5, "q": 1},
+  "clips": [
+    {"name": "intro", "path": "/_v/intro.html", "dur": 3.0, "compileWait": 300, "samples": [2.9]},
+    {"name": "home", "path": "/", "dur": 18.4, "scroll": [[0, {"p": 0}], [2.3, {"p": 0}], [5.6, {"p": 0.36}], [7.4, {"p": 0.455}], [9.5, {"p": 0.64}], [10.9, {"p": 0.79}], [13.2, {"p": 1.0}], [40, {"p": 1.0}]], "glide": {"at": 15.0, "v": 7, "ramp": 0.8}, "samples": [0.3, 2.2, 5.6, 7.6, 9.5, 10.9, 13.2, 16.0, 18.3]},
+    {"name": "programlar", "path": "/programlar/", "dur": 3.4, "warm": 1.8, "glide": {"at": 1.25, "v": 6, "ramp": 0.55}, "samples": [0, 1.7, 3.33]},
+    {"name": "minikler", "path": "/programlar/minikler/", "dur": 2.4, "warm": 1.8, "glide": {"at": 0.95, "v": 6, "ramp": 0.55}, "samples": [0, 1.2, 2.33]},
+    {"name": "gelisim", "path": "/programlar/gelisim/", "dur": 2.4, "warm": 1.8, "glide": {"at": 0.95, "v": 6, "ramp": 0.55}, "samples": [0, 1.2, 2.33]},
+    {"name": "birebir", "path": "/programlar/yetiskin-bire-bir/", "dur": 2.4, "warm": 1.8, "glide": {"at": 0.95, "v": 6, "ramp": 0.55}, "samples": [0, 1.2, 2.33]},
+    {"name": "teknik", "path": "/programlar/yetiskin-teknik-grup/", "dur": 2.4, "warm": 1.8, "glide": {"at": 0.95, "v": 6, "ramp": 0.55}, "samples": [0, 1.2, 2.33]},
+    {"name": "masters", "path": "/programlar/masters/", "dur": 2.4, "warm": 1.8, "glide": {"at": 0.95, "v": 6, "ramp": 0.55}, "samples": [0, 1.2, 2.33]},
+    {"name": "tesisler", "path": "/tesisler/", "dur": 3.4, "warm": 1.8, "glide": {"at": 1.25, "v": 6, "ramp": 0.55}, "samples": [0, 1.7, 3.33]},
+    {"name": "oran", "path": "/tesisler/or-an/", "dur": 2.5, "warm": 1.8, "glide": {"at": 1.0, "v": 6, "ramp": 0.55}, "samples": [0, 1.25, 2.43]},
+    {"name": "hosdere", "path": "/tesisler/hosdere/", "dur": 2.5, "warm": 1.8, "glide": {"at": 1.0, "v": 6, "ramp": 0.55}, "samples": [0, 1.25, 2.43]},
+    {"name": "sogutozu", "path": "/tesisler/sogutozu/", "dur": 2.5, "warm": 1.8, "glide": {"at": 1.0, "v": 6, "ramp": 0.55}, "samples": [0, 1.25, 2.43]},
+    {"name": "yaris", "path": "/yaris-takimi/", "dur": 3.3, "warm": 1.8, "glide": {"at": 1.25, "v": 6, "ramp": 0.55}, "samples": [0, 1.65, 3.23]},
+    {"name": "kulup", "path": "/kulup/", "dur": 3.6, "warm": 1.8, "glide": {"at": 1.5, "v": 6, "ramp": 0.55}, "samples": [0, 1.8, 3.53]},
+    {"name": "araclar", "path": "/araclar/", "dur": 3.0, "warm": 1.8, "glide": {"at": 1.2, "v": 6, "ramp": 0.55}, "samples": [0, 1.5, 2.93]},
+    {"name": "blog", "path": "/blog/", "dur": 2.4, "warm": 1.8, "glide": {"at": 1.0, "v": 6, "ramp": 0.55}, "samples": [0, 1.2, 2.33]},
+    {"name": "iletisim", "path": "/iletisim/", "dur": 3.4, "warm": 1.8, "glide": {"at": 1.3, "v": 6, "ramp": 0.55}, "samples": [0, 1.7, 3.33]},
+    {"name": "outro", "path": "/_v/outro.html", "dur": 4.0, "compileWait": 300, "samples": [3.9]}
+  ]
+}

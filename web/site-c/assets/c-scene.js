@@ -15,7 +15,7 @@
             onFrame(dt)   her kareden önce çağrılır; sürücü kamerayı burada yazar
      sahne  pos, look [x, y, z] · tan (dikey görüş açısının tanjantı) · shift [x, y] (görüntü merkezinin kayması;
             birim: yarım tuval yüksekliği) · night 0…1 · dip (su yüzeyinden geçiş parlaması) · par {tx, ty} (bakış
-            kaymasının hedefi, −1…1) — sürücü yazar;  time · aspect · live (döngü çalışıyor) · fixed (?scale= verildi) —
+            kaymasının hedefi, −1…1) — sürücü yazar;  time · aspect · live (döngü çalışıyor) · fixed (?scale= verildi, ?akis=1 yok) —
             sürücü okur;  redraw() tek kare ister;  keepClear(seçici, ağırlık?) su küreleri bu öğelerden uzak durur
             (ağırlık: 0…1 döndüren işlev; yoksa 1);  shade(kök) kökün içinde doğrudan sahnenin üstünde duran yazıların
             (en çok 10 satır) arkasında parlaklık, yazı okunur kalacak kadar kısılır (renk grileşmez, koyulaşır);
@@ -23,7 +23,7 @@
    Dünya: havuz yüzeyi y = 0 (|x| ≤ 3, |z| ≤ 7.5), kulvarlar −z yönünde güneşe uzanır; y < 0 suyun altıdır.
    <html> durum sınıfları: c-gl sahne görünür (ilk kare çizildi; bağlam kaybolunca kalkar, geri gelince yeniden eklenir) ·
    c-nogl WebGL baştan yok (oturumun ortasında eklenmez) · c-rm hareket azaltılmış.
-   Deneme için adres parametreleri: ?scale=0.5 sabit ölçek · ?q=1 sabit ayrıntı · ?night=0.3 sabit gece. */
+   Deneme için adres parametreleri: ?scale=0.5 sabit ölçek · ?q=1 sabit ayrıntı · ?night=0.3 sabit gece · ?akis=1 sabit ölçekte de yumuşak geçişler (kayıt). */
 (function () {
   'use strict';
   var doc = document.documentElement;
@@ -35,7 +35,7 @@
     var m = new RegExp('[?&]' + name + '=([\\d.]+)').exec(location.search);
     return m ? parseFloat(m[1]) : null;
   }
-  var pScale = param('scale'), pQ = param('q'), pNight = param('night');
+  var pScale = param('scale'), pQ = param('q'), pNight = param('night'), pFlow = param('akis');
 
   function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
   function smooth(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
@@ -739,7 +739,7 @@ gl_FragColor = vec4(col, 1.0);
     } catch (e) { gl = null; }
     if (!gl) { doc.classList.add('c-nogl'); return null; }
 
-    var S = { pos: [8.4, 6.4, 18.6], look: [0, -2, -2], tan: 0.52, shift: [0, 0], night: 0, dip: 0, par: { tx: 0, ty: 0 }, time: 14, aspect: 1, live: false, fixed: pScale != null };
+    var S = { pos: [8.4, 6.4, 18.6], look: [0, -2, -2], tan: 0.52, shift: [0, 0], night: 0, dip: 0, par: { tx: 0, ty: 0 }, time: 14, aspect: 1, live: false, fixed: pScale != null && !pFlow };
     var scale = pScale || o.scale || 1, minScale = pScale || o.minScale || 0.35, maxScale = pScale || o.maxScale || scale, startScale = scale;
     var quality = pQ != null ? pQ : o.quality || 0, boost = !!o.boost && pQ == null, boosted = false;
     var cap = o.fps || 0, budget = 1 / (cap || 60);

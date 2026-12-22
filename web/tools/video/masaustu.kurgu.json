@@ -1,0 +1,30 @@
+{
+  "fps": 30,
+  "w": 1920,
+  "h": 1080,
+  "crf": 18,
+  "preset": "slow",
+  "blur": 24,
+  "fadeIn": 0,
+  "fadeOut": 0.7,
+  "items": [
+    {"clip": "intro", "from": 0, "to": 2.9, "x": 0},
+    {"clip": "home", "from": 0.2, "to": 18.4, "x": 0.8},
+    {"clip": "programlar", "from": 0, "to": 3.4, "x": 0.6},
+    {"clip": "minikler", "from": 0, "to": 2.4, "x": 0.4},
+    {"clip": "gelisim", "from": 0, "to": 2.4, "x": 0.4},
+    {"clip": "birebir", "from": 0, "to": 2.4, "x": 0.4},
+    {"clip": "teknik", "from": 0, "to": 2.4, "x": 0.4},
+    {"clip": "masters", "from": 0, "to": 2.4, "x": 0.4},
+    {"clip": "tesisler", "from": 0, "to": 3.4, "x": 0.5},
+    {"clip": "oran", "from": 0, "to": 2.5, "x": 0.4},
+    {"clip": "hosdere", "from": 0, "to": 2.5, "x": 0.4},
+    {"clip": "sogutozu", "from": 0, "to": 2.5, "x": 0.4},
+    {"clip": "yaris", "from": 0, "to": 3.3, "x": 0.5},
+    {"clip": "kulup", "from": 0, "to": 3.6, "x": 0.5},
+    {"clip": "araclar", "from": 0, "to": 3.0, "x": 0.5},
+    {"clip": "blog", "from": 0, "to": 2.4, "x": 0.45},
+    {"clip": "iletisim", "from": 0, "to": 3.4, "x": 0.5},
+    {"clip": "outro", "from": 0, "to": 4.0, "x": 0.7}
+  ]
+}

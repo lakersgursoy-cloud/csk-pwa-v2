@@ -1,0 +1,64 @@
+# Tanıtım videosu araçları
+
+Tema C sitesinin sayfa açılışlarını **sitenin gerçek ekran kaydıyla** videoya çevirir. Üretilmiş (yapay) görüntü yoktur:
+her kare, tarayıcıda açılan sayfanın kendisidir. Üretim (`build.mjs`) bu klasörü kullanmaz.
+
+## Gerekenler
+
+Node 22, Playwright ve Chromium, ffmpeg, Python 3 (numpy ve Pillow ile). Yazı tipleri siteyle aynı yerden (Google Fonts)
+yüklendiği için kayıt sırasında ağ erişimi gerekir.
+
+## Adımlar
+
+```
+node web/build.mjs --theme=c                                   # 1. siteyi üret (web/site-c)
+
+node web/tools/video/capture.js web/tools/video/masaustu.is.json \
+     --site=web/site-c --out=/tmp/csk-video                    # 2. kaydet → /tmp/csk-video/clips/*.mp4
+
+python3 web/tools/video/assemble.py web/tools/video/masaustu.kurgu.json \
+     --clips=/tmp/csk-video/clips --out=/tmp/csk-video/csk-yeni-site-tanitim.mp4   # 3. birleştir
+```
+
+- Kayıt yavaştır: yazılım çizimiyle kare başına yaklaşık 1,2 saniye (bir dakikalık video için ~45 dakika). `--only=home,kulup`
+  ile yalnızca seçilen klipler kaydedilir; klipleri birkaç süreçte paralel kaydetmek için listeyi `--only` ile böl.
+- `--quick` yarı çözünürlükte hızlı deneme kaydı yapar (`ad.quick.mp4`).
+- Her klibin yanında bir `.json` durur (kare sayısı, konsol hataları, sahnenin canlanıp canlanmadığı). `samples` ile istenen
+  kareler `frames/` klasörüne yazılır; `sheet.py` bunları tek tabloda toplar:
+  `python3 web/tools/video/sheet.py tablo.png 3 800 /tmp/csk-video/frames/*.png`
+- Geçişi denemek için: `python3 web/tools/video/assemble.py … --strip=4:/tmp/gecis.png` (4. geçişin kareleri; video yazılmaz).
+
+## Dosyalar
+
+```
+capture.js            sayfaları kare kare kaydeder (kendi küçük dosya sunucusunu açar)
+clock.js              sanal saat: sayfaya her kareden önce eklenir
+assemble.py           klipleri birleştirir; sayfalar arası "odak" geçişi, sonda siyaha kapanış, sessiz ses izi
+sheet.py              kareleri tek bir kontrol tablosunda toplar
+cards/                açılış ve kapanış kartları (intro.html, outro.html, kart.css)
+masaustu.is.json      masaüstü (1280×720 görünüm × 1,5 = 1920×1080) kayıt listesi: hangi sayfa, ne kadar, nasıl kaydırılır
+masaustu.kurgu.json   masaüstü kurgusu: kliplerin sırası, kullanılan aralıkları ve geçiş süreleri
+```
+
+## Nasıl çalışır?
+
+- **Sanal saat.** Yazılım çizimi gerçek zamanlı değildir; bu yüzden sayfanın bütün zamanı (`requestAnimationFrame`,
+  zamanlayıcılar, `performance.now`, `Date`, CSS geçişleri ve animasyonları) durdurulur ve her karede tam 1/30 saniye
+  ilerletilir. Böylece video, sahne ne kadar yavaş çizilirse çizilsin, gerçek cihazdaki akışla aynı hızda oynar ve
+  her kayıt aynı sonucu verir.
+- **Sahne ayarı.** Sayfalar `?scale=1.5&q=1&akis=1` ile açılır: çözünürlük ve kalite sabitlenir, `akis=1` yumuşak
+  geçişlerin (su küreleri, arma, kamera) sürmesini sağlar. Bu parametreler `src/themes/c/js/c-scene.js` içindedir.
+- **Kaydırma.** Ana sayfa yolculuğu, ilerleme değerleri (`{"p": 0…1}`) arasında yumuşak bir eğriyle kaydırılır. İç
+  sayfalardaki süzülme kare başına TAM piksel hızla yapılır; tarayıcı kesirli kaydırmayı yuvarladığı için başka türlü
+  titreme olur.
+- **Kartlar.** Açılış ve kapanış kartları kanalın kuralını izler: arma (yalnızca görsel olarak, `assets/arma.png`),
+  "Çukurambar Spor Kulübü – Yiğit Gürsoy" imzası, koyu yeşil ve beyaz; kapanışta abone ol çağrısı. Kartlar dikey
+  görünümde de çalışır.
+- **Renk.** Klipler bt709 olarak yazılır; birleştirme renk dönüşümü yapmadan YUV düzlemlerinde çalışır.
+
+## Bilinen sınırlar
+
+- Videoda sahneler tam çözünürlükte çizilir. Gerçek cihazlar, özellikle telefonlar, akıcılık için sahneyi daha düşük
+  çözünürlükte çizer; video sitenin en iyi hâlini gösterir.
+- Video sessizdir (uyumluluk için boş bir ses izi vardır). Müzik ya da seslendirme ayrıca eklenir.
+- Motor değişir ve `akis` parametresi kalkarsa geçişler kayıtta aniden olur; `capture.js` içindeki adres satırına bak.
