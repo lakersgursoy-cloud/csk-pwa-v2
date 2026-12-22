@@ -19,7 +19,21 @@
   text-align: center;
 }
 
-/* yazının arkasında yumuşak gölge: güneşin en parlak yerinde de okunur */
+/* Pencerede yer açma: dizinde başlık aşağı iner; üstte kulvarların güneşe vardığı yer yazısız kalır. Program
+   sayfalarında yazı ortadadır, güneş yan sütunlardan birinde durur (shots.mjs); telefonda yan sütun olmadığı için
+   başlık biraz aşağı iner ve ufuk üst bantla etiketin arasında görünür. */
+.theme-c .program-index__head {
+  margin-top: clamp(20px, 12svh, 112px);
+}
+
+@media (max-width: 639px) {
+  .theme-c .program-hero__grid {
+    margin-top: clamp(0px, 9svh, 76px);
+  }
+}
+
+/* yazının arkasında yumuşak gölge — yalnızca posterin üstünde (ilk boyama, WebGL yok). Canlı sahne yazıların
+   arkasını kendisi kısar (c-scene.js → shade); ikinci bir kat resmi boşuna karartırdı, o yüzden sahne belirince çekilir */
 .theme-c .program-hero__head,
 .theme-c .program-index__head {
   position: relative;
@@ -32,11 +46,17 @@
   position: absolute;
   z-index: -1;
   inset: -6% 0 -10%;
-  /* adın arkasında hafif, tanıtım satırının arkasında biraz daha koyu: güneş görünür kalır */
+  /* adın arkasında hafif, tanıtım satırının arkasında biraz daha koyu */
   background:
     radial-gradient(ellipse 48% 27% at 50% 82%, color-mix(in srgb, var(--k-scrim) 80%, transparent) 0%, transparent 100%),
     radial-gradient(ellipse closest-side, color-mix(in srgb, var(--k-scrim) 34%, transparent) 0%, transparent 100%);
   pointer-events: none;
+  transition: opacity 1.4s var(--k-ease);
+}
+
+html.c-gl .theme-c .program-hero__head::before,
+html.c-gl .theme-c .program-index__head::before {
+  opacity: 0;
 }
 
 /* gölge kenarlara taşabilsin; bölüm onu ekranın kenarında keser (yatay kaydırma olmaz) */
@@ -644,6 +664,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .theme-c .program-hero__head::before,
+  .theme-c .program-index__head::before,
   .theme-c .program-index__grid .program-card::before,
   .theme-c .program-next,
   .theme-c .program-next::after,
@@ -666,6 +688,8 @@
   animation: none;
 }
 
+.c-rm .theme-c .program-hero__head::before,
+.c-rm .theme-c .program-index__head::before,
 .c-rm .theme-c .program-index__grid .program-card::before,
 .c-rm .theme-c .program-next,
 .c-rm .theme-c .program-next::after,

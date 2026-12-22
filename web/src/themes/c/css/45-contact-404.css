@@ -21,6 +21,37 @@
   }
 }
 
+/* telefonda başlık biraz daha aşağı iner: portal üst bantla başlığın arasında yazısız görünür */
+@media (max-width: 767px) {
+  .theme-c.c-page--iletisim .page-hero__top {
+    margin-top: clamp(36px, 19svh, 168px);
+  }
+}
+
+/* Başlığın ve giriş cümlesinin arkasındaki pus (20-components.css) yalnızca posterin üstünde kalır: canlı sahne
+   yazıların arkasını kendisi kısar (c-scene.js → shade); ikinci bir kat pencereyi boşuna karartırdı. */
+.theme-c.c-page--iletisim .page-hero__headline::before,
+.theme-c.c-page--iletisim .page-hero__intro::before {
+  transition: opacity 1.4s var(--k-ease);
+}
+
+html.c-gl .theme-c.c-page--iletisim .page-hero__headline::before,
+html.c-gl .theme-c.c-page--iletisim .page-hero__intro::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-c.c-page--iletisim .page-hero__headline::before,
+  .theme-c.c-page--iletisim .page-hero__intro::before {
+    transition: none;
+  }
+}
+
+html.c-rm .theme-c.c-page--iletisim .page-hero__headline::before,
+html.c-rm .theme-c.c-page--iletisim .page-hero__intro::before {
+  transition: none;
+}
+
 /* ---------- İletişim: cam iskele ---------- */
 .theme-c.c-page--iletisim .contact--bare {
   gap: 16px;

@@ -21,7 +21,8 @@
             (en çok 10 satır) arkasında parlaklık, yazı okunur kalacak kadar kısılır (renk grileşmez, koyulaşır);
             küreler de bu yazılardan uzak durur.
    Dünya: havuz yüzeyi y = 0 (|x| ≤ 3, |z| ≤ 7.5), kulvarlar −z yönünde güneşe uzanır; y < 0 suyun altıdır.
-   <html> durum sınıfları: c-gl ilk kare çizildi · c-nogl WebGL yok ya da bağlam kayboldu · c-rm hareket azaltılmış.
+   <html> durum sınıfları: c-gl sahne görünür (ilk kare çizildi; bağlam kaybolunca kalkar, geri gelince yeniden eklenir) ·
+   c-nogl WebGL baştan yok (oturumun ortasında eklenmez) · c-rm hareket azaltılmış.
    Deneme için adres parametreleri: ?scale=0.5 sabit ölçek · ?q=1 sabit ayrıntı · ?night=0.3 sabit gece. */
 (function () {
   'use strict';
@@ -742,7 +743,7 @@ gl_FragColor = vec4(col, 1.0);
     var scale = pScale || o.scale || 1, minScale = pScale || o.minScale || 0.35, maxScale = pScale || o.maxScale || scale, startScale = scale;
     var quality = pQ != null ? pQ : o.quality || 0, boost = !!o.boost && pQ == null, boosted = false;
     var cap = o.fps || 0, budget = 1 / (cap || 60);
-    var ready = false, probing = true, lost = false, frozen = false, drawn = false, shown = !document.hidden, onScreen = true;
+    var ready = false, probing = true, lost = false, dead = false, frozen = false, drawn = false, shownOnce = false, shown = !document.hidden, onScreen = true;
     var U = {}, tex = null, crestCv = null, crestT = 0, crestOn = 0;
     var cssW = 0, cssH = 0, W = 1, H = 1;
     var rot = new Float32Array(9), px = 0, py = 0;
@@ -770,7 +771,7 @@ gl_FragColor = vec4(col, 1.0);
         if (lost) return;
         if (par && !gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR)) { setTimeout(wait, 40); return; }
         if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-          doc.classList.add('c-nogl');
+          if (!shownOnce) { dead = true; doc.classList.add('c-nogl'); }
           if (window.console) console.warn('Sahne başlatılamadı; durağan görünüm kullanılıyor.', gl.getProgramInfoLog(prog) || gl.getShaderInfoLog(fs));
           return;
         }
@@ -842,7 +843,7 @@ gl_FragColor = vec4(col, 1.0);
        3:1); üstteki tülün payı (ayar.scrim öğesinin `color` değeri) hesaba katılır. ---------- */
     // kökteki çıplak yazı satırları → [öğe, tuvalde izin verilen en yüksek parlaklık]
     function bare(root, veil) {
-      var out = [], walk = document.createTreeWalker(root, 4), b = canvas.getBoundingClientRect(), miss = 0, n, e, a, p, cs, q, t, size, need, i;
+      var out = [], walk = document.createTreeWalker(root, 4), b = canvas.getBoundingClientRect(), miss = 0, n, e, a, p, cs, q, t, g, size, need, i;
       while ((n = walk.nextNode()) && out.length < 8 && miss < 24) {
         if (!n.nodeValue.trim()) continue;
         e = n.parentElement;
@@ -857,11 +858,16 @@ gl_FragColor = vec4(col, 1.0);
         cs = getComputedStyle(e);
         t = tone(cs.color);
         size = parseFloat(cs.fontSize);
-        // yazının arkasında izin verilen parlaklık (saydam renk = geçiş dolgulu başlık)
-        need = ((t[1] < 0.5 ? 0.55 : t[0]) + 0.05) / (size >= 24 || (size >= 18.6 && cs.fontWeight >= 700) ? 3 : 4.5) - 0.05;
+        // saydam renk = geçiş dolgulu başlık: dolgunun en koyu durağı yazının rengi sayılır
+        if (t[1] < 0.5) {
+          g = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(function (c) { return tone(c)[0]; });
+          t = [g.length ? Math.min.apply(null, g) : 0.55];
+        }
+        // yazının arkasında izin verilen parlaklık
+        need = (t[0] + 0.05) / (size >= 24 || (size >= 18.6 && cs.fontWeight >= 700) ? 3 : 4.5) - 0.05;
         if (need < 0.02) continue;
         // biraz pay bırakılır; tülün altındaki tuvalde karşılığı
-        need = Math.pow(Math.max(0.2, (Math.pow(need * 0.82, 1 / 2.2) - veil[1] * Math.pow(veil[0], 1 / 2.2)) / (1 - veil[1])), 2.2);
+        need = Math.pow(Math.max(0.2, (Math.pow(need * 0.9, 1 / 2.2) - veil[1] * Math.pow(veil[0], 1 / 2.2)) / (1 - veil[1])), 2.2);
         // satır içi parçalar ve aynı satırdaki komşular (ör. kırıntı yolu) tek kutuda toplanır
         for (p = e.parentElement; p !== root && (cs.display === 'inline' || p.offsetHeight <= e.offsetHeight + 16); p = e.parentElement) {
           e = p;
@@ -962,6 +968,8 @@ gl_FragColor = vec4(col, 1.0);
     window.addEventListener('touchmove', function (e) { if (S.live && e.touches[0]) trail(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
     window.addEventListener('pointerdown', function (e) { ripple(e.clientX, e.clientY, 1); }, { passive: true });
     doc.addEventListener('pointerleave', function () { S.par.tx = S.par.ty = 0; });
+    // kaydırırken korunan yazıların yeri her karede ölçülür: kısılan bölge yazının peşinden gecikmeyle gelmesin
+    window.addEventListener('scroll', function () { rectsAt = 0; }, { passive: true });
 
     /* ---------- çizim ---------- */
     function draw(dt) {
@@ -994,7 +1002,7 @@ gl_FragColor = vec4(col, 1.0);
       gl.uniform1f(U.uCrestOn, crestOn);
       gl.uniform4fv(U.uShade, shade);
       gl.uniform1fv(U.uShadeL, shadeL);
-      gl.uniform1f(U.uShadeK, cssH * cssH * 0.00005); // kısma, kutunun ~60 px dışında yarıya iner
+      gl.uniform1f(U.uShadeK, cssH * cssH * 0.0001); // kısma, kutunun ~40 px dışında yarıya iner
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
@@ -1036,7 +1044,7 @@ gl_FragColor = vec4(col, 1.0);
       fit();
       if (o.onFrame) o.onFrame(dt);
       draw(dt);
-      if (!drawn) { drawn = true; doc.classList.add('c-gl'); }
+      if (!drawn) { drawn = shownOnce = true; doc.classList.add('c-gl'); }
       if (S.live && !S.fixed) adapt(now);
     }
     function redraw() {
@@ -1069,17 +1077,20 @@ gl_FragColor = vec4(col, 1.0);
     if ('ResizeObserver' in window) new ResizeObserver(measure).observe(canvas);
     else window.addEventListener('resize', measure);
     onRm(sync);
+    // Bağlam ilk kareden SONRA kaybolursa yalnızca c-gl kalkar: tuval gizlenir, poster geri gelir, yerleşim değişmez
+    // (c-nogl oturumun ortasında eklenmez; ana sayfa o sınıfla yolculuğunu tek ekrana indirir, sayfa sıçrardı).
+    // Hiç kare çizilemeden kaybolursa bu, WebGL'in baştan olmaması sayılır: c-nogl eklenir ve oturum boyunca kalır.
     canvas.addEventListener('webglcontextlost', function (e) {
       e.preventDefault(); // geri gelebilsin
       lost = true;
       ready = drawn = false;
       sync();
       doc.classList.remove('c-gl');
-      doc.classList.add('c-nogl');
+      if (!shownOnce) { dead = true; doc.classList.add('c-nogl'); }
     });
     canvas.addEventListener('webglcontextrestored', function () {
+      if (dead) return;
       lost = false;
-      doc.classList.remove('c-nogl');
       build();
     });
 
@@ -1097,25 +1108,35 @@ gl_FragColor = vec4(col, 1.0);
   /* ---------- iç sayfa pencereleri: <div class="c-backdrop" data-c-scene="shot" data-c-…> (bkz. theme.mjs, shots.mjs) ----------
      Ucuz ayar: düşük başlangıç ölçeği, ayrıntı 0 (cihaz hızlıysa 1), en çok 30 kare/sn; yetmezse tek karede donar.
      Sayfa başlığındaki yazıların arkası kendiliğinden kısılır (shade); tülün koyuluğu .c-backdrop__scrim'den okunur.
-     Kamera: data-c-cam / data-c-look / data-c-fov; dar ekranda (en/boy < 0.95) görüş açısı en çok 1.5 katına genişler.
-     data-c-drift: kameranın çok yavaş süzülmesi (ilk kare tam verilen konumdur). İsteğe bağlı: data-c-shift="x,y"
-     (bakış noktasını ekranda kaydırır; birim yarım pencere yüksekliği), data-c-crest="0" (derinde arma gösterilmez). */
+     Kamera: data-c-cam / data-c-look / data-c-fov; data-c-shift="x,y" bakılan noktayı ekranda kaydırır (x: yarım pencere
+     genişliği, y: yarım pencere yüksekliği). Dar pencere (telefon) için ayrı kadraj verilebilir: data-c-cam-n / -look-n /
+     -fov-n / -shift-n; pencerenin en/boy oranı 0.75'in altında o, 1.25'in üstünde geniş kadraj, arası ikisinin karışımıdır.
+     Dar kadraj verilmemişse aynı kamera kullanılır, görüş açısı en çok 1.5 katına genişler.
+     data-c-drift: kameranın çok yavaş süzülmesi (ilk kare tam verilen konumdur). data-c-crest="0": derinde arma yok. */
   [].forEach.call(document.querySelectorAll('[data-c-scene="shot"]'), function (el) {
     var canvas = el.querySelector('.c-backdrop__gl'), d = el.dataset;
     if (!canvas) return;
     var cam = nums(d.cCam), look = nums(d.cLook), shift = nums(d.cShift), fov = +d.cFov || 0.52, drift = +d.cDrift || 0;
+    var camN = nums(d.cCamN), lookN = nums(d.cLookN), shiftN = nums(d.cShiftN), fovN = +d.cFovN || 0;
+    var two = camN.length > 2 || lookN.length > 2 || shiftN.length > 1 || fovN > 0;
+    if (camN.length < 3) camN = cam;
+    if (lookN.length < 3) lookN = look;
+    if (shiftN.length < 2) shiftN = two ? [0, 0] : shift;
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5), small = Math.min(window.innerWidth, window.innerHeight) < 600;
     var S = create(canvas, {
       scale: dpr * (small ? 0.5 : 0.55), minScale: 0.34, maxScale: dpr * 0.8, quality: 0, boost: true, fps: 30, freeze: true,
       still: d.cLive === '0', crest: cam[1] < 0 && d.cCrest !== '0', parallax: 0.02, ripple: 0.55,
       scrim: el.querySelector('.c-backdrop__scrim'),
       onFrame: function () {
-        var t = S.time - 14, y = cam[1] + Math.sin(t * 0.13) * 0.3 * drift;
-        if (y * cam[1] < 0.5 * cam[1] * cam[1]) y = cam[1] * 0.5; // süzülme kamerayı su yüzeyine yaklaştırmaz
-        S.pos = [cam[0] + Math.sin(t * 0.09) * 0.9 * drift, y, cam[2] + Math.sin(t * 0.05) * 1.2 * drift];
-        S.look = [look[0] + Math.sin(t * 0.07) * 0.8 * drift, look[1], look[2]];
-        S.tan = fov * clamp(0.95 / S.aspect, 1, 1.5);
-        S.shift = [shift[0] || 0, shift[1] || 0];
+        var k = smooth(0.75, 1.25, S.aspect), t = S.time - 14; // k: 0 = dar kadraj … 1 = geniş kadraj
+        function mix(n, w, i) { return n[i] + (w[i] - n[i]) * k; }
+        var c = [mix(camN, cam, 0), mix(camN, cam, 1), mix(camN, cam, 2)], y = c[1] + Math.sin(t * 0.13) * 0.3 * drift;
+        if (y * c[1] < 0.5 * c[1] * c[1]) y = c[1] * 0.5; // süzülme kamerayı su yüzeyine yaklaştırmaz
+        S.pos = [c[0] + Math.sin(t * 0.09) * 0.9 * drift, y, c[2] + Math.sin(t * 0.05) * 1.2 * drift];
+        S.look = [mix(lookN, look, 0) + Math.sin(t * 0.07) * 0.8 * drift, mix(lookN, look, 1), mix(lookN, look, 2)];
+        var wide = fov * clamp(0.95 / S.aspect, 1, 1.5);
+        S.tan = fovN ? fovN + (wide - fovN) * k : wide;
+        S.shift = [(shiftN[0] || 0) * S.aspect + ((shift[0] || 0) - (shiftN[0] || 0)) * S.aspect * k, (shiftN[1] || 0) + ((shift[1] || 0) - (shiftN[1] || 0)) * k];
       }
     });
     if (!S) return;

@@ -4,9 +4,10 @@
 
 /* ---------- giriş: sahnenin üstünde ---------- */
 /* Pencerenin sayfaya göre ayarı (11-backdrop.css → --bd-veil): bu sayfada yazılar kendi camını / gölgesini taşır,
-   sahnenin geneli daha az tüllenir ki yıldızlar ve havuz canlı kalsın. */
+   sahnenin geneli tüllenmez ki yıldızlar ve havuz canlı kalsın; giriş uzun olduğu için bant daha geç söner. */
 .theme-c .c-backdrop--gece-kulvar {
-  --bd-veil: 20%;
+  --bd-veil: 0%;
+  --bd-solid: 64%;
 }
 
 .theme-c .team-hero {
@@ -69,6 +70,22 @@
     transparent 100%
   );
   pointer-events: none;
+  transition: opacity 1.4s var(--k-ease);
+}
+
+/* canlı sahne yazıların arkasını kendisi kısar: karartma yalnızca posterin üstünde kalır */
+html.c-gl .theme-c .team-hero__line::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-c .team-hero__line::before {
+    transition: none;
+  }
+}
+
+html.c-rm .theme-c .team-hero__line::before {
+  transition: none;
 }
 
 .theme-c .team-hero__pill {

@@ -2,27 +2,32 @@
    İskelet (theme.mjs → backdrop()):
      .c-backdrop.c-backdrop--sky|--deep[.c-backdrop--still] > .c-backdrop__poster + canvas.c-backdrop__gl + .c-backdrop__scrim
    Poster = dünyanın saf CSS karesi (yalnızca geçişler; süzgeç yok): ilk boyamada ve WebGL yokken görünür. Sahne
-   (js/c-scene.js) ilk karesini çizince (html.c-gl) tuval posterin üstüne belirir; bağlam kaybolursa (html.c-nogl) poster
-   geri gelir. --sky: gün batımı göğü, ufukta batan güneş ve bulut sırtı, bulut denizi, güneşe uzanan havuz ve portal,
+   (js/c-scene.js) ilk karesini çizince (html.c-gl) tuval posterin üstüne belirir; bağlam sonradan kaybolursa c-gl kalkar,
+   tuval hemen gizlenir ve poster geri gelir (html.c-nogl yalnızca WebGL baştan yoksa eklenir). --sky: gün batımı göğü, ufukta batan güneş ve bulut sırtı, bulut denizi, güneşe uzanan havuz ve portal,
    su küreleri (gece penceresinde yıldızlı gök). --deep: su altı; yukarıdan süzülen huzmeler, uzaklaşan ışık kemerleri.
    --still (yasal sayfalar): tuvalsiz, kısa ve sakin derin poster.
-   Tül (scrim) üst bandı ve başlıkları okunur tutar: canlı sahnede ince bir tül yeter, çünkü sahne yazıların arkasını
-   kendisi kısar (c-scene.js → shade; tülün koyuluğunu bu dosyadaki `color` değerinden okur). Posterde böyle bir
-   düzeltme olmadığı için tülün üstüne ikinci bir kat (--bd-still) biner; sahne belirince o kat çekilir.
+   Tül (scrim): canlı sahnede tül yoktur (--bd-veil: 0), çünkü sahne yazıların arkasını yalnızca gerektiği yerde ve
+   gerektiği kadar kendisi kısar (c-scene.js → shade; varsa tülün koyuluğunu bu dosyadaki `color` değerinden okur).
+   Posterde böyle bir düzeltme olmadığı için üstüne bir kat (--bd-still) biner; sahne belirince o kat çekilir.
    Bant altta maskeyle sayfanın zeminine karışır (kenar yok). Katman: 0 (zemin ışığının üstü, içeriğin altı).
 
    Sayfaya göre ayar (ör. .theme-c .c-backdrop--kulvar { --bd-veil: 14%; }):
      --bd-veil   canlı sahnenin üstündeki tül          --bd-top  üst bandın altındaki şeridin koyuluğu
      --bd-still  posterin üstündeki ek tül             --bd-ink  tülün rengi
-     --hz  gök posterinde ufkun yüksekliği (birimsiz; bant yüksekliğinin yüzdesi)      --sx  güneşin ve havuzun yatay yeri */
+     --bd-solid  bandın hiç solmadan kaldığı üst bölümü (altı --bd-tail boyunca zemine karışır)
+     --hz  gök posterinde ufkun yüksekliği (birimsiz; bant yüksekliğinin yüzdesi)      --sx  güneşin ve havuzun yatay yeri
+   Her pencerenin posteri kendi kadrajına göre ayarlanır: aşağıda "pencereye göre poster". */
 
 .theme-c .c-backdrop {
   --bd-h: max(460px, min(78vh, 760px));
   --u: calc(var(--bd-h) / 100); /* poster çizimlerinin birimi: bant yüksekliğinin %1'i */
   --bd-ink: var(--k-abyss);
-  --bd-veil: 22%;
-  --bd-top: 30%;
-  --bd-still: 12%;
+  --bd-veil: 0%;
+  --bd-top: 0%;
+  --bd-still: 26%;
+  --bd-solid: 54%;
+  --bd-tail: calc(100% - var(--bd-solid));
+  --bd-fade: var(--bd-solid);
   position: absolute;
   top: 0;
   left: 0;
@@ -32,8 +37,8 @@
   overflow: hidden;
   pointer-events: none;
   contain: strict;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 46%, rgb(0 0 0 / 0.92) 56%, rgb(0 0 0 / 0.7) 67%, rgb(0 0 0 / 0.4) 79%, rgb(0 0 0 / 0.14) 90%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 46%, rgb(0 0 0 / 0.92) 56%, rgb(0 0 0 / 0.7) 67%, rgb(0 0 0 / 0.4) 79%, rgb(0 0 0 / 0.14) 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 var(--bd-solid), rgb(0 0 0 / 0.92) calc(var(--bd-solid) + var(--bd-tail) * 0.17), rgb(0 0 0 / 0.7) calc(var(--bd-solid) + var(--bd-tail) * 0.39), rgb(0 0 0 / 0.4) calc(var(--bd-solid) + var(--bd-tail) * 0.61), rgb(0 0 0 / 0.14) calc(var(--bd-solid) + var(--bd-tail) * 0.8), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 var(--bd-solid), rgb(0 0 0 / 0.92) calc(var(--bd-solid) + var(--bd-tail) * 0.17), rgb(0 0 0 / 0.7) calc(var(--bd-solid) + var(--bd-tail) * 0.39), rgb(0 0 0 / 0.4) calc(var(--bd-solid) + var(--bd-tail) * 0.61), rgb(0 0 0 / 0.14) calc(var(--bd-solid) + var(--bd-tail) * 0.8), transparent 100%);
 }
 
 @supports (height: 1svh) {
@@ -46,6 +51,26 @@
   --bd-ink: var(--k-indigo);
   --hz: 41;
   --sx: 50%;
+  --ox: var(--sx);
+  --oz: var(--hz);
+  --far: 10;
+  --r0: 130deg;
+  --r1: 141.5deg;
+  --r2: 158.3deg;
+  --r3: 180deg;
+  --r4: 201.7deg;
+  --r5: 218.5deg;
+  --r6: 230deg;
+  --pox: 0;
+  --poy: 8.4;
+  --prx: 8.6;
+  --pry: 2.2;
+}
+
+/* derin posterin ekseni: kemerlerin ve ışığın merkezi (yatay yer, düşeyde bant biriminde kayma) */
+.theme-c .c-backdrop--deep {
+  --cx: 50%;
+  --cyo: 0;
 }
 
 .theme-c .c-backdrop--still {
@@ -75,26 +100,18 @@
 .theme-c .c-backdrop__gl {
   display: block;
   opacity: 0;
-  transition: opacity 1.4s var(--k-ease);
 }
 
+/* geçiş yalnızca belirirken: bağlam kaybolursa (c-gl kalkar) boş tuval hemen gizlenir, poster yerinde durur */
 html.c-gl .theme-c .c-backdrop__gl {
   opacity: 1;
-}
-
-html.c-nogl .theme-c .c-backdrop__gl {
-  opacity: 0;
+  transition: opacity 1.4s var(--k-ease);
 }
 
 /* sahne göründükten sonra poster boyanmaz */
 html.c-gl .theme-c .c-backdrop__poster {
   visibility: hidden;
   transition: visibility 0s 1.6s;
-}
-
-html.c-nogl .theme-c .c-backdrop__poster {
-  visibility: visible;
-  transition: none;
 }
 
 /* ---------- poster ve tül: eski tarayıcı (color-mix yok) yalın geçişlerle yetinir ---------- */
@@ -116,7 +133,7 @@ html.c-nogl .theme-c .c-backdrop__poster {
     color: color-mix(in srgb, var(--bd-ink) var(--bd-veil), transparent);
     background:
       linear-gradient(180deg, color-mix(in srgb, var(--bd-ink) var(--bd-top), transparent) 0, transparent calc(var(--k-header-h) * 2.4)),
-      linear-gradient(180deg, currentColor 0%, currentColor 58%, color-mix(in srgb, var(--k-deep) 62%, transparent) 100%);
+      linear-gradient(180deg, currentColor 0%, currentColor var(--bd-fade), color-mix(in srgb, var(--k-deep) 62%, transparent) 100%);
   }
 
   .theme-c .c-backdrop__scrim::before {
@@ -127,10 +144,6 @@ html.c-nogl .theme-c .c-backdrop__poster {
 
   html.c-gl .theme-c .c-backdrop:not(.c-backdrop--still) .c-backdrop__scrim::before {
     opacity: 0;
-  }
-
-  html.c-nogl .theme-c .c-backdrop .c-backdrop__scrim::before {
-    opacity: 1;
   }
 
   /* ---------- gök posteri ---------- */
@@ -149,9 +162,12 @@ html.c-nogl .theme-c .c-backdrop__poster {
     --lit: color-mix(in srgb, var(--k-peach) 62%, var(--k-rose)); /* bulutların güneşe bakan yüzü */
     --body: var(--k-rose);
     --shade: var(--k-indigo); /* bulutların gölgede kalan altı */
+    --pool-glow: color-mix(in srgb, var(--k-aqua) 22%, transparent); /* havuzun buluta vuran ışığı */
     --cirrus: color-mix(in srgb, var(--k-rose) 24%, transparent); /* yüksekteki ince bulut çizgileri */
     --orb: color-mix(in srgb, var(--k-mint) 34%, transparent); /* su kürelerinin ışıklı kenarı ve içi */
     --orb-in: color-mix(in srgb, var(--k-aqua) 9%, transparent);
+    --orb-rim: color-mix(in srgb, var(--k-foam) 40%, transparent);
+    --oy: calc(var(--u) * var(--oz)); /* kürelerin bağlandığı nokta: havuzun üstü (--ox, --oz) */
     background:
       /* yıldızlar */
       radial-gradient(circle at 6% 12%, var(--star) 0 0.8px, transparent 1.6px),
@@ -168,9 +184,9 @@ html.c-nogl .theme-c .c-backdrop__poster {
       radial-gradient(circle at 90% 11%, var(--star) 0 0.6px, transparent 1.3px),
       radial-gradient(circle at 96% 25%, var(--star) 0 0.7px, transparent 1.4px),
       /* havuzun üstünde süzülen su küreleri: ince ışıklı kenar */
-      radial-gradient(circle calc(var(--u) * 3.3) at calc(var(--sx) + var(--u) * 3) calc(var(--hy) - var(--u) * 9.5), transparent 0%, var(--orb-in) 62%, var(--orb) 92%, color-mix(in srgb, var(--k-foam) 44%, transparent) 96%, transparent 100%),
-      radial-gradient(circle calc(var(--u) * 1.7) at calc(var(--sx) - var(--u) * 9) calc(var(--hy) - var(--u) * 2.6), transparent 0%, var(--orb-in) 56%, var(--orb) 88%, color-mix(in srgb, var(--k-foam) 40%, transparent) 94%, transparent 100%),
-      radial-gradient(circle calc(var(--u) * 1.2) at calc(var(--sx) + var(--u) * 13) calc(var(--hy) - var(--u) * 3.4), transparent 0%, var(--orb-in) 50%, var(--orb) 86%, color-mix(in srgb, var(--k-foam) 36%, transparent) 93%, transparent 100%),
+      radial-gradient(circle calc(var(--u) * 3.3) at calc(var(--ox) + var(--u) * 3) calc(var(--oy) - var(--u) * 9.5), transparent 0%, var(--orb-in) 62%, var(--orb) 92%, var(--orb-rim) 96%, transparent 100%),
+      radial-gradient(circle calc(var(--u) * 1.7) at calc(var(--ox) - var(--u) * 9) calc(var(--oy) - var(--u) * 2.6), transparent 0%, var(--orb-in) 56%, var(--orb) 88%, var(--orb-rim) 94%, transparent 100%),
+      radial-gradient(circle calc(var(--u) * 1.2) at calc(var(--ox) + var(--u) * 13) calc(var(--oy) - var(--u) * 3.4), transparent 0%, var(--orb-in) 50%, var(--orb) 86%, var(--orb-rim) 93%, transparent 100%),
       /* ufuk çizgisi */
       linear-gradient(180deg, transparent calc(var(--hy) - var(--u) * 0.5), color-mix(in srgb, var(--glow-hot) 70%, transparent) var(--hy), transparent calc(var(--hy) + var(--u) * 0.5)),
       /* ufuktaki bulut sırtı: farklı aralıklarla yinelenen kümeler; arkalarından güneş vurur */
@@ -207,7 +223,7 @@ html.c-nogl .theme-c .c-backdrop__poster {
     height: calc(100% - var(--hy));
     background:
       /* havuzun çevresine yayılan su ışığı */
-      radial-gradient(ellipse calc(var(--u) * 30) calc(var(--u) * 16) at var(--sx) calc(var(--u) * 13), color-mix(in srgb, var(--k-aqua) 20%, transparent) 0%, transparent 100%),
+      radial-gradient(ellipse calc(var(--u) * 30) calc(var(--u) * 16) at var(--ox) calc(var(--oy) - var(--hy) + var(--u) * 13), var(--pool-glow) 0%, transparent 100%),
       /* güneşin bulutlardaki yolu */
       radial-gradient(ellipse calc(var(--u) * 24) calc(var(--u) * 6) at var(--sx) 0, var(--glow-hot) 0%, var(--glow) 44%, transparent 100%),
       radial-gradient(ellipse 28.57% 50% at 50% 46%, color-mix(in srgb, var(--body) 30%, transparent) 0%, color-mix(in srgb, var(--body) 21%, transparent) 40%, transparent 100%) calc(var(--u) * -69.73) calc(var(--u) * 10.89) / calc(var(--u) * 173.43) calc(var(--u) * 21.61) repeat-x,
@@ -235,32 +251,32 @@ html.c-nogl .theme-c .c-backdrop__poster {
       radial-gradient(ellipse 28.57% 50% at 50% 46%, color-mix(in srgb, var(--lit) 40%, transparent) 0%, color-mix(in srgb, var(--lit) 28%, transparent) 40%, transparent 100%) calc(var(--u) * -2.59) calc(var(--u) * 0.13) / calc(var(--u) * 22.82) calc(var(--u) * 2.14) repeat-x,
       radial-gradient(ellipse 20.41% 50% at 50% 46%, color-mix(in srgb, var(--lit) 32%, transparent) 0%, color-mix(in srgb, var(--lit) 22%, transparent) 40%, transparent 100%) calc(var(--u) * -14.76) calc(var(--u) * 1.35) / calc(var(--u) * 22.36) calc(var(--u) * 1.5) repeat-x,
       /* havuzun buluta vuran ışığı */
-      radial-gradient(ellipse calc(var(--u) * 48) calc(var(--u) * 30) at var(--sx) calc(var(--u) * 44), color-mix(in srgb, var(--k-aqua) 24%, transparent), transparent 72%);
+      radial-gradient(ellipse calc(var(--u) * 48) calc(var(--u) * 30) at var(--ox) calc(var(--oy) - var(--hy) + var(--u) * 44), var(--pool-glow), transparent 72%);
   }
 
-  /* havuz: ufuktaki güneşe uzanan kulvarlar. Kutu havuzun uzak kenarında başlar; kaçış noktası (ufuk) 10 birim yukarıdadır.
-     İpler kaçış noktasından açılan ince dilimlerdir (eşit kulvarların perspektifi); maske havuzun kamasıdır */
+  /* havuz: güneşe uzanan kulvarlar. Kenarlar ve ipler kaçış noktasından (--sx, ufuk) açılan ince dilimlerdir; açıları
+     (--r0 … --r6: sağ kenar, beş ip, sol kenar; 0deg = yukarı, saat yönünde) ve havuzun uzak kenarının ufka uzaklığı
+     (--far) pencereye göre değişir (aşağıdaki "pencereye göre poster" bloğu). Kutu uzak kenarda başlar; maske kamadır */
   .theme-c .c-backdrop--sky .c-backdrop__poster::after {
-    --vp: 50% calc(var(--u) * -10);
+    --vp: var(--sx) calc(var(--u) * -1 * var(--far));
     --rope: color-mix(in srgb, var(--k-foam) 28%, transparent);
     --rim: color-mix(in srgb, var(--k-foam) 32%, transparent);
     --tile: color-mix(in srgb, var(--k-foam) 10%, transparent);
     content: "";
-    top: calc(var(--hy) + var(--u) * 10);
-    left: calc(var(--sx) - 50%);
-    height: calc(100% - var(--hy) - var(--u) * 10);
+    top: calc(var(--hy) + var(--u) * var(--far));
+    height: calc(100% - var(--hy) - var(--u) * var(--far));
     background:
       /* portal: suyun içindeki ışıklı halka */
-      radial-gradient(ellipse calc(var(--u) * 8.6) calc(var(--u) * 2.2) at 50% calc(var(--u) * 8.4), color-mix(in srgb, var(--k-abyss) 72%, transparent) 0%, color-mix(in srgb, var(--k-deep) 56%, transparent) 50%, color-mix(in srgb, var(--k-aqua) 36%, transparent) 64%, color-mix(in srgb, var(--k-mint) 48%, transparent) 72%, color-mix(in srgb, var(--k-foam) 46%, transparent) 76%, color-mix(in srgb, var(--k-mint) 48%, transparent) 80%, color-mix(in srgb, var(--k-aqua) 24%, transparent) 88%, transparent 100%),
+      radial-gradient(ellipse calc(var(--u) * var(--prx)) calc(var(--u) * var(--pry)) at calc(var(--sx) + var(--u) * var(--pox)) calc(var(--u) * var(--poy)), color-mix(in srgb, var(--k-abyss) 72%, transparent) 0%, color-mix(in srgb, var(--k-deep) 56%, transparent) 50%, color-mix(in srgb, var(--k-aqua) 36%, transparent) 64%, color-mix(in srgb, var(--k-mint) 48%, transparent) 72%, color-mix(in srgb, var(--k-foam) 46%, transparent) 76%, color-mix(in srgb, var(--k-mint) 48%, transparent) 80%, color-mix(in srgb, var(--k-aqua) 24%, transparent) 88%, transparent 100%),
       /* güneşin ve göğün sudaki yansıması */
-      radial-gradient(ellipse calc(var(--u) * 7) calc(var(--u) * 12) at 50% 0, var(--glow) 0%, transparent 100%),
+      radial-gradient(ellipse calc(var(--u) * 7) calc(var(--u) * 12) at var(--sx) 0, var(--glow) 0%, transparent 100%),
       linear-gradient(180deg, color-mix(in srgb, var(--haze) 30%, transparent) 0, transparent calc(var(--u) * 10)),
-      conic-gradient(from 130deg at var(--vp), var(--rim) 0deg 0.5deg, transparent 0.8deg, transparent 11.17deg, var(--rope) 11.37deg 11.69deg, transparent 11.89deg, transparent 27.97deg, var(--rope) 28.17deg 28.49deg, transparent 28.69deg, transparent 49.64deg, var(--rope) 49.84deg 50.16deg, transparent 50.36deg, transparent 71.31deg, var(--rope) 71.51deg 71.83deg, transparent 72.03deg, transparent 88.11deg, var(--rope) 88.31deg 88.63deg, transparent 88.83deg, transparent 99.2deg, var(--rim) 99.5deg 100deg, transparent 100.1deg),
+      conic-gradient(from 0deg at var(--vp), transparent var(--r0), var(--rim) var(--r0), var(--rim) calc(var(--r0) + 0.5deg), transparent calc(var(--r0) + 0.8deg), transparent calc(var(--r1) - 0.36deg), var(--rope) calc(var(--r1) - 0.16deg), var(--rope) calc(var(--r1) + 0.16deg), transparent calc(var(--r1) + 0.36deg), transparent calc(var(--r2) - 0.36deg), var(--rope) calc(var(--r2) - 0.16deg), var(--rope) calc(var(--r2) + 0.16deg), transparent calc(var(--r2) + 0.36deg), transparent calc(var(--r3) - 0.36deg), var(--rope) calc(var(--r3) - 0.16deg), var(--rope) calc(var(--r3) + 0.16deg), transparent calc(var(--r3) + 0.36deg), transparent calc(var(--r4) - 0.36deg), var(--rope) calc(var(--r4) - 0.16deg), var(--rope) calc(var(--r4) + 0.16deg), transparent calc(var(--r4) + 0.36deg), transparent calc(var(--r5) - 0.36deg), var(--rope) calc(var(--r5) - 0.16deg), var(--rope) calc(var(--r5) + 0.16deg), transparent calc(var(--r5) + 0.36deg), transparent calc(var(--r6) - 0.8deg), var(--rim) calc(var(--r6) - 0.5deg), var(--rim) var(--r6), transparent calc(var(--r6) + 0.1deg)),
       linear-gradient(180deg, transparent 0, transparent calc(var(--u) * 1.36), var(--tile) calc(var(--u) * 1.43), transparent calc(var(--u) * 1.5), transparent calc(var(--u) * 3.24), var(--tile) calc(var(--u) * 3.33), transparent calc(var(--u) * 3.42), transparent calc(var(--u) * 5.88), var(--tile) calc(var(--u) * 6), transparent calc(var(--u) * 6.12), transparent calc(var(--u) * 9.83), var(--tile) calc(var(--u) * 10), transparent calc(var(--u) * 10.17), transparent calc(var(--u) * 16.42), var(--tile) calc(var(--u) * 16.67), transparent calc(var(--u) * 16.92), transparent calc(var(--u) * 29.59), var(--tile) calc(var(--u) * 30), transparent calc(var(--u) * 30.41)),
       /* su: uzak kenarda parlak, izleyene doğru derinleşir */
       linear-gradient(180deg, color-mix(in srgb, var(--k-aqua) 50%, var(--k-lagoon)) 0, color-mix(in srgb, var(--k-aqua) 34%, var(--k-lagoon)) calc(var(--u) * 0.4), color-mix(in srgb, var(--k-aqua) 24%, var(--k-lagoon)) calc(var(--u) * 12), var(--k-lagoon) calc(var(--u) * 30), var(--k-teal) 100%);
-    -webkit-mask-image: conic-gradient(from 130deg at var(--vp), transparent 0deg, #000 0.25deg 99.75deg, transparent 100deg);
-    mask-image: conic-gradient(from 130deg at var(--vp), transparent 0deg, #000 0.25deg 99.75deg, transparent 100deg);
+    -webkit-mask-image: conic-gradient(from 0deg at var(--vp), transparent var(--r0), #000 calc(var(--r0) + 0.25deg), #000 calc(var(--r6) - 0.25deg), transparent var(--r6));
+    mask-image: conic-gradient(from 0deg at var(--vp), transparent var(--r0), #000 calc(var(--r0) + 0.25deg), #000 calc(var(--r6) - 0.25deg), transparent var(--r6));
   }
 
   /* gece (data-c-night ≥ 0.7): güneş batmış, ufukta ince bir kızıllık, yıldızlar belirgin; havuz kendi ışığıyla parlar */
@@ -292,10 +308,10 @@ html.c-nogl .theme-c .c-backdrop__poster {
       radial-gradient(circle at 9% 62%, color-mix(in srgb, var(--k-mint) 40%, transparent) 0 0.8px, transparent 2px),
       radial-gradient(circle at 92% 21%, color-mix(in srgb, var(--k-mint) 46%, transparent) 0 0.8px, transparent 2px),
       /* nefin zeminine vuran ışık; nefin ucundaki ışık ve yüzeyden inen aydınlık */
-      radial-gradient(ellipse calc(var(--u) * 44) calc(var(--u) * 2.2) at 50% calc(var(--u) * 57), color-mix(in srgb, var(--k-mint-hi) 20%, transparent), transparent 100%),
-      radial-gradient(ellipse 12% 16% at 50% 46%, color-mix(in srgb, var(--k-foam) 34%, transparent), transparent 72%),
-      radial-gradient(ellipse 30% 36% at 50% 46%, color-mix(in srgb, var(--k-mint-hi) 30%, transparent), color-mix(in srgb, var(--k-aqua) 12%, transparent) 50%, transparent 76%),
-      radial-gradient(ellipse 80% 46% at 50% -8%, color-mix(in srgb, var(--k-aqua) 34%, transparent), transparent 72%),
+      radial-gradient(ellipse calc(var(--u) * 44) calc(var(--u) * 2.2) at var(--cx) calc(var(--u) * (57 + var(--cyo))), color-mix(in srgb, var(--k-mint-hi) 20%, transparent), transparent 100%),
+      radial-gradient(ellipse 12% 16% at var(--cx) calc(var(--u) * (46 + var(--cyo))), color-mix(in srgb, var(--k-foam) 34%, transparent), transparent 72%),
+      radial-gradient(ellipse 30% 36% at var(--cx) calc(var(--u) * (46 + var(--cyo))), color-mix(in srgb, var(--k-mint-hi) 30%, transparent), color-mix(in srgb, var(--k-aqua) 12%, transparent) 50%, transparent 76%),
+      radial-gradient(ellipse 80% 46% at var(--cx) -8%, color-mix(in srgb, var(--k-aqua) 34%, transparent), transparent 72%),
       linear-gradient(180deg, color-mix(in srgb, var(--k-lagoon) 70%, var(--k-teal)) 0%, var(--k-teal) 30%, var(--k-deep-2) 60%, var(--k-deep) 100%);
   }
 
@@ -304,7 +320,7 @@ html.c-nogl .theme-c .c-backdrop__poster {
     --ray: color-mix(in srgb, var(--k-mint) 15%, transparent);
     --ray-soft: color-mix(in srgb, var(--k-mint) 8%, transparent);
     content: "";
-    background: conic-gradient(from 148deg at 50% -22%, transparent 0deg, var(--ray-soft) 4deg, transparent 9deg, transparent 13deg, var(--ray) 18deg, transparent 24deg, transparent 28deg, var(--ray-soft) 31deg, transparent 35deg, transparent 40deg, var(--ray) 46deg, transparent 52deg, transparent 56deg, var(--ray-soft) 60deg, transparent 64deg, transparent 360deg);
+    background: conic-gradient(from 148deg at var(--cx) -22%, transparent 0deg, var(--ray-soft) 4deg, transparent 9deg, transparent 13deg, var(--ray) 18deg, transparent 24deg, transparent 28deg, var(--ray-soft) 31deg, transparent 35deg, transparent 40deg, var(--ray) 46deg, transparent 52deg, transparent 56deg, var(--ray-soft) 60deg, transparent 64deg, transparent 360deg);
   }
 
   /* uzaklaşan ışık kemerleri: her biri iki yay + iki ayak; ortadaki kaçış noktasına doğru küçülür */
@@ -316,6 +332,8 @@ html.c-nogl .theme-c .c-backdrop__poster {
     --bd-arc-r: radial-gradient(ellipse 147.06% 105.57% at -47.06% 100%, var(--bd-ring));
     --bd-legs: linear-gradient(90deg, transparent 1.6px, var(--arc) 2.4px, var(--arc) 3.6px, transparent 4.4px, transparent calc(100% - 4.4px), var(--arc) calc(100% - 3.6px), var(--arc) calc(100% - 2.4px), transparent calc(100% - 1.6px));
     content: "";
+    top: calc(var(--u) * var(--cyo));
+    left: calc(var(--cx) - 50%);
     background-repeat: no-repeat;
     background-image:
       var(--bd-arc-l), var(--bd-arc-r), var(--bd-legs),
@@ -342,6 +360,417 @@ html.c-nogl .theme-c .c-backdrop__poster {
     mask-image: radial-gradient(ellipse 62% 78% at 50% 44%, #000 0%, rgb(0 0 0 / 0.75) 34%, rgb(0 0 0 / 0.3) 68%, transparent 100%);
   }
 
+  /* ---------- pencereye göre poster (shots.mjs ile birlikte değişir) ----------
+     Her pencerenin posteri canlı karesine benzer ki sahne belirirken görüntü sıçramasın: ufkun yüksekliği (--hz),
+     güneşin ve kaçış noktasının yatay yeri (--sx), havuz kamasının açıları (--far, --r0 … --r6), portalın yeri
+     (--pox, --poy, --prx, --pry); uzaktan bakılan pencerelerde havuzun çokgeni (--pool, --py0 … --py2), derinde
+     eksen (--cx, --cyo). Yatay yerler "yüzde + bant birimi" olarak yazılır: her en/boy oranında sahneyle aynı yere düşer. */
+  .theme-c .c-backdrop--kulvar {
+    --hz: 26.8;
+    --sx: 50%;
+    --far: 10.7;
+    --r0: 124.9deg;
+    --r1: 136.3deg;
+    --r2: 154.4deg;
+    --r3: 180deg;
+    --r4: 205.6deg;
+    --r5: 223.7deg;
+    --r6: 235.1deg;
+    --pox: 0;
+    --poy: 5.9;
+    --prx: 11.4;
+    --pry: 2.7;
+  }
+
+  .theme-c .c-backdrop--gok {
+    --hz: 13.4;
+    --sx: calc(71% + var(--u) * 48.4);
+    --pool: polygon(calc(71% - var(--u) * 33.8) calc(var(--u) * 42.8), calc(71% - var(--u) * 1.3) calc(var(--u) * 31.2), calc(71% + var(--u) * 16.6) calc(var(--u) * 32.6), calc(71% + var(--u) * 14.7) calc(var(--u) * 67.5), calc(71% - var(--u) * 5.8) calc(var(--u) * 100.3), calc(71% - var(--u) * 28.3) calc(var(--u) * 91.6));
+    --py0: 31.2;
+    --py1: 46.8;
+    --py2: 100.3;
+    --ox: calc(71% - var(--u) * 3.3);
+    --oz: 36.6;
+  }
+
+  .theme-c .c-backdrop--gece-kulvar {
+    --hz: 34.5;
+    --sx: 35%;
+    --far: 8.7;
+    --r0: 118.2deg;
+    --r1: 128.8deg;
+    --r2: 148.1deg;
+    --r3: 180deg;
+    --r4: 211.9deg;
+    --r5: 231.2deg;
+    --r6: 241.8deg;
+    --pox: 0;
+    --poy: 3.6;
+    --prx: 11;
+    --pry: 1.5;
+  }
+
+  .theme-c .c-backdrop--dalis {
+    --cx: 72.5%;
+    --cyo: -13.4;
+  }
+
+  .theme-c .c-backdrop--ufuk {
+    --hz: 29.8;
+    --sx: calc(50% - var(--u) * 11.4);
+  }
+
+  .theme-c .c-backdrop--portal {
+    --hz: -77.1;
+    --sx: 50%;
+    --far: 77;
+    --r0: 157.1deg;
+    --r1: 164.3deg;
+    --r2: 172deg;
+    --r3: 180deg;
+    --r4: 188deg;
+    --r5: 195.7deg;
+    --r6: 202.9deg;
+    --pox: 0;
+    --poy: 49.5;
+    --prx: 25.6;
+    --pry: 24.6;
+  }
+
+  .theme-c .c-backdrop--bos-gok {
+    --hz: 36.3;
+    --sx: calc(50% - var(--u) * 25.9);
+  }
+
+  .theme-c .c-backdrop--sig {
+    --hz: 38.6;
+    --sx: calc(35% - var(--u) * 40.5);
+    --far: 6.7;
+    --r0: 99.8deg;
+    --r1: 101.9deg;
+    --r2: 105.4deg;
+    --r3: 111.5deg;
+    --r4: 124.6deg;
+    --r5: 160.3deg;
+    --r6: 216.2deg;
+    --pox: 26.2;
+    --poy: 3.6;
+    --prx: 13.7;
+    --pry: 1.7;
+  }
+
+  .theme-c .c-backdrop--altin {
+    --hz: 37.1;
+    --sx: calc(65% + var(--u) * 40.6);
+    --far: 14;
+    --r0: 119.3deg;
+    --r1: 133.6deg;
+    --r2: 162deg;
+    --r3: 201.9deg;
+    --r4: 228.5deg;
+    --r5: 241.7deg;
+    --r6: 248.8deg;
+    --pox: -11.3;
+    --poy: 14;
+    --prx: 30.9;
+    --pry: 9.6;
+  }
+
+  .theme-c .c-backdrop--tek-kulvar {
+    --hz: 37.6;
+    --sx: 85%;
+    --far: 7.6;
+    --r0: 118.1deg;
+    --r1: 148deg;
+    --r2: 212deg;
+    --r3: 241.9deg;
+    --r4: 252.2deg;
+    --r5: 257.1deg;
+    --r6: 259.9deg;
+    --pox: -22.6;
+    --poy: 4.5;
+    --prx: 21.6;
+    --pry: 2.1;
+  }
+
+  .theme-c .c-backdrop--capraz {
+    --hz: 25.6;
+    --sx: calc(50% - var(--u) * 84.7);
+    --pool: polygon(calc(50% - var(--u) * 74.3) calc(var(--u) * 44.8), calc(50% - var(--u) * 31.5) calc(var(--u) * 40.2), calc(50% + var(--u) * 74.5) calc(var(--u) * 69.1), calc(50% + var(--u) * 47.3) calc(var(--u) * 185.8), calc(50% - var(--u) * 0.4) calc(var(--u) * 319.5), calc(50% - var(--u) * 59.3) calc(var(--u) * 114.2));
+    --py0: 40.2;
+    --py1: 178.7;
+    --py2: 319.5;
+    --ox: calc(50% - var(--u) * 28.8);
+    --oz: 52.2;
+  }
+
+  .theme-c .c-backdrop--alacakaranlik {
+    --hz: 35.4;
+    --sx: calc(35% - var(--u) * 40.7);
+    --far: 14.9;
+    --r0: 115deg;
+    --r1: 120.2deg;
+    --r2: 127.5deg;
+    --r3: 138.5deg;
+    --r4: 155.1deg;
+    --r5: 177.3deg;
+    --r6: 200.4deg;
+    --pox: 19;
+    --poy: 6.6;
+    --prx: 11.4;
+    --pry: 2.8;
+  }
+
+  .theme-c .c-backdrop--selale {
+    --hz: 17.6;
+    --sx: calc(70% + var(--u) * 80.2);
+    --pool: polygon(calc(70% - var(--u) * 56.5) calc(var(--u) * 25.1), calc(70% + var(--u) * 10.2) calc(var(--u) * 21.5), calc(70% + var(--u) * 34.6) calc(var(--u) * 22.2), calc(70% + var(--u) * 28.6) calc(var(--u) * 72.5), calc(70% - var(--u) * 19.4) calc(var(--u) * 123.5), calc(70% - var(--u) * 42.1) calc(var(--u) * 98.4));
+    --py0: 21.5;
+    --py1: 28.7;
+    --py2: 123.5;
+    --ox: 70%;
+    --oz: 23.3;
+  }
+
+  .theme-c .c-backdrop--uzak-uc {
+    --hz: 20.1;
+    --pool: polygon(calc(71% - var(--u) * 19.6) calc(var(--u) * 34), calc(71% + var(--u) * 3.6) calc(var(--u) * 33), calc(71% + var(--u) * 50.2) calc(var(--u) * 49.8), calc(71% + var(--u) * 36.8) calc(var(--u) * 123.6), 71% calc(var(--u) * 138.8), calc(71% - var(--u) * 16.7) calc(var(--u) * 76.5));
+    --py0: 33;
+    --py1: 56.1;
+    --py2: 138.8;
+    --ox: calc(71% + var(--u) * 2.7);
+    --oz: 39;
+  }
+
+  .theme-c .c-backdrop--kusbakisi {
+    --hz: -41.2;
+    --sx: calc(67% - var(--u) * 74.6);
+    --pool: polygon(calc(67% - var(--u) * 26.5) calc(var(--u) * 27.3), calc(67% - var(--u) * 5.3) calc(var(--u) * 21.8), calc(67% + var(--u) * 33.7) calc(var(--u) * 57.2), calc(67% + var(--u) * 23.3) calc(var(--u) * 89.3), calc(67% + var(--u) * 2.9) calc(var(--u) * 101.8), calc(67% - var(--u) * 20.2) calc(var(--u) * 59.2));
+    --py0: 21.8;
+    --py1: 71.4;
+    --py2: 101.8;
+    --ox: calc(67% - var(--u) * 1.8);
+    --oz: 39.6;
+  }
+
+  /* dar pencere (telefon): ayrı kadraj (bkz. shots.mjs → narrow) */
+  @media (max-aspect-ratio: 39/50) {
+    .theme-c .c-backdrop--kulvar {
+      --hz: 28.2;
+      --far: 8.8;
+      --r0: 120.6deg;
+      --r1: 131.6deg;
+      --r2: 150.6deg;
+      --r4: 209.4deg;
+      --r5: 228.4deg;
+      --r6: 239.4deg;
+      --poy: 5.1;
+      --prx: 11.3;
+      --pry: 2.4;
+    }
+
+    .theme-c .c-backdrop--gok {
+      --hz: 14.3;
+      --sx: calc(50% + var(--u) * 32.3);
+      --pool: polygon(calc(50% - var(--u) * 22.5) calc(var(--u) * 33.9), calc(50% - var(--u) * 0.9) calc(var(--u) * 26.1), calc(50% + var(--u) * 11) calc(var(--u) * 27.1), calc(50% + var(--u) * 9.8) calc(var(--u) * 50.3), calc(50% - var(--u) * 3.9) calc(var(--u) * 72.2), calc(50% - var(--u) * 18.9) calc(var(--u) * 66.4));
+      --py0: 26.1;
+      --py1: 36.5;
+      --py2: 72.2;
+      --ox: calc(50% - var(--u) * 2.2);
+      --oz: 29.7;
+    }
+
+    .theme-c .c-backdrop--gece-kulvar {
+      --hz: 21.3;
+      --sx: 50%;
+      --far: 7.7;
+      --r0: 117.9deg;
+      --r1: 128.4deg;
+      --r2: 147.8deg;
+      --r4: 212.2deg;
+      --r5: 231.6deg;
+      --r6: 242.1deg;
+      --poy: 3.3;
+      --prx: 10;
+      --pry: 1.4;
+    }
+
+    .theme-c .c-backdrop--dalis {
+      --cx: 50%;
+      --cyo: -14.6;
+    }
+
+    .theme-c .c-backdrop--ufuk {
+      --hz: 28.1;
+      --sx: 50%;
+    }
+
+    .theme-c .c-backdrop--portal {
+      --hz: -49.7;
+      --far: 51.3;
+      --poy: 33;
+      --prx: 17;
+      --pry: 16.4;
+    }
+
+    .theme-c .c-backdrop--bos-gok {
+      --hz: 40.9;
+      --sx: calc(50% - var(--u) * 17.2);
+    }
+
+    .theme-c .c-backdrop--sig {
+      --hz: 28.1;
+      --sx: calc(50% - var(--u) * 9.2);
+      --far: 6.9;
+      --r0: 106.5deg;
+      --r1: 110.8deg;
+      --r2: 117.9deg;
+      --r3: 131.1deg;
+      --r4: 157.9deg;
+      --r5: 198.5deg;
+      --r6: 227.1deg;
+      --pox: 12.4;
+      --poy: 3.9;
+      --prx: 11.1;
+      --pry: 1.9;
+    }
+
+    .theme-c .c-backdrop--altin {
+      --hz: 28.1;
+      --sx: calc(50% + var(--u) * 9.2);
+      --far: 11.1;
+      --r0: 124.2deg;
+      --r1: 139.1deg;
+      --r2: 165.1deg;
+      --r3: 198.6deg;
+      --r4: 223.2deg;
+      --r5: 237deg;
+      --r6: 245deg;
+      --pox: -7.1;
+      --poy: 10.1;
+      --prx: 18.5;
+      --pry: 6.3;
+    }
+
+    .theme-c .c-backdrop--tek-kulvar {
+      --hz: 26.9;
+      --sx: 50%;
+      --far: 6.4;
+      --r0: 121.6deg;
+      --r1: 151.6deg;
+      --r2: 208.4deg;
+      --r3: 238.4deg;
+      --r4: 249.7deg;
+      --r5: 255.2deg;
+      --r6: 258.4deg;
+      --pox: -16.4;
+      --poy: 3.7;
+      --prx: 15.7;
+      --pry: 1.8;
+    }
+
+    .theme-c .c-backdrop--capraz {
+      --hz: 20.3;
+      --sx: calc(50% - var(--u) * 42.2);
+      --pool: polygon(calc(50% - var(--u) * 36.7) calc(var(--u) * 34.1), calc(50% - var(--u) * 9.7) calc(var(--u) * 31.8), calc(50% + var(--u) * 72.3) calc(var(--u) * 60.8), calc(50% + var(--u) * 35.5) calc(var(--u) * 131.6), calc(50% - var(--u) * 1) calc(var(--u) * 176.3), calc(50% - var(--u) * 27.1) calc(var(--u) * 77.3));
+      --py0: 31.8;
+      --py1: 117.5;
+      --py2: 176.3;
+      --ox: calc(50% - var(--u) * 9.1);
+      --oz: 40.8;
+    }
+
+    .theme-c .c-backdrop--alacakaranlik {
+      --hz: 30.8;
+      --sx: calc(50% - var(--u) * 7.8);
+      --far: 10.2;
+      --r0: 135deg;
+      --r1: 150.9deg;
+      --r2: 173.4deg;
+      --r3: 198.1deg;
+      --r4: 217.5deg;
+      --r5: 230.4deg;
+      --r6: 238.8deg;
+      --pox: -5;
+      --poy: 5.1;
+      --prx: 9.6;
+      --pry: 2.2;
+    }
+
+    .theme-c .c-backdrop--selale {
+      --hz: 17;
+      --sx: calc(50% + var(--u) * 61.4);
+      --pool: polygon(calc(50% - var(--u) * 26.2) calc(var(--u) * 22.3), calc(50% + var(--u) * 5.8) calc(var(--u) * 20.4), calc(50% + var(--u) * 18.9) calc(var(--u) * 20.9), calc(50% + var(--u) * 17.1) calc(var(--u) * 50.2), calc(50% - var(--u) * 9.6) calc(var(--u) * 70.2), calc(50% - var(--u) * 22.8) calc(var(--u) * 61.3));
+      --py0: 20.4;
+      --py1: 23.6;
+      --py2: 70.2;
+      --ox: 50%;
+      --oz: 21.5;
+    }
+
+    .theme-c .c-backdrop--uzak-uc {
+      --hz: 15.1;
+      --pool: polygon(calc(50% - var(--u) * 13.1) calc(var(--u) * 24.3), calc(50% + var(--u) * 2.4) calc(var(--u) * 23.6), calc(50% + var(--u) * 33.5) calc(var(--u) * 34.9), calc(50% + var(--u) * 24.5) calc(var(--u) * 84), 50% calc(var(--u) * 94.2), calc(50% - var(--u) * 11.2) calc(var(--u) * 52.7));
+      --py0: 23.6;
+      --py1: 39.1;
+      --py2: 94.2;
+      --ox: calc(50% + var(--u) * 1.8);
+      --oz: 27.7;
+    }
+
+    .theme-c .c-backdrop--kusbakisi {
+      --hz: -23.1;
+      --sx: calc(50% - var(--u) * 49.7);
+      --pool: polygon(calc(50% - var(--u) * 17.7) calc(var(--u) * 22.6), calc(50% - var(--u) * 3.5) calc(var(--u) * 18.9), calc(50% + var(--u) * 22.5) calc(var(--u) * 42.5), calc(50% + var(--u) * 15.5) calc(var(--u) * 63.9), calc(50% + var(--u) * 2) calc(var(--u) * 72.2), calc(50% - var(--u) * 13.5) calc(var(--u) * 43.8));
+      --py0: 18.9;
+      --py1: 52;
+      --py2: 72.2;
+      --ox: calc(50% - var(--u) * 1.2);
+      --oz: 30.7;
+    }
+  }
+
+  /* uzaktan ya da yukarıdan bakılan pencerelerde havuz bir kama değil, bulutların üstünde süzülen bir bloktur:
+     üst yüzü ve kenarlarından dökülen şelaleler tek bir çokgendir; su küreleri bu ölçekte çizilmez */
+  .theme-c :is(.c-backdrop--gok, .c-backdrop--capraz, .c-backdrop--selale, .c-backdrop--uzak-uc, .c-backdrop--kusbakisi) .c-backdrop__poster {
+    --orb: transparent;
+    --orb-in: transparent;
+    --orb-rim: transparent;
+  }
+
+  .theme-c :is(.c-backdrop--gok, .c-backdrop--capraz, .c-backdrop--selale, .c-backdrop--uzak-uc, .c-backdrop--kusbakisi) .c-backdrop__poster::after {
+    top: 0;
+    height: 100%;
+    background:
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--k-foam) 10%, transparent) 0, color-mix(in srgb, var(--k-foam) 10%, transparent) 1px, transparent 1px, transparent calc(var(--u) * 1.1)),
+      linear-gradient(180deg, color-mix(in srgb, var(--k-aqua) 64%, var(--k-lagoon)) calc(var(--u) * var(--py0)), color-mix(in srgb, var(--k-aqua) 34%, var(--k-lagoon)) calc(var(--u) * var(--py1)), color-mix(in srgb, var(--k-aqua) 22%, transparent) calc(var(--u) * (var(--py1) + (var(--py2) - var(--py1)) * 0.45)), transparent calc(var(--u) * var(--py2)));
+    -webkit-mask-image: none;
+    mask-image: none;
+    -webkit-clip-path: var(--pool);
+    clip-path: var(--pool);
+  }
+
+  /* boş gök: havuz, küre ve su ışığı yok */
+  .theme-c :is(.c-backdrop--ufuk, .c-backdrop--bos-gok) .c-backdrop__poster {
+    --orb: transparent;
+    --orb-in: transparent;
+    --orb-rim: transparent;
+    --pool-glow: transparent;
+  }
+
+  .theme-c :is(.c-backdrop--ufuk, .c-backdrop--bos-gok) .c-backdrop__poster::after {
+    content: none;
+  }
+
+  /* güneş arkada kalır: ufukta parıltı ve huzme yok */
+  .theme-c :is(.c-backdrop--uzak-uc) .c-backdrop__poster {
+    --glow: transparent;
+    --glow-hot: transparent;
+    --ray: transparent;
+    --ray-soft: transparent;
+  }
+  /* ---------- pencereye göre poster: son ---------- */
+
   /* yasal sayfalar: kemer yok; yalnızca yüzeyden inen sakin ışık */
   .theme-c .c-backdrop--still .c-backdrop__poster {
     background:
@@ -356,7 +785,7 @@ html.c-nogl .theme-c .c-backdrop__poster {
 
 /* ---------- hareket azaltılmışsa geçiş yok; baskıda ve zorunlu renklerde bant yok ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .theme-c .c-backdrop__gl,
+  html.c-gl .theme-c .c-backdrop__gl,
   .theme-c .c-backdrop__scrim::before {
     transition: none;
   }

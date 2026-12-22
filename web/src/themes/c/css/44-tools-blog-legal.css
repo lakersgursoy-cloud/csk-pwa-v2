@@ -7,6 +7,37 @@
    ARAÇLAR
    ===================================================================== */
 
+/* telefonda başlık biraz daha aşağı iner: derindeki ışık (ve arma) üst bantla başlığın arasında yazısız görünür */
+@media (max-width: 767px) {
+  .theme-c.c-page--araclar .page-hero__top {
+    margin-top: clamp(36px, 19svh, 168px);
+  }
+}
+
+/* Başlığın ve giriş cümlesinin arkasındaki pus (20-components.css) yalnızca posterin üstünde kalır: canlı sahne
+   yazıların arkasını kendisi kısar (c-scene.js → shade); ikinci bir kat pencereyi boşuna karartırdı. */
+:is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__headline::before,
+:is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro::before {
+  transition: opacity 1.4s var(--k-ease);
+}
+
+html.c-gl :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__headline::before,
+html.c-gl :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__headline::before,
+  :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro::before {
+    transition: none;
+  }
+}
+
+html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__headline::before,
+html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro::before {
+  transition: none;
+}
+
 /* ---------- bölüm atlama satırı: üst bandın altında süzülen cam şerit ---------- */
 .theme-c .tool-jump {
   top: calc(var(--k-header-h) + 8px);

@@ -6,8 +6,9 @@
    <html> DURUMLARI
      c-gl    ilk kare çizildi → tuval görünür, poster söner
      c-nogl  WebGL yok / bağlam kayboldu → poster kalır (hafifçe canlı), yolculuk tek ekrana iner
-     c-rm    hareket azaltıldı → uçuş yok, tek ekran (aynı düzen betik gelmeden de medya sorgusuyla kurulur)
-     JS yok  → tek ekran, poster (@media (scripting: none))
+     c-rm    hareket azaltıldı → uçuş yok, tek ekran
+   UÇUŞ yalnızca betik çalışınca başlar: c-journey.js raya "is-live" yazar (hareket azaltılmışsa yazmaz). O gelene kadar
+   ve JS'siz tarayıcıda sayfa tek ekranlık posterdir; uzun, boş bir kaydırma kalmaz.
    KATMANLAR (sahnenin içinde): poster 0 < tuval 1 < perde 2 < bölümler, gösterge, ipucu 3
    ÖLÇÜ: sahne 100lvh'dir (telefonda adres çubuğu gizlenince altta boşluk kalmaz, tuval yeniden boyutlanmaz);
          yazılar her zaman görünen 100svh'lik kutunun (--c-safe) içine, alttaki eylem çubuğunun (--c-bar) üstüne dizilir.
@@ -16,20 +17,27 @@
 /* ========== 1) ray ve sahne ========== */
 .theme-c .c-track {
   position: relative;
-  height: 440vh; /* kaydırma mesafesi = yolculuğun süresi */
   margin-top: calc(-1 * var(--k-header-h)); /* sahne saydam üst bandın altından başlar */
+}
+
+.theme-c .c-track.is-live {
+  height: 440vh; /* kaydırma mesafesi = yolculuğun süresi */
 }
 
 .theme-c .c-stage {
   --c-safe: 100vh;
   --c-bar: 0px;
   --c-gut: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); /* .container ile aynı sol/sağ kenar */
-  position: sticky;
+  position: relative;
   top: 0;
   height: 100vh;
   overflow: hidden;
   background: var(--k-indigo);
   touch-action: pan-y;
+}
+
+.theme-c .c-track.is-live .c-stage {
+  position: sticky;
 }
 
 @supports (height: 100lvh) {
@@ -95,7 +103,7 @@ html.c-nogl .theme-c .c-stage > canvas {
   pointer-events: none;
 }
 
-/* betik gelene kadar yalnızca giriş görünür */
+/* ilk karede yalnızca giriş görünür (öbür bölümleri betik belirtir) */
 .theme-c .c-ch--motto,
 .theme-c .c-ch--deep {
   opacity: 0;
@@ -229,9 +237,10 @@ html.c-nogl .theme-c .c-stage > canvas {
   text-align: center;
 }
 
-/* gök yukarı doğru kararır (akşam göğü gibi); yazı bu koyulukta durur */
+/* gök aydınlık kalır: bölümün kendi perdesi yoktur; yazı göğün en koyu yerinde, güneşin üstünde durur ve
+   arkasında yalnızca yumuşak, yerel bir gölge taşır (aşağıda) */
 .theme-c .c-ch--motto::before {
-  background: linear-gradient(180deg, var(--k-veil) 0, var(--k-scrim) 30%, transparent 55%);
+  content: none;
 }
 
 .theme-c .c-motto {
@@ -245,14 +254,14 @@ html.c-nogl .theme-c .c-stage > canvas {
   text-shadow: var(--k-text-shadow);
 }
 
-/* güneşin ve ışınlarının üstünde okunaklı kalsın: yazının arkasında yumuşak, yerel kararma */
+/* güneşin ışınlarının üstünde okunaklı kalsın: yazının arkasında geniş, yumuşak, yerel bir gölge (bulut gölgesi gibi) */
 .theme-c .c-motto::before {
   content: "";
   position: absolute;
-  inset: -42% -18% -30%;
+  inset: -34% -22% -58%;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--k-scrim) 0, var(--k-scrim) 34%, transparent 100%);
+  background: radial-gradient(closest-side, var(--k-scrim) 0, var(--k-scrim) 42%, transparent 100%);
 }
 
 .theme-c .c-motto em {
@@ -329,7 +338,7 @@ html.c-nogl .theme-c .c-stage > canvas {
 /* ========== 3) derinlik göstergesi ve ipucu ========== */
 /* gösterge: sahnenin üstünde ince bir cam ray (parlak bulutların önünde de okunur) */
 .theme-c .c-gauge {
-  --p: 0;
+  --p: 0; /* yolculuğun ilerlemesi (betik yazar) */
   --run: 190px; /* işaretin yolu */
   position: absolute;
   top: calc(var(--c-safe) / 2 - 119px);
@@ -849,20 +858,19 @@ html.c-nogl .theme-c .c-poster {
 }
 
 /* ========== 5) ekran boyutları ========== */
-/* telefon: yazı üstte, havuz altta; alttaki eylem çubuğunun üstünde kalınır */
-@media (max-width: 767.98px) {
-  .theme-c .c-track {
-    height: 400vh; /* parmakla kaydırmada yolculuk uzamasın */
-  }
-
+/* İki düzen vardır ve hangisinin geçerli olduğunu yalnızca en/boy oranı belirler (c-journey.js aynı sorguyu okur):
+     geniş   (en/boy > 6/5)  yazı solda, havuz sağda — yukarıdaki temel kurallar
+     dizili  (en/boy ≤ 6/5)  yazı üstte, havuz altında; "Sahneyi geç" en alta, ipucunun yanına iner. Havuzu yazının
+                             bıraktığı boşluğa betik oturtur (ilk kare). */
+@media (max-aspect-ratio: 6/5) {
   .theme-c .c-stage {
-    --c-bar: calc(75px + env(safe-area-inset-bottom, 0px));
+    --c-top: calc(var(--k-header-h) + clamp(8px, 2.4vh, 24px));
   }
 
   .theme-c .c-ch--intro {
     align-items: flex-start;
-    padding-top: calc(var(--k-header-h) + clamp(8px, 2.4vh, 24px));
-    padding-bottom: 0;
+    padding-top: var(--c-top);
+    padding-bottom: var(--c-bar);
   }
 
   /* perde yazı kutusuna bağlıdır: kutu ne kadar uzarsa uzasın yazının arkası koyu kalır */
@@ -879,18 +887,56 @@ html.c-nogl .theme-c .c-poster {
   .theme-c .c-ch__box::before {
     content: "";
     position: absolute;
-    inset: calc(-1 * (var(--k-header-h) + 40px)) -50vw -72px;
+    inset: calc(-1 * (var(--c-top) + 40px)) -50vw -64px;
     z-index: -1;
-    background: linear-gradient(180deg, var(--k-veil) 0, var(--k-scrim) 68%, transparent 100%);
+    background: linear-gradient(180deg, var(--k-vignette) 0, var(--k-scrim) 46%, var(--k-scrim) 68%, transparent 100%);
     pointer-events: none;
+  }
+
+  .theme-c .c-title {
+    font-size: clamp(2.75rem, 7.4vw, 4.75rem);
+  }
+
+  /* alt satır: solda ipucu, sağda "Sahneyi geç" (ikisi de küçük cam hap) */
+  .theme-c .c-skip {
+    position: absolute;
+    top: calc(var(--c-safe) - var(--c-bar) - var(--c-top) - 62px);
+    right: 0;
+    margin-top: 0;
+    padding-inline: 16px 14px;
+    border: 1px solid var(--k-hairline);
+    border-radius: var(--r-pill);
+    background: var(--k-veil);
+    color: var(--k-foam);
+    text-shadow: none;
+  }
+
+  .theme-c .c-hint {
+    top: calc(var(--c-safe) - var(--c-bar) - 57px);
+    left: var(--c-gut);
+    right: auto;
+    margin-inline: 0;
+  }
+
+  /* ışık damlası hapın altındaki dar aralığa sığar */
+  .theme-c .c-hint::after {
+    height: 11px;
+    margin-top: 4px;
+  }
+}
+
+/* telefon: alttaki eylem çubuğunun üstünde kalınır */
+@media (max-width: 767.98px) {
+  .theme-c .c-track.is-live {
+    height: 400vh; /* parmakla kaydırmada yolculuk uzamasın */
+  }
+
+  .theme-c .c-stage {
+    --c-bar: calc(75px + env(safe-area-inset-bottom, 0px));
   }
 
   .theme-c .c-eyebrow {
     margin-bottom: 10px;
-  }
-
-  .theme-c .c-title {
-    font-size: clamp(2.25rem, 11.2vw, 3.25rem);
   }
 
   .theme-c .c-lead {
@@ -903,29 +949,33 @@ html.c-nogl .theme-c .c-poster {
     margin-top: 20px;
   }
 
-  .theme-c .c-btns .btn {
-    flex: 1 1 auto;
-    min-height: 52px;
-    padding-inline: 14px;
-    font-size: var(--fs-16);
-  }
-
-  /* "Sahneyi geç" havuzun ve bulutların üstüne düşer: küçük bir cam hap içinde durur */
-  .theme-c .c-skip {
-    margin-top: 12px;
-    padding-inline: 16px 14px;
-    border: 1px solid var(--k-hairline);
-    border-radius: var(--r-pill);
-    background: var(--k-veil);
-    text-shadow: none;
-  }
-
   .theme-c .c-ch--motto {
     padding-top: clamp(112px, 20vh, 190px);
   }
 
   .theme-c .c-motto {
     font-size: clamp(2.5rem, 12.4vw, 3.75rem);
+  }
+}
+
+/* dik telefon */
+@media (max-width: 767.98px) and (max-aspect-ratio: 6/5) {
+  .theme-c .c-title {
+    font-size: clamp(2.25rem, 12.4vw, 3.5rem);
+  }
+
+  /* iki düğme her genişlikte yan yana kalır */
+  .theme-c .c-btns {
+    flex-wrap: nowrap;
+  }
+
+  .theme-c .c-btns .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 52px;
+    padding-inline: 12px;
+    font-size: var(--fs-16);
+    white-space: nowrap;
   }
 }
 
@@ -959,7 +1009,7 @@ html.c-nogl .theme-c .c-poster {
   }
 }
 
-/* telefonda ray altta, eylem çubuğunun üstünde durur (giriş düğmelerine değmez) */
+/* telefonda ray altta, "Sahneyi geç"in üstünde durur (giriş düğmelerine değmez) */
 @media (max-width: 767.98px) {
   .theme-c .c-gauge {
     top: calc(var(--c-safe) - var(--c-bar) - 216px);
@@ -972,8 +1022,18 @@ html.c-nogl .theme-c .c-poster {
   }
 }
 
-/* çok dar telefon: tesis adları tek satıra sığsın */
+/* çok dar telefon: düğmeler ve tesis adları tek satıra sığsın */
 @media (max-width: 359.98px) {
+  .theme-c .c-btns {
+    gap: 8px;
+  }
+
+  .theme-c .c-btns .btn {
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: var(--fs-14);
+  }
+
   .theme-c .c-places {
     gap: 6px;
   }
@@ -984,15 +1044,32 @@ html.c-nogl .theme-c .c-poster {
   }
 }
 
-/* kısa telefon: ipucu ve gösterge yazıya değmesin; derindeki söz armanın altında kalsın */
-@media (max-width: 767.98px) and (max-height: 639.98px) {
+/* kısa dik telefon: yazı sıkışır, ipucu ve gösterge kalkar; havuza yer kalsın, derindeki söz armanın altında dursun */
+@media (max-width: 767.98px) and (max-aspect-ratio: 6/5) and (max-height: 639.98px) {
+  .theme-c .c-stage {
+    --c-top: calc(var(--k-header-h) + 4px);
+  }
+
   .theme-c .c-hint,
   .theme-c .c-gauge {
     display: none;
   }
 
+  .theme-c .c-eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .theme-c .c-title {
+    font-size: clamp(2rem, 10.6vw, 2.5rem);
+  }
+
   .theme-c .c-lead {
+    margin-top: 8px;
     font-size: var(--fs-16);
+  }
+
+  .theme-c .c-btns {
+    margin-top: 14px;
   }
 
   .theme-c .c-btns .btn {
@@ -1012,47 +1089,58 @@ html.c-nogl .theme-c .c-poster {
   }
 }
 
-/* tablet ve dar masaüstü: gösterge yazıyla çakışmasın */
-@media (min-width: 768px) and (max-width: 1023.98px) {
+/* geniş düzen, dar masaüstü: gösterge yazıyla çakışmasın */
+@media (min-width: 768px) and (max-width: 1023.98px) and (min-aspect-ratio: 6/5) {
   .theme-c .c-ch__box {
     max-width: min(600px, 68%);
   }
 }
 
-/* dik ya da kareye yakın geniş ekran (tablet): yazı üstte, havuz altında */
+/* dizili düzen, tablet: yazı sütunu dar kalır */
 @media (min-width: 768px) and (max-aspect-ratio: 6/5) {
-  .theme-c .c-ch--intro {
-    align-items: flex-start;
-    padding-top: calc(var(--k-header-h) + 6vh);
+  .theme-c .c-stage {
+    --c-top: calc(var(--k-header-h) + 5vh);
   }
 
-  .theme-c .c-ch--intro::before {
-    content: none;
-  }
-
-  .theme-c .c-ch__box {
-    position: relative;
+  .theme-c .c-title,
+  .theme-c .c-lead {
     max-width: min(680px, 84%);
-  }
-
-  .theme-c .c-title {
-    font-size: clamp(2.75rem, 7.4vw, 4.75rem);
-  }
-
-  .theme-c .c-ch__box::before {
-    content: "";
-    position: absolute;
-    inset: calc(-1 * (var(--k-header-h) + 6vh + 40px)) -100vw -96px;
-    z-index: -1;
-    background: linear-gradient(180deg, var(--k-veil) 0, var(--k-scrim) 68%, transparent 100%);
-    pointer-events: none;
   }
 }
 
-/* yatık telefon gibi alçak ekranlar: sıkı düzen, gösterge ve ipucu yok */
-@media (min-width: 768px) and (max-height: 599.98px) {
+/* yatık telefon gibi alçak ekranlar (geniş düzen): sıkı diziliş, gösterge ve ipucu yok */
+@media (min-aspect-ratio: 6/5) and (max-height: 599.98px) {
   .theme-c .c-ch--intro {
-    padding-bottom: clamp(12px, 4vh, 28px);
+    padding-bottom: calc(var(--c-bar) + clamp(10px, 4vh, 28px));
+  }
+
+  /* düğmeler ile "Sahneyi geç" aynı satırda */
+  .theme-c .c-ch__box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 16px;
+    max-width: min(600px, 64%);
+  }
+
+  .theme-c .c-ch__box > * {
+    flex: 0 0 100%;
+  }
+
+  .theme-c .c-ch__box > .c-btns,
+  .theme-c .c-ch__box > .c-skip {
+    flex: 0 0 auto;
+    margin-top: 14px;
+  }
+
+  /* havuzun önüne düşebilir: küçük bir cam hap içinde durur */
+  .theme-c .c-skip {
+    padding-inline: 16px 14px;
+    border: 1px solid var(--k-hairline);
+    border-radius: var(--r-pill);
+    background: var(--k-veil);
+    color: var(--k-foam);
+    text-shadow: none;
   }
 
   .theme-c .c-eyebrow {
@@ -1070,16 +1158,15 @@ html.c-nogl .theme-c .c-poster {
   }
 
   .theme-c .c-btns {
-    margin-top: 14px;
+    flex-wrap: nowrap;
+    gap: 10px;
   }
 
   .theme-c .c-btns .btn {
     min-height: var(--btn-h-sm);
-    font-size: var(--fs-16);
-  }
-
-  .theme-c .c-skip {
-    margin-top: 2px;
+    padding-inline: 16px;
+    font-size: var(--fs-15);
+    white-space: nowrap;
   }
 
   .theme-c .c-gauge,
@@ -1091,38 +1178,99 @@ html.c-nogl .theme-c .c-poster {
     padding-top: calc(var(--k-header-h) + 4vh);
   }
 
-  .theme-c .c-ch--motto::before {
-    background: linear-gradient(180deg, var(--k-veil) 0, var(--k-scrim) 48%, transparent 74%);
+  .theme-c .c-motto {
+    font-size: clamp(2.25rem, 15vh, 4rem);
   }
 
   .theme-c .c-ch--deep {
-    padding-bottom: clamp(16px, 5vh, 32px);
+    padding-bottom: calc(var(--c-bar) + clamp(12px, 5vh, 32px));
   }
 
   .theme-c .c-ch--deep::before {
     inset: 34% 0 -160px;
     background: linear-gradient(0deg, var(--k-veil-strong) 0, var(--k-veil) 50%, transparent 100%);
   }
+
+  .theme-c .c-promise {
+    font-size: clamp(1.625rem, 9.4vh, 2.75rem);
+  }
 }
 
-/* ========== 6) tek ekran düzeni: hareket azaltılmış · WebGL yok · JS yok ========== */
-/* Uçuş yoktur: ray tek ekrana iner, yalnızca giriş görünür; içerik hemen altında başlar. */
-@media (prefers-reduced-motion: reduce) {
-  .theme-c .c-track {
-    height: auto;
-  }
-
-  .theme-c .c-stage {
-    position: relative;
-  }
-
-  .theme-c .c-ch--motto,
-  .theme-c .c-ch--deep,
-  .theme-c .c-gauge,
-  .theme-c .c-hint {
+/* çok alçak ekran (yatık telefon + eylem çubuğu): üst yazı kalkar, kısa metin tek satıra iner */
+@media (min-aspect-ratio: 6/5) and (max-height: 419.98px) {
+  .theme-c .c-eyebrow {
     display: none;
   }
 
+  .theme-c .c-title {
+    font-size: clamp(1.625rem, 8.6vh, 2.25rem);
+  }
+
+  .theme-c .c-lead {
+    max-width: none;
+    margin-top: 6px;
+    font-size: var(--fs-15);
+  }
+
+  .theme-c .c-ch__box {
+    max-width: none;
+  }
+
+  /* yazı sütunu genişler: perdesi de genişler */
+  .theme-c .c-ch--intro::before {
+    background: linear-gradient(90deg, var(--k-veil) 0, var(--k-scrim) 46%, transparent 86%);
+  }
+
+  .theme-c .c-ch__box > .c-btns,
+  .theme-c .c-ch__box > .c-skip {
+    margin-top: 10px;
+  }
+
+  /* söz tek satıra iner; arma üstünde kalır, parıltısı yazının arkasında kısılır */
+  .theme-c .c-ch--deep::before {
+    inset: calc(100% - var(--c-bar) - 150px) 0 -160px;
+    background: linear-gradient(180deg, transparent 0, var(--k-veil) 30px, var(--k-veil-strong) 60%);
+  }
+
+  .theme-c .c-promise {
+    max-width: none;
+    font-size: clamp(1.5rem, 7.6vh, 2rem);
+  }
+
+  .theme-c .c-places {
+    margin-top: 10px;
+  }
+}
+
+@media (min-aspect-ratio: 6/5) and (max-height: 359.98px) {
+  .theme-c .c-ch__box {
+    column-gap: 10px;
+  }
+
+  .theme-c .c-skip {
+    padding-inline: 12px 10px;
+  }
+
+  .theme-c .c-title {
+    font-size: 1.5rem;
+  }
+
+  .theme-c .c-btns .btn {
+    gap: 8px;
+    padding-inline: 12px;
+    font-size: var(--fs-14);
+  }
+
+}
+
+/* ========== 6) tek ekran düzeni: betik yok / henüz gelmedi · hareket azaltılmış · WebGL yok ========== */
+/* Uçuş yoktur: ray tek ekrandır, yalnızca giriş görünür (atlanacak sahne olmadığından "Sahneyi geç" de yoktur);
+   içerik hemen altında başlar. */
+.theme-c .c-track:not(.is-live) :is(.c-ch--motto, .c-ch--deep, .c-gauge, .c-hint, .c-skip) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
   .theme-c .c-stage > canvas,
   .theme-c .c-poster,
   .theme-c .c-skip .icon {
@@ -1130,32 +1278,16 @@ html.c-nogl .theme-c .c-poster {
   }
 }
 
-@media (scripting: none) {
-  .theme-c .c-track {
-    height: auto;
-  }
-
-  .theme-c .c-stage {
-    position: relative;
-  }
-
-  .theme-c .c-ch--motto,
-  .theme-c .c-ch--deep,
-  .theme-c .c-gauge,
-  .theme-c .c-hint {
-    display: none;
-  }
-}
-
+/* WebGL yok ya da bağlam kayboldu: uçuş başlamış olsa da tek ekrana dönülür */
 :is(html.c-rm, html.c-nogl) .theme-c .c-track {
   height: auto;
 }
 
-:is(html.c-rm, html.c-nogl) .theme-c .c-stage {
+:is(html.c-rm, html.c-nogl) .theme-c .c-track .c-stage {
   position: relative;
 }
 
-:is(html.c-rm, html.c-nogl) .theme-c :is(.c-ch--motto, .c-ch--deep, .c-gauge, .c-hint) {
+:is(html.c-rm, html.c-nogl) .theme-c .c-track :is(.c-ch--motto, .c-ch--deep, .c-gauge, .c-hint, .c-skip) {
   display: none;
 }
 
@@ -1215,43 +1347,62 @@ html.c-rm .theme-c :is(.c-stage > canvas, .c-poster, .c-skip .icon) {
 }
 
 /* ========== 7) derindeki bölümler: sahnenin altı ========== */
-/* Yolculuk derinde biter; içerik oradan başlar ve sayfa ilerledikçe su aydınlanır (yüzeye doğru).
-   Bölümlerin kendisi saydamdır (zemin 10-chrome.css'te); burada yalnızca ana sayfaya özel ışık ve diziliş var. */
+/* Yolculuk derinde biter ve derin, sayfanın içine doğru sürer: sahnenin alt kenarından dalışın halkaları ve
+   katedralin huzmeleri içeriğe iner (sayfayla birlikte kayar; sabit zemin ışığı 10-chrome.css'te). Sayfa ilerledikçe
+   su aydınlanır (yüzeye doğru). Bölümlerin kendisi saydamdır; burada yalnızca ana sayfaya özel ışık ve diziliş var. */
 .theme-c .c-ascent {
   position: relative;
   isolation: isolate;
   padding-bottom: clamp(72px, 9vw, 136px);
+  /* alt: yüzeye yaklaştıkça su aydınlanır */
+  background:
+    radial-gradient(ellipse 70% 46% at 50% 100%, var(--k-surface-glow), transparent 100%) 50% 100% / 100% min(150vh, 46%) no-repeat,
+    radial-gradient(ellipse 120% 70% at 50% 100%, var(--k-pool), transparent 100%) 50% 100% / 100% min(150vh, 46%) no-repeat,
+    linear-gradient(180deg, transparent 0, var(--k-pool) 100%) 50% 100% / 100% min(150vh, 46%) no-repeat;
 }
 
-/* üst: sahnenin alt kenarıyla aynı karanlık (ek yeri görünmez); biraz aşağıda katedralden kalan soluk bir ışık */
-.theme-c .c-ascent::before {
+.theme-c .c-ascent::before,
+.theme-c .c-ascent::after {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   z-index: -1;
-  height: min(130vh, 1200px);
-  background:
-    radial-gradient(ellipse 44% 36% at 50% 44%, var(--k-surface-glow), transparent 100%),
-    linear-gradient(180deg, var(--k-abyss) 0, var(--k-abyss) 4%, transparent 100%);
   pointer-events: none;
 }
 
-/* alt: yüzeye yaklaştıkça su aydınlanır */
-.theme-c .c-ascent::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: -1;
-  height: min(150vh, 46%);
+/* üst: sahnenin alt kenarıyla aynı karanlıktan (ek yeri görünmez) katedralin ışığına — tepeden açılan huzmeler ve
+   köprü cümlesinin durduğu yerde toplanan aydınlık */
+.theme-c .c-ascent::before {
+  height: min(150vh, 1400px);
   background:
-    radial-gradient(ellipse 70% 46% at 50% 100%, var(--k-surface-glow), transparent 100%),
-    radial-gradient(ellipse 120% 70% at 50% 100%, var(--k-pool), transparent 100%),
-    linear-gradient(180deg, transparent 0, var(--k-pool) 100%);
-  pointer-events: none;
+    linear-gradient(180deg, var(--k-abyss) 0, transparent 150px),
+    conic-gradient(
+      from 180deg at 50% -8%,
+      transparent 0deg,
+      var(--k-ray) 4deg,
+      transparent 9deg,
+      var(--k-ray-soft) 15deg,
+      transparent 24deg,
+      transparent 337deg,
+      var(--k-ray-soft) 345deg,
+      transparent 351deg,
+      var(--k-ray) 356deg,
+      transparent 360deg
+    ),
+    radial-gradient(ellipse 56% 30% at 50% 26%, var(--k-surface-glow), transparent 100%),
+    radial-gradient(ellipse 90% 46% at 50% 30%, var(--k-pool), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, var(--k-abyss) 0, var(--k-abyss) 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, var(--k-abyss) 0, var(--k-abyss) 58%, transparent 100%);
+}
+
+/* dalışın halkaları: sahnenin bittiği yerden içeriğe yayılır, uzaklaştıkça söner (maskede yalnızca saydamlık okunur) */
+.theme-c .c-ascent::after {
+  height: min(110vh, 1000px);
+  background: repeating-radial-gradient(circle at 50% -60px, transparent 0, transparent 127px, var(--k-hairline) 127px, var(--k-hairline) 128px);
+  -webkit-mask-image: radial-gradient(ellipse 62% 100% at 50% 0, var(--k-abyss) 0, var(--k-scrim) 34%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 100% at 50% 0, var(--k-abyss) 0, var(--k-scrim) 34%, transparent 100%);
 }
 
 /* ---- varış: köprü cümlesi + "Kim yüzecek?" ---- */
