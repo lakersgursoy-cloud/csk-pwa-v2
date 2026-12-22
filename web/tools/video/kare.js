@@ -1,11 +1,12 @@
 /* Kanal kartlarından (cards/acilis.html, cards/kapanis.html) tek kareler alır: kavram denemeleri ve kontrol tabloları için.
    Kullanım: node kare.js --site=<site-c klasörü> --out=<klasör> [--kart=acilis,kapanis] [--k=a,b,c] [--t=0,0.6,1.2,1.8,2.9]
-                          [--bicim=yatay,dikey] [--hizli] [--kartlar=<klasör>] [--alt=<alt satır>] [--yazi=0]
+                          [--bicim=yatay,dikey] [--hizli] [--olcek=2.25] [--kartlar=<klasör>] [--alt=<alt satır>] [--yazi=0]
    Çıktı: <out>/<kart>-<k>-<bicim>-t<sn×100, üç hane>.png
      yatay = 1280×720 görünüm × 1,5 = 1920×1080 · dikey = 720×1280 görünüm × 1,5 = 1080×1920
      --hizli    yarı çözünürlük (deneme)
+     --olcek    sahnenin çizim ölçeği (öntanımlı 1,5 = çıktıyla bire bir; 2,25 kenarları yumuşatır, iki kattan uzun sürer)
      --kartlar  cards/ yerine başka bir klasör sunulur (bir kavramı depoya dokunmadan denemek için)
-   Her kare, zaman çizelgesi o saniyede dondurularak alınır (window.__kart.seek); sahnenin suyu gerçek zamanda akar.
+   Her kare, zaman çizelgesi ve sahnenin saati o saniyede dondurularak alınır (window.__kart.seek): klibin aynı karesidir.
    Gerekenler: Node 22, Playwright + Chromium. Yazı tipleri Google Fonts'tan yüklenir (ağ gerekir). */
 const { chromium } = require('playwright');
 const http = require('http');
@@ -17,7 +18,7 @@ const opt = (k, d = '') => { const a = args.find((x) => x.startsWith(`--${k}=`))
 if (!opt('site') || !opt('out')) { console.error('Kullanım: node kare.js --site=<site-c klasörü> --out=<klasör> [--kart=…] [--k=…] [--t=…] [--bicim=…] [--hizli]'); process.exit(64); }
 const SITE = path.resolve(opt('site')), OUT = path.resolve(opt('out')), CARDS = path.resolve(opt('kartlar', path.join(__dirname, 'cards')));
 const list = (k, d) => opt(k, d).split(',').filter(Boolean);
-const QUICK = args.includes('--hizli'), DSF = QUICK ? 0.75 : 1.5;
+const QUICK = args.includes('--hizli'), DSF = QUICK ? 0.75 : 1.5, SCALE = Number(opt('olcek')) || DSF;
 const SIZES = { yatay: [1280, 720], dikey: [720, 1280] };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 
@@ -52,7 +53,7 @@ function serve() {
     page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 160)); });
     page.on('pageerror', (e) => errs.push('pageerror: ' + String(e).slice(0, 160)));
     const extra = (opt('alt') ? '&alt=' + encodeURIComponent(opt('alt')) : '') + (opt('yazi') ? '&yazi=' + opt('yazi') : '');
-    await page.goto(`${base}/_v/${kart}.html?k=${k}&t=${times[0]}&scale=${DSF}&q=1&akis=1${extra}`, { waitUntil: 'load' });
+    await page.goto(`${base}/_v/${kart}.html?k=${k}&t=${times[0]}&scale=${SCALE}&q=1&akis=1${extra}`, { waitUntil: 'load' });
     await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => (i.decode ? i.decode().catch(() => {}) : null))); });
     const live = await page.waitForFunction(() => document.documentElement.classList.contains('c-gl'), null, { timeout: 90000 }).then(() => true, () => false);
     if (!live) { console.log(`${kart}-${k}-${bicim}: SAHNE CANLANMADI ${errs[0] || ''}`); bad++; await ctx.close(); continue; }

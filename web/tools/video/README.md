@@ -56,11 +56,17 @@ node web/tools/video/capture.js web/tools/video/kanal.is.json \
      --site=web/site-c --out=/tmp/kanal --only=acilis-b-yatay  # klip → /tmp/kanal/clips/acilis-b-yatay.mp4
 ```
 
-- Kavramlar (kamera yolu, yerleşim, süreler) `cards/kanal-kavramlar.js` içindedir; alanları dosyanın başında anlatılır.
-- Adres parametreleri: `k` kavram · `alt` imzanın altına kısa satır (ör. dizinin adı) · `yazi=0` yalnızca sahne
-  (yazı ve grafik ekranlarının arkası için) · `t` çizelgeyi o saniyede dondurur.
-- Zaman çizelgesi sahnenin ilk karesi çizildikten sonra 0'dan başlar; kayıt listesinde kartlar `"warm": 0` ve
-  `"sahne": true` ile verilir. Kayıttan sonra klibin `.json` dosyasında `"cls":"c-gl"` ve `"errs":[]` olmalıdır.
+- Üç kavram vardır (kamera yolu, yerleşim, süreler `cards/kanal-kavramlar.js` içinde; alanları dosyanın başında anlatılır):
+  **a · Dalış** havuzun üstünden portala iner, yüzeyi geçer · **b · Katedral** suyun altında, ışık kemerlerinin arasında ·
+  **c · Portal** havuza yukarıdan bakar, arma sudaki halkanın ortasındadır.
+- Adres parametreleri: `k` kavram · `alt` imzanın altına kısa satır (ör. dizinin adı, en çok 40 karakter) · `yazi=0`
+  yalnızca sahne (yazı ve grafik ekranlarının arkası için) · `t` kartı o saniyede dondurur.
+- Kayıt listesinde kartlar `"sahne": true` ve `"warm": 0` ile verilir: `capture.js` sahnenin döngüsü başlayana dek bekler,
+  sonra kartın çizelgesini yeniden kurar; ilk kare tam t = 0'dır. Kartın süresi (`dur`) uzatılabilir, sahne akmayı sürdürür.
+- Sahnenin saati de t = 0'da hep aynı değerden başlar; iki kayıt ve `kare.js` kareleri birebir aynıdır.
+- Kayıttan sonra klibin `.json` dosyasında `"cls":"c-gl"` ve `"errs":[]` olmalıdır.
+- Kenarları daha yumuşak istersen kayıt listesinde `"scale": 2.25` (kare.js'te `--olcek=2.25`); çizim iki kattan uzun sürer.
+- WebGL olmayan bir tarayıcıda kart yine oynar: sahnenin yerini marka yeşili bir zemin alır.
 
 ## Nasıl çalışır?
 

@@ -9,14 +9,17 @@
      yazi=0     arma ve yazılar gizlenir: yalnızca sahne (yazı ve grafik ekranlarının arkası için)
      scale, q, akis   sahne motorunun kendi parametreleri (kayıtta: scale=1.5&q=1&akis=1)
 
-   Zaman: çizelge, sahnenin ilk karesi çizildikten SONRAKİ ilk karede 0'dan başlar; böylece kayıt (capture.js, warm: 0)
-   ilk karesinde tam t = 0'ı görür. Yazıların hareketi CSS animasyonu değil, her karede yazılan --p değişkenidir
-   (0 → 1); bu yüzden kare kare kayıtta da, tek kare denemesinde de aynı sonucu verir. */
+   Zaman: çizelge, sahnenin döngüsü çalışmaya başladığı ilk karede 0'dan başlar. Motor önce ekranın kare aralığını ölçtüğü
+   için bu, ilk çizimden 10 kadar kare sonradır; kayıt bu yüzden __kart.started olana dek bekler, sonra __kart.arm() ile
+   çizelgeyi yeniden kurar: sonraki kare tam t = 0'dır. Sahnenin kendi saati de t = 0'da hep aynı değere alınır; suyun ve
+   ışığın hareketi her kayıtta aynıdır. Yazıların hareketi CSS animasyonu değil, her karede yazılan --p değişkenidir
+   (0 → 1); bu yüzden kare kare kayıtta da, tek kare denemesinde de aynı sonucu verir.
+   WebGL yoksa kart yine oynar: sahnenin yerinde marka yeşili zemin kalır, arma ve yazılar aynı çizelgeyle gelir. */
 (function () {
   'use strict';
   var doc = document.documentElement, body = document.body, Q = new URLSearchParams(location.search);
   var kind = body.dataset.kart === 'kapanis' ? 'kapanis' : 'acilis';
-  var all = window.CSKKartlar || {}, name = all[Q.get('k')] ? Q.get('k') : Object.keys(all)[0];
+  var all = window.CSKKartlar || {}, name = Object.keys(all).indexOf(Q.get('k')) >= 0 ? Q.get('k') : Object.keys(all)[0];
   var def = (all[name] || {})[kind] || {};
   var canvas = document.getElementById('sahne');
   var freeze = Q.has('t') ? parseFloat(Q.get('t')) || 0 : null;
@@ -24,7 +27,7 @@
 
   body.classList.add('k-' + name);
   if (Q.get('yazi') === '0') body.classList.add('yazisiz');
-  var altEl = document.querySelector('.alt'), altTxt = (Q.get('alt') || '').slice(0, 60);
+  var altEl = document.querySelector('.alt'), altTxt = (Q.get('alt') || '').slice(0, 40);
   if (altEl && altTxt) { altEl.textContent = altTxt; altEl.hidden = false; }
 
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
@@ -62,7 +65,7 @@
 
   /* ---------- yazıların çizelgesi: ad → [başlangıç sn, süre sn] ---------- */
   var AN = { arma: [0.15, 1.0], imza: [0.5, 0.9], cizgi: [0.75, 0.8], alt: [0.95, 0.9], motto: [0.9, 0.9], abone: [1.25, 0.9] };
-  var RING = { at: 0.15, gap: 0.55, dur: 3.4 };
+  var RING = { n: 2, at: 0.15, gap: 0.3, dur: 1.6 };
   var k0;
   for (k0 in def.an || {}) AN[k0] = def.an[k0];
   for (k0 in def.halka || {}) RING[k0] = def.halka[k0];
@@ -76,7 +79,7 @@
       el.style.setProperty('--p', out((t - a[0]) / a[1]).toFixed(4));
     });
     rings.forEach(function (el, i) {
-      var p = clamp((t - RING.at - i * RING.gap) / RING.dur, 0, 1), e = out(p);
+      var p = i < RING.n ? clamp((t - RING.at - i * RING.gap) / RING.dur, 0, 1) : 0, e = out(p);
       el.style.setProperty('--s', (0.55 + 2.55 * e).toFixed(4));
       el.style.setProperty('--o', (p <= 0 || p >= 1 ? 0 : 0.55 * smooth(0, 0.14, p) * (1 - smooth(0.14, 1, p))).toFixed(4));
     });
@@ -95,6 +98,7 @@
   var tonF = track(keys, 'ton', def.ton != null ? def.ton : 0), perdeF = track(keys, 'perde', def.perde != null ? def.perde : 1);
   var kF = track(keys, 'arma', 1); // armanın ölçek çarpanı (1 = --aw)
   var drift = def.drift != null ? def.drift : 0.4;
+  var clock0 = def.zaman != null ? def.zaman : 14; // sahnenin kendi saati (sn), kartın t = 0 anında
   var anchor = (wide ? def.capa : def.capaDar || def.capa) || null; // dünya noktası: arma ekranda bu noktanın üstünde durur
 
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
@@ -110,7 +114,7 @@
   }
 
   function camera(t) {
-    var p = posF(t), l = lookF(t), w = S.time - 14;
+    var p = posF(t), l = lookF(t), w = S.time - clock0;
     // çok yavaş süzülme: kamera hiçbir karede tam durmaz (kapanış uzatılınca da sahne canlı kalır)
     var y = p[1] + Math.sin(w * 0.13) * 0.3 * drift;
     if (y * p[1] < 0.25 * p[1] * p[1]) y = p[1] * 0.5; // süzülme kamerayı su yüzeyinin öbür yanına geçirmez
@@ -123,30 +127,55 @@
     doc.style.setProperty('--ak', kF(t).toFixed(4));
     if (anchor) {
       var q = project(anchor);
-      if (q) { doc.style.setProperty('--cx', q[0].toFixed(2) + 'px'); doc.style.setProperty('--cy', q[1].toFixed(2) + 'px'); }
+      if (q) {
+        doc.style.setProperty('--cx', q[0].toFixed(2) + 'px'); doc.style.setProperty('--cy', q[1].toFixed(2) + 'px');
+        // arma ve halkalar left/top ile değil dönüşümle taşınır: tarayıcı left/top'u tam piksele yuvarlar, ağır kamera hareketi titrer
+        doc.style.setProperty('--ax', q[0].toFixed(3) + 'px'); doc.style.setProperty('--ay', q[1].toFixed(3) + 'px');
+        doc.style.setProperty('--x0', '0px'); doc.style.setProperty('--y0', '0px');
+      }
     }
   }
 
-  overlay(T);
-  if (!canvas || !window.CSKScene) { doc.classList.add('k-sahnesiz'); return; }
-  S = window.CSKScene.create(canvas, {
+  /* bir kare: dt saniye ilerle, kamerayı ve yazıları yaz */
+  function advance(dt) {
+    if (freeze != null) { T = freeze; S.time = clock0 + T; } // tek kare, klibin o saniyesindeki karesiyle aynıdır (su dahil)
+    else if (!started) { started = true; T = 0; S.time = clock0; }
+    else T += dt;
+    camera(T);
+    overlay(T);
+  }
+  /* sahnesiz oynatma: WebGL yoksa (ya da gölgelendirici derlenemezse) kamera yerine boş bir nesne yürütülür */
+  function plain(now) {
+    if (frames) return; // sahne çizmeye başladı
+    if (!scene || doc.classList.contains('c-nogl')) {
+      doc.classList.add('k-sahnesiz');
+      var dt = plain.last == null ? 0 : Math.min(0.1, (now - plain.last) / 1000);
+      plain.last = now;
+      S.time += dt;
+      advance(dt);
+    }
+    window.requestAnimationFrame(plain);
+  }
+
+  var scene = canvas && window.CSKScene ? window.CSKScene.create(canvas, {
     scale: 1.5, quality: 1, crest: false, parallax: 0, ripple: 0.5,
     onFrame: function (dt) {
       frames++;
-      if (freeze != null) T = freeze;
-      else if (!started) { if (doc.classList.contains('c-gl')) { started = true; T = 0; } }
-      else T += dt;
-      camera(T);
-      overlay(T);
+      if (freeze == null && !started && !doc.classList.contains('c-gl')) { camera(0); overlay(0); return; } // ilk çizim: döngü henüz başlamadı
+      advance(dt);
     }
-  });
-  if (!S) { doc.classList.add('k-sahnesiz'); return; }
+  }) : null;
+  S = scene || { pos: [0, -10, 16], look: [0, -6.6, -40], tan: 0.52, shift: [0, 0], night: 0, dip: 0, time: clock0, redraw: function () {} };
+  if (scene) scene.keepClear('body'); // su küreleri kartta görünmez: bütün ekran "uzak dur" bölgesidir
   camera(T);
+  overlay(T);
+  window.requestAnimationFrame(plain);
   window.__kart = {
     name: name, kind: kind, dur: def.sure || 3,
     get t() { return T; },
     get frames() { return frames; }, // çizilen kare sayısı (kare.js yeni durumun çizildiğini buradan anlar)
-    seek: function (t) { freeze = t; T = t; camera(T); overlay(T); S.redraw(); }, // tek kare denemesi
-    play: function () { freeze = null; started = true; T = 0; }
+    get started() { return started; },
+    arm: function () { freeze = null; started = false; }, // kayıt: bir sonraki kare tam t = 0 olur
+    seek: function (t) { freeze = t; T = t; camera(T); overlay(T); S.redraw(); } // tek kare denemesi
   };
 })();

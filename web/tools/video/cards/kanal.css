@@ -5,6 +5,7 @@
 :root {
   --yesil: #0F5C36; --koyu: #052616; --su: #9fe8d6;
   --cx: 50%; --cy: 37%; --ty: 62%; /* armanın merkezi ve yazı bloğunun üst kenarı */
+  --tx: 50%; /* yazının ekseni */
   --aw: 31vh; /* armanın genişliği */
   --u: 1vh; /* ölçü birimi: yatayda ekran yüksekliğinin, dikeyde genişliğinin yüzde biri */
 }
@@ -26,19 +27,24 @@ body::before {
 .perde {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(70% 34% at 50% calc(var(--ty) + 9 * var(--u)), rgba(3, 30, 17, 0.62) 0%, rgba(3, 30, 17, 0) 100%),
+    radial-gradient(70% 34% at var(--tx) calc(var(--ty) + 9 * var(--u)), rgba(3, 30, 17, 0.62) 0%, rgba(3, 30, 17, 0) 100%),
     radial-gradient(120% 120% at var(--cx) var(--cy), rgba(3, 30, 17, 0) 38%, rgba(3, 30, 17, 0.7) 100%);
 }
 
-.halka { position: absolute; left: var(--cx); top: var(--cy); width: 0; height: 0; }
+/* halkalar yazıya ulaşmadan söner: maske, yazı bloğunun üst kenarında biter (hiçbir çizgi yazının içinden geçmez) */
+.halka {
+  position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--ty) - 12 * var(--u)), transparent calc(var(--ty) - 2 * var(--u)));
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(var(--ty) - 12 * var(--u)), transparent calc(var(--ty) - 2 * var(--u)));
+}
 .halka i {
-  position: absolute; left: calc(var(--aw) * -0.71); top: calc(var(--aw) * -0.71); width: calc(var(--aw) * 1.42); height: calc(var(--aw) * 1.42);
+  position: absolute; left: var(--x0, var(--cx)); top: var(--y0, var(--cy)); width: calc(var(--aw) * 1.42); height: calc(var(--aw) * 1.42);
   border-radius: 50%; border: calc(0.16 * var(--u)) solid rgba(255, 255, 255, 0.5);
-  transform: scale(var(--s, 0.55)); opacity: var(--o, 0);
+  transform: translate(var(--ax, 0px), var(--ay, 0px)) translate(-50%, -50%) scale(var(--s, 0.55)); opacity: var(--o, 0);
 }
 .arma {
-  position: absolute; left: var(--cx); top: var(--cy); width: calc(var(--aw) * var(--ak, 1));
-  transform: translate(-50%, calc(-50% + (1 - var(--p, 0)) * 4%)) scale(calc(0.93 + 0.07 * var(--p, 0)));
+  position: absolute; left: var(--x0, var(--cx)); top: var(--y0, var(--cy)); width: var(--aw);
+  transform: translate(var(--ax, 0px), var(--ay, 0px)) translate(-50%, calc(-50% + (1 - var(--p, 0)) * 4%)) scale(calc((0.93 + 0.07 * var(--p, 0)) * var(--ak, 1)));
   opacity: var(--p, 0);
   filter: drop-shadow(0 calc(1.9 * var(--u)) calc(3.6 * var(--u)) rgba(2, 24, 13, 0.55)) drop-shadow(0 0 calc(4.7 * var(--u)) rgba(255, 255, 255, 0.2));
 }
@@ -65,15 +71,40 @@ body::before {
 }
 .yazisiz .arma, .yazisiz .yazi, .yazisiz .halka { display: none; }
 
-/* dikey (9:16) kart: ölçüler ekran genişliğine bağlı. Shorts, Reels ve TikTok arayüzü üstte, altta ve sağda yer
-   kapladığı için arma ve yazı ortadaki güvenli bölgede kalır; imza iki satıra bölünür. */
+/* dikey (9:16) kart: ölçüler ekran genişliğine bağlı. Shorts, Reels ve TikTok arayüzü üstte, altta ve sağda yer kaplar;
+   arma ve yazı x %8–%84, y %12–%72 arasındaki güvenli bölgede kalır. Bölgenin ekseni %46'dır: arma, yazı ve sahne
+   (kameranın shift'i) o eksene ortalanır. İmza iki satıra bölünür; harf aralığı ilk satır bölgeye sığsın diye biraz sıkıdır. */
 @media (max-aspect-ratio: 1/1) {
-  :root { --u: 1vw; --aw: 44vw; --cy: 36%; --ty: 55.5%; }
-  .yazi { padding: 0 14vw; }
-  .imza { font-size: calc(6.2 * var(--u)); line-height: 1.16; white-space: normal; }
+  :root { --u: 1vw; --cx: 46%; --tx: 46%; --aw: 44vw; --cy: 36%; --ty: 55.5%; }
+  .yazi { left: -4vw; right: 4vw; padding: 0 10vw; }
+  .imza { font-size: calc(6.2 * var(--u)); line-height: 1.16; letter-spacing: -0.022em; white-space: normal; }
   .imza span { display: block; }
   .cizgi { width: calc(11 * var(--u)); height: calc(0.45 * var(--u)); margin: calc(4.2 * var(--u)) auto calc(3.8 * var(--u)); }
-  .alt { font-size: calc(2.9 * var(--u)); }
+  .alt { font-size: calc(2.9 * var(--u)); letter-spacing: 0.16em; }
   .motto { font-size: calc(4.2 * var(--u)); }
   .abone { font-size: calc(4.1 * var(--u)); padding: calc(2.5 * var(--u)) calc(6.6 * var(--u)); margin-top: calc(6 * var(--u)); }
+}
+
+/* ---------- kavramlara özel ---------- */
+/* A · Dalış: yazının arkasındaki koyuluk biraz daha güçlü (imza ışık sütununun önünde de okunur) */
+.k-a .perde {
+  background:
+    radial-gradient(70% 34% at var(--tx) calc(var(--ty) + 9 * var(--u)), rgba(3, 30, 17, 0.8) 0%, rgba(3, 30, 17, 0.56) 42%, rgba(3, 30, 17, 0) 100%),
+    radial-gradient(120% 120% at var(--cx) var(--cy), rgba(3, 30, 17, 0) 38%, rgba(3, 30, 17, 0.7) 100%);
+}
+/* B · Katedral: armanın arkasında, ışığın toplandığı yerde yumuşak bir hale (perde katmanında: armanın ALTINDA kalır) */
+.k-b .perde::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(calc(var(--aw) * 1.25) calc(var(--aw) * 1.4) at var(--cx) var(--cy),
+    rgba(214, 255, 240, 0.4) 0%, rgba(159, 232, 214, 0.17) 42%, rgba(159, 232, 214, 0) 100%);
+}
+/* C · Portal: yazının arkası biraz daha koyu; halkanın içi sakin, koyu bir su diski (perde katmanında: armanın ALTINDA kalır) */
+.k-c .perde {
+  background:
+    radial-gradient(70% 34% at var(--tx) calc(var(--ty) + 9 * var(--u)), rgba(3, 30, 17, 0.74) 0%, rgba(3, 30, 17, 0.44) 50%, rgba(3, 30, 17, 0) 100%),
+    radial-gradient(120% 120% at var(--cx) var(--cy), rgba(3, 30, 17, 0) 38%, rgba(3, 30, 17, 0.6) 100%);
+}
+.k-c .perde::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle calc(var(--aw) * var(--ak, 1) * 0.86) at var(--cx) var(--cy), rgba(3, 30, 17, 0.8) 0%, rgba(3, 30, 17, 0.72) 78%, rgba(3, 30, 17, 0) 100%);
 }

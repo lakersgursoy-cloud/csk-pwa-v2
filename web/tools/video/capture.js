@@ -4,7 +4,8 @@
      konum: sayı (px) | {p: 0…1 ana sayfa yolculuğunun ilerlemesi} | {vh: ekran yüksekliği katı} | {px} — verilenler toplanır
      warm:  sahne canlandıktan sonra kayıt başlamadan beklenen süre (sn); yoksa kayıt sayfa açılır açılmaz başlar
      glide: { at, v, ramp, until?, out? } — "at" saniyesinden sonra kare başına v CSS pikseli hızla aşağı süzülür
-     sahne: true — canlı sahne kullanan kart sayfası (cards/acilis.html gibi): sahne parametreleri ona da eklenir
+     sahne: true — canlı sahne kullanan kart sayfası (cards/acilis.html gibi): sahne parametreleri ona da eklenir ve
+            kartın çizelgesi kaydın ilk karesinde t = 0 olacak biçimde yeniden kurulur (window.__kart.arm)
    Çıktı: <out>/clips/<ad>.mp4 ve .json (kare sayısı, hatalar), <out>/frames/<ad>-NNNN.png (samples).
    Gerekenler: Node 22, Playwright + Chromium, ffmpeg. Ayrıntı: README.md */
 const { chromium } = require('playwright');
@@ -127,6 +128,15 @@ function pchip(xs, ys) {
         if (glAt >= 0 && i - glAt >= Math.round(c.warm * fps)) break;
       }
     }
+    // canlı sahneli kart: döngü başlayana dek ilerle, sonra çizelgeyi yeniden kur → kaydın ilk karesi tam t = 0
+    let armed = -1;
+    if (c.sahne) {
+      for (armed = 0; armed < 400; armed++) {
+        if (await page.evaluate(() => !!(window.__kart && window.__kart.started))) break;
+        await step(null);
+      }
+      await page.evaluate(() => window.__kart.arm());
+    }
     const stem = path.join(OUT, 'clips', c.name + (QUICK ? '.quick' : ''));
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', 'pipe:0',
       '-vf', 'scale=out_color_matrix=bt709:out_range=limited,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '10',
@@ -152,7 +162,7 @@ function pchip(xs, ys) {
     }
     ff.stdin.end();
     await ffDone;
-    const meta = { name: c.name, frames: total, fps, warmed, glAt, firstGl, ms: Date.now() - t0, geo, errs: errs.slice(0, 5), cls: await page.evaluate(() => document.documentElement.className) };
+    const meta = { name: c.name, frames: total, fps, warmed, armed, glAt, firstGl, ms: Date.now() - t0, geo, errs: errs.slice(0, 5), cls: await page.evaluate(() => document.documentElement.className) };
     fs.writeFileSync(stem + '.json', JSON.stringify(meta));
     console.log(JSON.stringify(meta));
     await ctx.close();
