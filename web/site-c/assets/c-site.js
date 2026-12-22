@@ -63,17 +63,25 @@
     });
     // Sayfanın sonu: son araç grubundan sonraki bölüm (kapanış çağrısı) şeridin altına gelince atlanacak yer kalmaz;
     // şerit çağrının üstünde asılı durmasın diye çekilir (css/44-tools-blog-legal.css: .is-past). Odak şeritteyse
-    // görünür kalır. Kök, pencerenin üst beşte biridir: bölümün başı oraya girince "geçildi" sayılır.
+    // görünür kalır. Ölçü: bölümün başı pencerenin üst beşte birine girdi mi. Konum kaydırmada, pencere ve içerik
+    // boyu değişince yeniden okunur (karede en çok bir kez). Kesişim gözlemcisi kullanılmaz: sayfa sonundan başa tek
+    // hamlede dönülünce (Home tuşu, başa dön hareketi) bölüm gözlem alanını atlar, gözlemci haber vermez, şerit
+    // sayfanın başında gizli kalırdı; başka bir sayfaya gömülü önizlemede kök payı da uygulanmaz.
     var bar = jump.parentElement, groups = document.querySelectorAll('.tool-group');
     var end = groups.length ? groups[groups.length - 1].nextElementSibling : null;
-    if (end && 'IntersectionObserver' in window) {
-      var past = false;
+    if (end) {
+      var past = false, queued = 0;
       var showBar = function () { bar.classList.toggle('is-past', past && !bar.contains(document.activeElement)); };
-      new IntersectionObserver(function (en) {
-        var e = en[en.length - 1];
-        past = e.isIntersecting || e.boundingClientRect.bottom < 0;
+      var measure = function () {
+        queued = 0;
+        past = end.getBoundingClientRect().top < window.innerHeight * 0.2;
         showBar();
-      }, { rootMargin: '0px 0px -80% 0px' }).observe(end);
+      };
+      var queue = function () { if (!queued) queued = window.requestAnimationFrame(measure); };
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue);
+      if ('ResizeObserver' in window) new ResizeObserver(queue).observe(end.parentElement); // araç çerçevesi boy değiştirdi
+      queue();
       bar.addEventListener('focusin', showBar);
       bar.addEventListener('focusout', function () { window.setTimeout(showBar, 0); });
     }

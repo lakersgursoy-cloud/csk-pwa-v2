@@ -7,10 +7,12 @@ import { readFile } from 'node:fs/promises';
 
 const manifest = async () => JSON.parse(await readFile(new URL('../content/araclar.json', import.meta.url), 'utf8'));
 
-/** Tek aracın iframe'i. Blog yazısı da bunu kullanır (blog.mjs). */
+/** Tek aracın iframe'i. Blog yazısı da bunu kullanır (blog.mjs).
+ *  allow-forms: iki araç hesabı formun gönderilmesiyle yapar ("Hesapla" düğmesi, Enter); bu izin olmadan tarayıcı
+ *  gönderimi daha olay doğmadan engeller ve düğme hiçbir şey yapmaz. Araçlar sunucuya veri göndermez. */
 export function toolFrame(tool, { esc }) {
   return `<div class="tool-embed">
-<iframe class="tool-embed__frame" src="/assets/${esc(tool.file)}" title="${esc(`${tool.title} — ÇSK Lab aracı`)}" height="${tool.height.phone}" loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" data-tool-frame></iframe>
+<iframe class="tool-embed__frame" src="/assets/${esc(tool.file)}" title="${esc(`${tool.title} — ÇSK Lab aracı`)}" height="${tool.height.phone}" loading="lazy" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" data-tool-frame></iframe>
 </div>`;
 }
 
