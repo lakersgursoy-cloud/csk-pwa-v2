@@ -53,7 +53,11 @@ export default {
   themeColor: '#031820', // css/00-tokens.css --k-deep ile aynı
   pages: { 'pages/home.mjs': home },
   bodyClass: (page) => `theme-c c-page--${page.section || 'none'}${isHome(page) ? ' c-home' : ''}`,
-  head: () => '<meta name="color-scheme" content="dark">\n',
+  // c-js ("betikler çalışıyor") ilk çizimden önce eklenir: üst bant sayfa açılırken cam görünüp sönmesin (css/10-chrome.css).
+  // c-site.js yüklenemediyse (window.CSKSite yok) sınıf sayfa yüklenince geri alınır; bant JS'siz hâline döner.
+  // Satır içi betiğe izin vermeyen bir sunucuda sınıfı c-site.js ekler (bant o zaman tek adımda yerine oturur).
+  head: () =>
+    '<meta name="color-scheme" content="dark">\n<script>(function(d){d.classList.add("c-js");addEventListener("load",function(){window.CSKSite||d.classList.remove("c-js")})})(document.documentElement)</script>\n',
   beforeHeader: backdrop,
   scripts: (page) => {
     const shot = shotFor(page);

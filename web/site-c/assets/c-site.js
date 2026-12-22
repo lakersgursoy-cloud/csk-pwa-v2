@@ -1,5 +1,6 @@
 /* Tema C · küçük arayüz davranışları. Bağımlılık yok; bu dosya hiç çalışmasa da site eksiksizdir.
-   1) <html> durum sınıfları: c-js (betik çalıştı), c-scrolled (sayfa kaydırıldı → üst bant cam olur).
+   1) <html> durum sınıfları: c-js (betikler çalışıyor; sayfa başındaki satır içi betik de ekler, bkz. theme.mjs),
+      c-ready (ilk kareler çizildi → üst bandın geçişleri açılır), c-scrolled (sayfa kaydırıldı → üst bant cam olur).
    2) Pencerenin kaydırma çubuğu tema renklerini alır (renkler css/00-tokens.css'ten okunur).
    3) Araçlar sayfası: yana kayan geçiş şeridinde odaklanan etiket görünür yere kaydırılır.
    4) Belirme: ekranın altında kalan bölüm parçaları görünür olunca yumuşakça gelir. Gizli durum yalnızca buradan,
@@ -10,6 +11,12 @@
   var body = document.body;
   if (!body || !body.classList.contains('theme-c')) return;
   doc.classList.add('c-js');
+  // üst bandın geçişleri ilk çizimden sonra açılır: c-js'in eklenmesi açılışta bir geçiş başlatmasın (css/10-chrome.css)
+  window.requestAnimationFrame(function () {
+    window.requestAnimationFrame(function () {
+      doc.classList.add('c-ready');
+    });
+  });
 
   // ---- 1) kaydırma durumu ----
   var SCROLLED_AFTER = 12; // px
@@ -26,6 +33,7 @@
   readScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('pageshow', readScroll);
+  window.CSKSite = true; // sayfa başındaki satır içi betiğe işaret: kaydırma durumu izleniyor, c-js kalabilir
 
   // ---- 2) kaydırma çubuğu ----
   try {

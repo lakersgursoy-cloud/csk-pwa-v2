@@ -49,12 +49,22 @@
   // yüzden yazı kaydırmayla birlikte soluklaşmaz: bölüm aralığına girince kısa sürede (~0,4 sn) kendisi belirir,
   // aralıktan çıkınca aynı hızla söner. Duran ekranda yazı ya tamdır ya da hiç yoktur; silik bir iz kalmaz.
   // dt yoksa (sahne çalışmıyor ya da sabit ölçek) değer doğrudan yazılır.
+  // Hızlı geçişte (savurma, atlama, "Sahneyi geç") okunamayacak yazı yanıp sönmesin diye iki koşul daha vardır:
+  // bölüm, yalnızca kaydırmanın kendisi de aralıktaysa belirir (geçip giden kamera yetmez; 0,02 pay kameranın
+  // gecikmesidir) ve görünen bölüm sönmeden yenisi başlamaz (iki yazı üst üste binmez).
   function text(s, dt) {
     if (Math.abs(s - sText) < 1e-4 && !settling) return;
     sText = s;
     settling = false;
+    var top = 0;
+    for (var k = 1; k < chOp.length; k++) if (chOp[k] > chOp[top]) top = k;
     chapters.forEach(function (el, i) {
-      var r = RANGES[i], want = s >= r[0] && s <= r[1] ? 1 : 0, o = chOp[i];
+      var r = RANGES[i], o = chOp[i];
+      var want = s >= r[0] && s <= r[1] && sTarget >= r[0] - 0.02 && sTarget <= r[1] + 0.02 ? 1 : 0;
+      if (dt && want && i !== top && chOp[top] > 0.06) {
+        settling = true; // sıra bekliyor: görünen bölüm sönünce belirecek
+        return;
+      }
       o = dt && Math.abs(want - o) > 0.01 ? o + (want - o) * Math.min(1, dt * 7) : want;
       if (o !== want) settling = true;
       chOp[i] = o;
@@ -70,14 +80,24 @@
   function mark() {
     doc.classList.toggle('c-journey', track.classList.contains('is-live') && !doc.classList.contains('c-nogl') && track.getBoundingClientRect().bottom > stage.offsetHeight - 1);
   }
+  // kare gelmeyen durumlarda (sahne ekran dışında, bağlam kayıp) yazı da kamera da doğrudan yerine oturur: yarıda kalan
+  // belirme/sönme donmasın, sahne geri gelince kamera eski yerinden uçup yazıyı bir an söndürmesin
+  function settle() {
+    text(sTarget);
+    if (S) sCam = sTarget;
+  }
   function onScroll() {
     sTarget = progress();
     mark();
-    if (!S || !S.live) text(sTarget); // sahne çalışırken metin kamerayla birlikte, yumuşatılmış ilerler
+    if (!S || !S.live) settle(); // sahne çalışırken metin kamerayla birlikte, yumuşatılmış ilerler
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  // bağlam belirme/sönme sürerken kaybolursa kare gelmez: yazı yarı saydam kalmasın, yerine otursun
-  if (canvas) canvas.addEventListener('webglcontextlost', function () { text(sTarget); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) {
+      if (!en[en.length - 1].isIntersecting) settle();
+    }).observe(stage);
+  }
+  if (canvas) canvas.addEventListener('webglcontextlost', settle);
   // klavye: silik bir bölümdeki bağlantıya odaklanınca sayfa o bölümün konumuna döner
   chapters.forEach(function (el, i) {
     el.addEventListener('focusin', function () {

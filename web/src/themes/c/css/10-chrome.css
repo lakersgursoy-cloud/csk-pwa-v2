@@ -1,7 +1,8 @@
 /* Tema C · 10-chrome — sitenin kabuğu: derin zemin, temel yazı, üst bant, mobil menü, alt bant ("deniz tabanı"),
    alt eylem çubuğu, bölüm ritmi, belirme ve sayfa geçişi.
    Katmanlar: zemin ışığı (-1, sabit) < .c-backdrop (0) < main, alt bant (1) < eylem çubuğu (15) < üst bant (20) < atlama bağlantısı (100).
-   <html> durum sınıfları: c-js (c-site.js çalıştı), c-scrolled (sayfa kaydırıldı), c-rm (hareket azaltıldı).
+   <html> durum sınıfları: c-js (betikler çalışıyor; ilk çizimden önce eklenir), c-ready (ilk kareler çizildi),
+   c-scrolled (sayfa kaydırıldı), c-rm (hareket azaltıldı).
    Bileşenler (düğme, kart, etiket…) 20-components.css'tedir; burada yalnızca kabuğun içindeki düğmeler var. */
 
 /* ---------- zemin: derin su ---------- */
@@ -260,11 +261,16 @@ html.c-gl .theme-c:not(.c-home) .site-header {
 
 html.c-js .theme-c .site-header::before {
   opacity: var(--k-hdr-shade);
-  transition: opacity 0.4s var(--k-ease);
 }
 
 html.c-js .theme-c .site-header::after {
   opacity: 0;
+}
+
+/* geçiş, sayfa ilk kez çizildikten sonra açılır (c-ready, js/c-site.js): betik c-js'i eklediğinde bant camdan gölgeye
+   sıçramadan, tek adımda geçer; yoksa her sayfa açılışında cam bant 0,4 sn boyunca sönerken görünürdü */
+html.c-ready .theme-c .site-header::before,
+html.c-ready .theme-c .site-header::after {
   transition: opacity 0.4s var(--k-ease);
 }
 
@@ -276,16 +282,20 @@ html.c-js.c-scrolled .theme-c .site-header::after {
   opacity: 1;
 }
 
-/* destekleyen tarayıcıda geçiş kaydırmaya bağlıdır; JS gerekmez */
+/* destekleyen tarayıcıda geçiş kaydırmaya bağlıdır; JS gerekmez.
+   opacity satırları animasyonun başlangıç değerleridir: zaman çizelgesi ilk kareden önce etkin değildir, o arada
+   (betikler ölçüm yaparken) bant cam değil, sayfa başındaki hâliyle hesaplanır. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     .theme-c .site-header::before {
+      opacity: var(--k-hdr-shade);
       animation: c-header-shade 1ms linear both;
       animation-timeline: scroll(root block);
       animation-range: 0 88px;
     }
 
     .theme-c .site-header::after {
+      opacity: 0;
       animation: c-header-glass 1ms linear both;
       animation-timeline: scroll(root block);
       animation-range: 6px 88px;

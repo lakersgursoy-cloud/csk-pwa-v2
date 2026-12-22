@@ -4455,7 +4455,8 @@ a.pager__step:hover {
 /* Tema C · 10-chrome — sitenin kabuğu: derin zemin, temel yazı, üst bant, mobil menü, alt bant ("deniz tabanı"),
    alt eylem çubuğu, bölüm ritmi, belirme ve sayfa geçişi.
    Katmanlar: zemin ışığı (-1, sabit) < .c-backdrop (0) < main, alt bant (1) < eylem çubuğu (15) < üst bant (20) < atlama bağlantısı (100).
-   <html> durum sınıfları: c-js (c-site.js çalıştı), c-scrolled (sayfa kaydırıldı), c-rm (hareket azaltıldı).
+   <html> durum sınıfları: c-js (betikler çalışıyor; ilk çizimden önce eklenir), c-ready (ilk kareler çizildi),
+   c-scrolled (sayfa kaydırıldı), c-rm (hareket azaltıldı).
    Bileşenler (düğme, kart, etiket…) 20-components.css'tedir; burada yalnızca kabuğun içindeki düğmeler var. */
 
 /* ---------- zemin: derin su ---------- */
@@ -4714,11 +4715,16 @@ html.c-gl .theme-c:not(.c-home) .site-header {
 
 html.c-js .theme-c .site-header::before {
   opacity: var(--k-hdr-shade);
-  transition: opacity 0.4s var(--k-ease);
 }
 
 html.c-js .theme-c .site-header::after {
   opacity: 0;
+}
+
+/* geçiş, sayfa ilk kez çizildikten sonra açılır (c-ready, js/c-site.js): betik c-js'i eklediğinde bant camdan gölgeye
+   sıçramadan, tek adımda geçer; yoksa her sayfa açılışında cam bant 0,4 sn boyunca sönerken görünürdü */
+html.c-ready .theme-c .site-header::before,
+html.c-ready .theme-c .site-header::after {
   transition: opacity 0.4s var(--k-ease);
 }
 
@@ -4730,16 +4736,20 @@ html.c-js.c-scrolled .theme-c .site-header::after {
   opacity: 1;
 }
 
-/* destekleyen tarayıcıda geçiş kaydırmaya bağlıdır; JS gerekmez */
+/* destekleyen tarayıcıda geçiş kaydırmaya bağlıdır; JS gerekmez.
+   opacity satırları animasyonun başlangıç değerleridir: zaman çizelgesi ilk kareden önce etkin değildir, o arada
+   (betikler ölçüm yaparken) bant cam değil, sayfa başındaki hâliyle hesaplanır. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     .theme-c .site-header::before {
+      opacity: var(--k-hdr-shade);
       animation: c-header-shade 1ms linear both;
       animation-timeline: scroll(root block);
       animation-range: 0 88px;
     }
 
     .theme-c .site-header::after {
+      opacity: 0;
       animation: c-header-glass 1ms linear both;
       animation-timeline: scroll(root block);
       animation-range: 6px 88px;
@@ -11305,27 +11315,41 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
   }
 }
 
-/* dik ekran (telefon, dik tablet): başlık halkanın altında başlar. Halkanın alt kenarı bandın yüksekliğine (--ilt-bd =
-   11-backdrop.css → --bd-h) ve en/boy oranına bağlıdır: telefonda bandın %41'i, dik tablette pencere dar ve geniş
-   kadrajın karışımıdır (c-scene.js), halka büyüyüp ortaya iner (yaklaşık 0,669 × en − 0,1225 × bant), en çok %69.
-   106px: başlığın üst boşluksuz yeri (120) eksi halkayla arasındaki pay. shots.mjs → iletisim değişirse yeniden ölçülmeli. */
-@media (max-aspect-ratio: 1/1) {
+/* dik ekran (telefon, dik tablet) ve 545px'ten dar her pencere: başlık halkanın altında başlar. Halkanın alt kenarı
+   bandın yüksekliğine (--ilt-bd = 11-backdrop.css → --bd-h) ve en/boy oranına bağlıdır: telefonda bandın %41'i, dik
+   tablette pencere dar ve geniş kadrajın karışımıdır (c-scene.js), halka büyüyüp ortaya iner (yaklaşık 0,669 × en −
+   0,1225 × bant), en çok %69. 106px: başlığın üst boşluksuz yeri (120) eksi halkayla arasındaki pay.
+   + bandın %6'sı: sahne yavaşça salınır, halka ilk karedeki yerinden 18–45px büyüyüp iner; başlık o payın altında kalır.
+   Üst sınır: bant pencereden uzunsa (bölünmüş ekran, 480px'ten kısa pencere) başlık alt eylem çubuğunun arkasında
+   kalmasın. 211px = başlığın boşluksuz yeri (124) + çubuk (75) + 12; son terim başlığın kendi yüksekliğidir (yazı
+   boyutu, 20-components.css → .page-hero__title ile aynı formül). O pencerelerde halka salınırken başlığa değebilir;
+   başlığın ilk ekranda görünmesi önceliklidir.
+   shots.mjs → iletisim değişirse yeniden ölçülmeli. */
+@media (max-aspect-ratio: 1/1), (max-width: 544px) {
   .theme-c.c-page--iletisim .page-hero__top {
     --ilt-bd: max(460px, min(78vh, 760px));
-    margin-top: max(36px, 19vh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px);
+    margin-top: min(
+      max(36px, 19vh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px + 0.06 * var(--ilt-bd)),
+      max(36px, 100vh - 211px - env(safe-area-inset-bottom, 0px) - clamp(2.875rem, 1.75rem + 5.6vw, 5.75rem))
+    );
   }
 
   @supports (height: 1svh) {
     .theme-c.c-page--iletisim .page-hero__top {
       --ilt-bd: max(460px, min(78svh, 760px));
-      margin-top: max(36px, 19svh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px);
+      margin-top: min(
+        max(36px, 19svh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px + 0.06 * var(--ilt-bd)),
+        max(36px, 100svh - 211px - env(safe-area-inset-bottom, 0px) - clamp(2.875rem, 1.75rem + 5.6vw, 5.75rem))
+      );
     }
   }
 }
 
 /* yatay, dar ekran (yatay telefon, küçük dizüstü): halka yazının sağındadır; başlık ve cümle halkanın sol kenarından
-   önce biter, başlık tek satırda kalacak kadar küçülür. Halkanın sol kenarı = pencerenin %66,4'ü − bandın %21'i. */
-@media (max-width: 1179px) and (min-aspect-ratio: 1001/1000) {
+   önce biter, başlık tek satırda kalacak kadar küçülür. Halkanın sol kenarı = pencerenin %66,4'ü − bandın %21'i.
+   545px alt sınır: daha dar pencerede (bölünmüş ekran) yazıya yer kalmaz, yukarıdaki dik yerleşim geçerlidir.
+   Oran sınırı yukarıdaki 1/1 ile bitişiktir (arada kuralsız pencere kalmasın). */
+@media (min-width: 545px) and (max-width: 1179px) and (min-aspect-ratio: 100001/100000) {
   .theme-c.c-page--iletisim .page-hero {
     --ilt-w: calc(66.4vw - max(97px, min(16.5vh, 160px)) - 24px - var(--gutter));
   }

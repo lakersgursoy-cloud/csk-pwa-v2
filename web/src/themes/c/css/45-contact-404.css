@@ -28,27 +28,41 @@
   }
 }
 
-/* dik ekran (telefon, dik tablet): başlık halkanın altında başlar. Halkanın alt kenarı bandın yüksekliğine (--ilt-bd =
-   11-backdrop.css → --bd-h) ve en/boy oranına bağlıdır: telefonda bandın %41'i, dik tablette pencere dar ve geniş
-   kadrajın karışımıdır (c-scene.js), halka büyüyüp ortaya iner (yaklaşık 0,669 × en − 0,1225 × bant), en çok %69.
-   106px: başlığın üst boşluksuz yeri (120) eksi halkayla arasındaki pay. shots.mjs → iletisim değişirse yeniden ölçülmeli. */
-@media (max-aspect-ratio: 1/1) {
+/* dik ekran (telefon, dik tablet) ve 545px'ten dar her pencere: başlık halkanın altında başlar. Halkanın alt kenarı
+   bandın yüksekliğine (--ilt-bd = 11-backdrop.css → --bd-h) ve en/boy oranına bağlıdır: telefonda bandın %41'i, dik
+   tablette pencere dar ve geniş kadrajın karışımıdır (c-scene.js), halka büyüyüp ortaya iner (yaklaşık 0,669 × en −
+   0,1225 × bant), en çok %69. 106px: başlığın üst boşluksuz yeri (120) eksi halkayla arasındaki pay.
+   + bandın %6'sı: sahne yavaşça salınır, halka ilk karedeki yerinden 18–45px büyüyüp iner; başlık o payın altında kalır.
+   Üst sınır: bant pencereden uzunsa (bölünmüş ekran, 480px'ten kısa pencere) başlık alt eylem çubuğunun arkasında
+   kalmasın. 211px = başlığın boşluksuz yeri (124) + çubuk (75) + 12; son terim başlığın kendi yüksekliğidir (yazı
+   boyutu, 20-components.css → .page-hero__title ile aynı formül). O pencerelerde halka salınırken başlığa değebilir;
+   başlığın ilk ekranda görünmesi önceliklidir.
+   shots.mjs → iletisim değişirse yeniden ölçülmeli. */
+@media (max-aspect-ratio: 1/1), (max-width: 544px) {
   .theme-c.c-page--iletisim .page-hero__top {
     --ilt-bd: max(460px, min(78vh, 760px));
-    margin-top: max(36px, 19vh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px);
+    margin-top: min(
+      max(36px, 19vh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px + 0.06 * var(--ilt-bd)),
+      max(36px, 100vh - 211px - env(safe-area-inset-bottom, 0px) - clamp(2.875rem, 1.75rem + 5.6vw, 5.75rem))
+    );
   }
 
   @supports (height: 1svh) {
     .theme-c.c-page--iletisim .page-hero__top {
       --ilt-bd: max(460px, min(78svh, 760px));
-      margin-top: max(36px, 19svh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px);
+      margin-top: min(
+        max(36px, 19svh, clamp(0.41 * var(--ilt-bd), 66.9vw - 0.1225 * var(--ilt-bd) + 6px, 0.69 * var(--ilt-bd)) - 106px + 0.06 * var(--ilt-bd)),
+        max(36px, 100svh - 211px - env(safe-area-inset-bottom, 0px) - clamp(2.875rem, 1.75rem + 5.6vw, 5.75rem))
+      );
     }
   }
 }
 
 /* yatay, dar ekran (yatay telefon, küçük dizüstü): halka yazının sağındadır; başlık ve cümle halkanın sol kenarından
-   önce biter, başlık tek satırda kalacak kadar küçülür. Halkanın sol kenarı = pencerenin %66,4'ü − bandın %21'i. */
-@media (max-width: 1179px) and (min-aspect-ratio: 1001/1000) {
+   önce biter, başlık tek satırda kalacak kadar küçülür. Halkanın sol kenarı = pencerenin %66,4'ü − bandın %21'i.
+   545px alt sınır: daha dar pencerede (bölünmüş ekran) yazıya yer kalmaz, yukarıdaki dik yerleşim geçerlidir.
+   Oran sınırı yukarıdaki 1/1 ile bitişiktir (arada kuralsız pencere kalmasın). */
+@media (min-width: 545px) and (max-width: 1179px) and (min-aspect-ratio: 100001/100000) {
   .theme-c.c-page--iletisim .page-hero {
     --ilt-w: calc(66.4vw - max(97px, min(16.5vh, 160px)) - 24px - var(--gutter));
   }
