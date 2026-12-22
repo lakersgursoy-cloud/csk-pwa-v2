@@ -9,10 +9,12 @@ const manifest = async () => JSON.parse(await readFile(new URL('../content/aracl
 
 /** Tek aracın iframe'i. Blog yazısı da bunu kullanır (blog.mjs).
  *  allow-forms: iki araç hesabı formun gönderilmesiyle yapar ("Hesapla" düğmesi, Enter); bu izin olmadan tarayıcı
- *  gönderimi daha olay doğmadan engeller ve düğme hiçbir şey yapmaz. Araçlar sunucuya veri göndermez. */
+ *  gönderimi daha olay doğmadan engeller ve düğme hiçbir şey yapmaz. Araçlar sunucuya veri göndermez.
+ *  allow="clipboard-write": baraj hesaplayıcısının "kopyala" düğmeleri panoya yazabilsin (izin olmadan tarayıcı
+ *  çağrıyı reddedip konsola hata yazıyor, araç eski yedek yöntemle kopyalıyordu). */
 export function toolFrame(tool, { esc }) {
   return `<div class="tool-embed">
-<iframe class="tool-embed__frame" src="/assets/${esc(tool.file)}" title="${esc(`${tool.title} — ÇSK Lab aracı`)}" height="${tool.height.phone}" loading="lazy" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" data-tool-frame></iframe>
+<iframe class="tool-embed__frame" src="/assets/${esc(tool.file)}" title="${esc(`${tool.title} — ÇSK Lab aracı`)}" height="${tool.height.phone}" loading="lazy" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" allow="clipboard-write" data-tool-frame></iframe>
 </div>`;
 }
 

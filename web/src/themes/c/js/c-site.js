@@ -74,7 +74,8 @@
       var showBar = function () { bar.classList.toggle('is-past', past && !bar.contains(document.activeElement)); };
       var measure = function () {
         queued = 0;
-        past = end.getBoundingClientRect().top < window.innerHeight * 0.2;
+        // görüntülenmeyen bölümün kutusu 0,0'dır: "geçildi" sayılıp şeridi sayfanın tamamında gizlemesin
+        past = end.getClientRects().length > 0 && end.getBoundingClientRect().top < window.innerHeight * 0.2;
         showBar();
       };
       var queue = function () { if (!queued) queued = window.requestAnimationFrame(measure); };
