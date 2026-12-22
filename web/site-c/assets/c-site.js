@@ -1,8 +1,9 @@
 /* Tema C · küçük arayüz davranışları. Bağımlılık yok; bu dosya hiç çalışmasa da site eksiksizdir.
    1) <html> durum sınıfları: c-js (betikler çalışıyor; sayfa başındaki satır içi betik de ekler, bkz. theme.mjs),
-      c-ready (ilk kareler çizildi → üst bandın geçişleri açılır), c-scrolled (sayfa kaydırıldı → üst bant cam olur).
+      c-ready (ilk kareler çizildi → üst bandın geçişleri açılır), c-scrolled (sayfa kaydırıldı → üst bant cam olur;
+      bu betik gelene kadar satır içi betik tutar).
    2) Pencerenin kaydırma çubuğu tema renklerini alır (renkler css/00-tokens.css'ten okunur).
-   3) Araçlar sayfası: yana kayan geçiş şeridinde odaklanan etiket görünür yere kaydırılır.
+   3) Araçlar sayfası: yana kayan geçiş şeridinde odaklanan etiket görünür yere kaydırılır; şerit sayfanın sonunda çekilir.
    4) Belirme: ekranın altında kalan bölüm parçaları görünür olunca yumuşakça gelir. Gizli durum yalnızca buradan,
       yalnızca yüklenince ekranda OLMAYAN öğelere eklenir; hareket azaltılmışsa ya da IntersectionObserver yoksa hiç eklenmez. */
 (function () {
@@ -60,6 +61,22 @@
         else if (over > 0) jump.scrollLeft += Math.min(over, -under); // etiketin başı görünür kalsın
       });
     });
+    // Sayfanın sonu: son araç grubundan sonraki bölüm (kapanış çağrısı) şeridin altına gelince atlanacak yer kalmaz;
+    // şerit çağrının üstünde asılı durmasın diye çekilir (css/44-tools-blog-legal.css: .is-past). Odak şeritteyse
+    // görünür kalır. Kök, pencerenin üst beşte biridir: bölümün başı oraya girince "geçildi" sayılır.
+    var bar = jump.parentElement, groups = document.querySelectorAll('.tool-group');
+    var end = groups.length ? groups[groups.length - 1].nextElementSibling : null;
+    if (end && 'IntersectionObserver' in window) {
+      var past = false;
+      var showBar = function () { bar.classList.toggle('is-past', past && !bar.contains(document.activeElement)); };
+      new IntersectionObserver(function (en) {
+        var e = en[en.length - 1];
+        past = e.isIntersecting || e.boundingClientRect.bottom < 0;
+        showBar();
+      }, { rootMargin: '0px 0px -80% 0px' }).observe(end);
+      bar.addEventListener('focusin', showBar);
+      bar.addEventListener('focusout', function () { window.setTimeout(showBar, 0); });
+    }
   }
 
   // ---- 4) belirme ----

@@ -49,18 +49,23 @@
   // yüzden yazı kaydırmayla birlikte soluklaşmaz: bölüm aralığına girince kısa sürede (~0,4 sn) kendisi belirir,
   // aralıktan çıkınca aynı hızla söner. Duran ekranda yazı ya tamdır ya da hiç yoktur; silik bir iz kalmaz.
   // dt yoksa (sahne çalışmıyor ya da sabit ölçek) değer doğrudan yazılır.
-  // Hızlı geçişte (savurma, atlama, "Sahneyi geç") okunamayacak yazı yanıp sönmesin diye iki koşul daha vardır:
-  // bölüm, yalnızca kaydırmanın kendisi de aralıktaysa belirir (geçip giden kamera yetmez; 0,02 pay kameranın
-  // gecikmesidir) ve görünen bölüm sönmeden yenisi başlamaz (iki yazı üst üste binmez).
+  // Hızlı geçişte (savurma, atlama, "Sahneyi geç") okunamayacak yazı yanıp sönmesin diye üç koşul daha vardır:
+  // 1) bölüm, yalnızca kaydırmanın kendisi de aralıktaysa belirir (geçip giden kamera yetmez). Görünen bölüm için
+  //    0,02 pay vardır (kamera kaydırmanın gerisinden gelir; yazı ondan önce sönmesin); görünmeyen bölüm için pay
+  //    yoktur, yoksa aralığın hemen dışında duran sayfada yazı bir yanıp söner.
+  // 2) bölüm, kamera kaydırmaya yetişmek üzereyken (fark < 0,06) belirmeye başlar: aralıktan hızla geçen savurmada
+  //    kamera geride kalır, yazı hiç başlamaz. Belirmeye başlamış bölüm bu koşula bakmaz.
+  // 3) görünen bölüm sönmeden yenisi başlamaz (iki yazı üst üste binmez).
   function text(s, dt) {
-    if (Math.abs(s - sText) < 1e-4 && !settling) return;
+    if (s === sText && !settling) return;
     sText = s;
     settling = false;
     var top = 0;
     for (var k = 1; k < chOp.length; k++) if (chOp[k] > chOp[top]) top = k;
     chapters.forEach(function (el, i) {
       var r = RANGES[i], o = chOp[i];
-      var want = s >= r[0] && s <= r[1] && sTarget >= r[0] - 0.02 && sTarget <= r[1] + 0.02 ? 1 : 0;
+      var tol = o > 0.5 ? 0.02 : 0;
+      var want = s >= r[0] && s <= r[1] && sTarget >= r[0] - tol && sTarget <= r[1] + tol && (o > 0.06 || Math.abs(sTarget - s) < 0.06) ? 1 : 0;
       if (dt && want && i !== top && chOp[top] > 0.06) {
         settling = true; // sıra bekliyor: görünen bölüm sönünce belirecek
         return;
@@ -245,6 +250,9 @@
     onFrame: function (dt) {
       // ilk karede ve sabit ölçekte (deneme) kamera doğrudan yerine oturur
       sCam = sCam < 0 || S.fixed || !S.live ? sTarget : sCam + (sTarget - sCam) * Math.min(1, dt * 4.5);
+      // kamera hedefe yaklaşır ama kendiliğinden varmaz: son adımda tam yerine oturur (aralığın sınırında duran
+      // sayfada bölüm, kamera sınırı geçemediği için sönük kalmasın)
+      if (Math.abs(sTarget - sCam) < 1e-4) sCam = sTarget;
       text(sCam, S.live && !S.fixed ? dt : 0);
       camera(sCam);
     }

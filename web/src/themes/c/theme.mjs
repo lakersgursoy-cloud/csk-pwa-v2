@@ -47,17 +47,31 @@ function backdrop(page) {
   return `<div class="${cls}" ${data} aria-hidden="true"><div class="c-backdrop__poster"></div><canvas class="c-backdrop__gl"></canvas><div class="c-backdrop__scrim"></div></div>\n`;
 }
 
+// Sayfa başındaki satır içi betik (ilk çizimden önce çalışır):
+//  1) <html>'e c-js ("betikler çalışıyor") ekler: üst bant sayfa açılırken cam görünüp sönmesin (css/10-chrome.css).
+//  2) c-site.js gelene kadar c-scrolled'ı da bu betik tutar (yavaş ağda, betikler yüklenirken kaydırılan sayfada bant
+//     cam olsun); c-site.js çalışınca (window.CSKSite) iş ona geçer. c-site.js hiç gelmediyse sayfa yüklenince iki
+//     sınıf da geri alınır; bant JS'siz hâline döner.
+//  3) Araç çerçevesi olan sayfada (INLINE_TOOLS) çerçevelerin yükseklik bildirimi buradan da dinlenir. Ortak site.js
+//     dinleyicisini sayfa ayrıştırılınca kurar; ekrana yakın çerçeveler ondan önce bildirirse bildirim kaçar ve
+//     çerçeve yedek yüksekliğinde kalır (boş panel ya da kesik araç). Gövde src/js/site.js'teki dinleyiciyle aynıdır;
+//     aynı yüksekliğin iki kez yazılması zararsızdır.
+// Betik stil dosyalarının ardında durur ve orada kalmalıdır: tarayıcı onu çalıştırmak için stilleri bekler, böylece
+// ertelenmiş betikler (site.js, c-*.js) her tarayıcıda stil uygulanmış sayfada çalışır. c-site.js'in "bu öğe ekranda
+// mı" ölçümü buna dayanır. Satır içi betiğe izin vermeyen bir sunucuda c-js'i c-site.js ekler.
+const INLINE =
+  '(function(d,w){d.classList.add("c-js");function s(){w.CSKSite?w.removeEventListener("scroll",s):d.classList.toggle("c-scrolled",w.pageYOffset>12)}w.addEventListener("scroll",s,{passive:true});w.addEventListener("load",function(){w.CSKSite||(w.removeEventListener("scroll",s),d.classList.remove("c-js","c-scrolled"))})})(document.documentElement,window)';
+const INLINE_TOOLS =
+  'addEventListener("message",function(e){var h=e.data&&e.data.cskEmbedHeight,f,i;if(typeof h!=="number"||!isFinite(h))return;f=document.querySelectorAll("iframe[data-tool-frame]");for(i=0;i<f.length;i++)if(f[i].contentWindow===e.source){f[i].height=String(Math.max(120,Math.min(4000,Math.ceil(h))));return}})';
+
 export default {
   id: 'c',
   outDir: 'site-c',
   themeColor: '#031820', // css/00-tokens.css --k-deep ile aynı
   pages: { 'pages/home.mjs': home },
   bodyClass: (page) => `theme-c c-page--${page.section || 'none'}${isHome(page) ? ' c-home' : ''}`,
-  // c-js ("betikler çalışıyor") ilk çizimden önce eklenir: üst bant sayfa açılırken cam görünüp sönmesin (css/10-chrome.css).
-  // c-site.js yüklenemediyse (window.CSKSite yok) sınıf sayfa yüklenince geri alınır; bant JS'siz hâline döner.
-  // Satır içi betiğe izin vermeyen bir sunucuda sınıfı c-site.js ekler (bant o zaman tek adımda yerine oturur).
-  head: () =>
-    '<meta name="color-scheme" content="dark">\n<script>(function(d){d.classList.add("c-js");addEventListener("load",function(){window.CSKSite||d.classList.remove("c-js")})})(document.documentElement)</script>\n',
+  head: (page) =>
+    `<meta name="color-scheme" content="dark">\n<script>${INLINE}${/data-tool-frame/.test(page.html || '') ? ';' + INLINE_TOOLS : ''}</script>\n`,
   beforeHeader: backdrop,
   scripts: (page) => {
     const shot = shotFor(page);

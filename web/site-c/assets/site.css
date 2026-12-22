@@ -10703,6 +10703,17 @@ html.c-rm :is(.theme-c.c-page--araclar, .theme-c.c-page--blog) .page-hero__intro
   pointer-events: auto;
 }
 
+/* sayfanın sonunda, kapanış çağrısı şeridin altına gelince şerit çekilir (js/c-site.js .is-past ekler): atlanacak bölüm
+   kalmamıştır. Odak şeritteyken sınıf eklenmez; JS yoksa şerit hep görünür. */
+.theme-c .tool-jump__inner {
+  transition: opacity 0.3s var(--k-ease);
+}
+
+.theme-c .tool-jump.is-past .tool-jump__inner {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* telefonda satır yana kayar: sağ uç sönerek biter (devamı olduğu anlaşılır); sona kaydırılınca son etiket
    sönen bölgenin dışında kalır. 660px: beş etiketin (620px) sayfa sütununa sığdığı genişlik — etiketler değişirse
    bu değer de değişmeli; sığan şeridin ucu söndürülmez. */
