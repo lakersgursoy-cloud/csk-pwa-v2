@@ -6,25 +6,49 @@
 //   node web/build.mjs --strict   rotada tanımlı ama henüz üretilmemiş sayfaya giden bağlantı ve
 //                                 redirects.json içinde sayfası henüz üretilmemiş blog hedefi de hata sayılır
 //   node web/build.mjs --base=/alt-yol/   404 sayfasındaki kök-mutlak bağlantıların ön eki (varsayılan "/")
+//   node web/build.mjs --theme=c  ayrı tema üretimi: src/themes/c/ → site-c/ (site/ dokunulmaz; --check ile de çalışır)
+//   node web/build.mjs --explicit-index   iç bağlantılar "/" yerine "index.html" ile biter (klasör adresi sunmayan barındırma)
+//   node web/build.mjs --out=<klasör>  çıktıyı başka bir klasöre yazar (göreli yol web/ klasörüne göredir; deneme üretimleri için)
 import { readdir, readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SRC = join(ROOT, 'src');
-const OUT = join(ROOT, 'site');
 const args = process.argv.slice(2);
 const CHECK = args.includes('--check');
 const INDEX = args.includes('--index');
 const STRICT = args.includes('--strict');
 const BASE = (args.find((a) => a.startsWith('--base=')) || '--base=/').slice(7).replace(/\/?$/, '/');
+const EXPLICIT_INDEX = args.includes('--explicit-index');
+const THEME_ID = (args.find((a) => a.startsWith('--theme=')) || '').slice(8);
+const OUT_ARG = (args.find((a) => a.startsWith('--out=')) || '').slice(6);
 
 const load = (rel) => import(pathToFileURL(join(SRC, rel)).href);
 const data = (await load('data.mjs')).default;
 const layout = await load('layout.mjs');
 const components = await load('components.mjs');
+
+// ---- tema (isteğe bağlı) ----------------------------------------------------------------------
+// Tema yoksa üretim eskisiyle birebir aynıdır. Tema: src/themes/<id>/theme.mjs (bkz. src/themes/c/theme.mjs).
+let theme = null;
+if (THEME_ID) {
+  const themeFile = join(SRC, 'themes', THEME_ID, 'theme.mjs');
+  if (!/^[a-z0-9-]+$/.test(THEME_ID) || !existsSync(themeFile)) {
+    console.error(`Bilinmeyen tema: ${THEME_ID} (src/themes/<ad>/theme.mjs yok)`);
+    process.exit(1);
+  }
+  theme = (await import(pathToFileURL(themeFile).href)).default;
+}
+const OUT = OUT_ARG ? resolve(ROOT, OUT_ARG) : join(ROOT, theme ? theme.outDir : 'site');
+const OUT_NAME = OUT_ARG ? relative(ROOT, OUT) || '.' : theme ? theme.outDir : 'site';
+// --out ile yanlışlıkla kaynağı ya da depo kökünü silmemek için: hedef web/ klasörünün kendisi, üstü ya da src/ olamaz.
+if (OUT_ARG && (OUT === ROOT || ROOT.startsWith(OUT + '/') || OUT === SRC || OUT.startsWith(SRC + '/') || SRC.startsWith(OUT + '/'))) {
+  console.error(`--out bu klasör olamaz: ${OUT}`);
+  process.exit(1);
+}
 
 const errors = [];
 const notices = [];
@@ -48,6 +72,23 @@ for (const file of pageFiles) {
   }
 }
 
+// Tema sayfaları: aynı path'teki ortak sayfanın yerini alır (ör. temanın ana sayfası).
+if (theme) {
+  for (const [file, mod] of Object.entries(theme.pages || {})) {
+    const result = await mod({ data, layout, components });
+    for (const page of [result].flat()) {
+      if (!page) continue;
+      for (const key of ['path', 'title', 'description', 'html']) {
+        if (typeof page[key] !== 'string' || !page[key].trim()) errors.push(`themes/${theme.id}/${file}: sayfa nesnesinde "${key}" eksik`);
+      }
+      const i = pages.findIndex((p) => p.path === page.path);
+      const entry = { ...page, source: `themes/${theme.id}/${file}` };
+      if (i >= 0) pages[i] = entry;
+      else pages.push(entry);
+    }
+  }
+}
+
 // ---- css / js / varlıklar -------------------------------------------------------------------
 const cssDir = join(SRC, 'css');
 const cssAll = (await readdir(cssDir)).filter((f) => f.endsWith('.css'));
@@ -57,10 +98,33 @@ let css = '';
 for (const f of cssOrder) css += `/* ==== ${f} ==== */\n${(await readFile(join(cssDir, f), 'utf8')).trim()}\n\n`;
 const js = await readFile(join(SRC, 'js', 'site.js'), 'utf8');
 const assetFiles = (await readdir(join(SRC, 'assets'))).filter((f) => !f.startsWith('.'));
-const version = createHash('sha1').update(css).update(js).digest('hex').slice(0, 8);
+
+// Tema: kendi CSS'i ortak CSS'in ARDINDAN eklenir (alfabetik); kendi JS dosyaları ve varlıkları /assets/ altına yazılır.
+const themeDir = theme ? join(SRC, 'themes', theme.id) : null;
+const themeJs = new Map(); // dosya adı → içerik
+const themeAssetFiles = [];
+if (theme) {
+  const tcss = existsSync(join(themeDir, 'css')) ? (await readdir(join(themeDir, 'css'))).filter((f) => f.endsWith('.css')).sort() : [];
+  for (const f of tcss) {
+    css += `/* ==== themes/${theme.id}/${f} ==== */\n${(await readFile(join(themeDir, 'css', f), 'utf8')).trim()}\n\n`;
+    cssOrder.push(`themes/${theme.id}/${f}`);
+  }
+  if (existsSync(join(themeDir, 'js'))) {
+    for (const f of (await readdir(join(themeDir, 'js'))).filter((f) => f.endsWith('.js')).sort()) themeJs.set(f, await readFile(join(themeDir, 'js', f), 'utf8'));
+  }
+  if (existsSync(join(themeDir, 'assets'))) themeAssetFiles.push(...(await readdir(join(themeDir, 'assets'))).filter((f) => !f.startsWith('.')));
+  for (const f of [...themeJs.keys(), ...themeAssetFiles]) {
+    if (assetFiles.includes(f) || f === 'site.js' || f === 'site.css') errors.push(`themes/${theme.id}: ${f} ortak bir varlıkla aynı adı taşıyor`);
+  }
+}
+const versionHash = createHash('sha1').update(css).update(js);
+for (const content of themeJs.values()) versionHash.update(content);
+const version = versionHash.digest('hex').slice(0, 8);
 
 // site/ içinde var olacak kök-mutlak yollar
 const assetPaths = new Set(['/assets/site.css', '/assets/site.js', ...assetFiles.map((f) => `/assets/${f}`)]);
+for (const f of [...themeJs.keys(), ...themeAssetFiles]) assetPaths.add(`/assets/${f}`);
+const renderOpts = { index: INDEX, version, ...(theme ? { theme } : {}) };
 const fileOf = (p) => (p.endsWith('/') ? `${p}index.html` : p);
 
 // ---- doğrulama ------------------------------------------------------------------------------
@@ -89,7 +153,7 @@ for (const r of declaredRoutes) if (!byPath.has(r)) notices.push(`Rota tanımlı
 const rendered = new Map();
 for (const page of pages) {
   if (typeof page.html !== 'string') continue;
-  rendered.set(page.path, layout.renderPage(page, { index: INDEX, version, basePath: BASE }));
+  rendered.set(page.path, layout.renderPage(page, { ...renderOpts, basePath: BASE, ...(EXPLICIT_INDEX ? { explicitIndex: true } : {}) }));
 }
 
 const FORBIDDEN = ['{{', '[ÜCRET', 'data-picture-slot', 'undefined', '[object Object]', 'NaN'];
@@ -100,7 +164,7 @@ for (const page of pages) {
   const full = rendered.get(at);
   if (!full) continue;
   // tam belge kök-mutlak hâliyle denetlenir
-  const raw = layout.renderPage({ ...page, absoluteLinks: true }, { index: INDEX, version, basePath: '/' });
+  const raw = layout.renderPage({ ...page, absoluteLinks: true }, { ...renderOpts, basePath: '/' });
 
   const h1 = (raw.match(/<h1[\s>]/g) || []).length;
   if (h1 !== 1) errors.push(`${at}: ${h1} adet <h1> var (tam 1 olmalı)`);
@@ -145,7 +209,7 @@ for (const page of pages) {
       } else if (byPath.has(clean)) {
         if (hash) {
           const target = byPath.get(clean);
-          const targetHtml = layout.renderPage(target, { basePath: '/' });
+          const targetHtml = layout.renderPage(target, { basePath: '/', ...(theme ? { theme } : {}) });
           if (!new RegExp(`\\sid="${hash.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(targetHtml)) errors.push(`${at}: ${clean} sayfasında #${hash} yok`);
         }
       } else if (declaredRoutes.has(clean)) {
@@ -250,18 +314,19 @@ if (CHECK && !errors.length && existsSync(OUT)) {
   const expected = new Map([...rendered].map(([path, html]) => [fileOf(path).slice(1), html]));
   expected.set('assets/site.css', css);
   expected.set('assets/site.js', js);
+  for (const [f, content] of themeJs) expected.set(`assets/${f}`, content);
   for (const [rel, content] of extraFiles) expected.set(rel, content);
-  if (!INDEX && existsSync(join(OUT, 'sitemap.xml'))) errors.push('site/ güncel değil: sitemap.xml önizleme üretiminde olmamalı (node web/build.mjs çalıştır)');
+  if (!INDEX && existsSync(join(OUT, 'sitemap.xml'))) errors.push(`${OUT_NAME}/ güncel değil: sitemap.xml önizleme üretiminde olmamalı (node web/build.mjs çalıştır)`);
   for (const [rel, content] of expected) {
     const file = join(OUT, rel);
-    if (!existsSync(file)) errors.push(`site/ güncel değil: ${rel} yok (node web/build.mjs çalıştır)`);
-    else if ((await readFile(file, 'utf8')) !== content) errors.push(`site/ güncel değil: ${rel} (node web/build.mjs çalıştır)`);
+    if (!existsSync(file)) errors.push(`${OUT_NAME}/ güncel değil: ${rel} yok (node web/build.mjs çalıştır)`);
+    else if ((await readFile(file, 'utf8')) !== content) errors.push(`${OUT_NAME}/ güncel değil: ${rel} (node web/build.mjs çalıştır)`);
   }
   const walk = async (dir, pre = '') => {
     for (const e of await readdir(join(OUT, dir), { withFileTypes: true })) {
       const rel = `${pre}${e.name}`;
       if (e.isDirectory()) await walk(join(dir, e.name), `${rel}/`);
-      else if (rel.endsWith('.html') && !expected.has(rel) && !(rel.startsWith('assets/') && assetFiles.includes(rel.slice(7)))) errors.push(`site/ güncel değil: ${rel} artık üretilmiyor`);
+      else if (rel.endsWith('.html') && !expected.has(rel) && !(rel.startsWith('assets/') && (assetFiles.includes(rel.slice(7)) || themeAssetFiles.includes(rel.slice(7))))) errors.push(`${OUT_NAME}/ güncel değil: ${rel} artık üretilmiyor`);
     }
   };
   await walk('');
@@ -279,14 +344,16 @@ if (!errors.length && !CHECK) {
   await writeFile(join(OUT, 'assets', 'site.css'), css);
   await writeFile(join(OUT, 'assets', 'site.js'), js);
   for (const f of assetFiles) await copyFile(join(SRC, 'assets', f), join(OUT, 'assets', f));
+  for (const [f, content] of themeJs) await writeFile(join(OUT, 'assets', f), content);
+  for (const f of themeAssetFiles) await copyFile(join(themeDir, 'assets', f), join(OUT, 'assets', f));
   await writeFile(join(OUT, '.nojekyll'), '');
   for (const [rel, content] of extraFiles) await writeFile(join(OUT, rel), content);
 }
 
 // ---- rapor ----------------------------------------------------------------------------------
-const mode = `${CHECK ? 'denetim' : 'üretim'}${INDEX ? ' · index açık' : ' · önizleme (noindex)'}${STRICT ? ' · strict' : ''}`;
+const mode = `${CHECK ? 'denetim' : 'üretim'}${INDEX ? ' · index açık' : ' · önizleme (noindex)'}${STRICT ? ' · strict' : ''}${theme ? ` · tema ${theme.id} → ${OUT_NAME}/` : ''}${EXPLICIT_INDEX ? ' · index.html bağlantıları' : ''}`;
 console.log(`csk web · ${mode}`);
-console.log(`  ${pages.length} sayfa · css: ${cssOrder.join(', ')} · ${assetFiles.length} varlık · v=${version}`);
+console.log(`  ${pages.length} sayfa · css: ${cssOrder.join(', ')} · ${assetFiles.length + themeJs.size + themeAssetFiles.length} varlık · v=${version}`);
 // blog sayfaları (yüzlerce) tek tek değil sayıyla yazılır
 const isBlogPage = (p) => /^\/(blog|post)\//.test(p);
 for (const p of [...byPath.keys()].filter((p) => !isBlogPage(p)).sort()) console.log(`  ${p}`);
@@ -307,7 +374,7 @@ if (notices.length) {
 if (errors.length) {
   console.error(`\n${errors.length} HATA:`);
   for (const e of errors) console.error(`  ✗ ${e}`);
-  console.error(CHECK ? '' : '\nsite/ yazılmadı.');
+  console.error(CHECK ? '' : `\n${OUT_NAME}/ yazılmadı.`);
   process.exit(1);
 }
 if (STRICT && notices.length) {

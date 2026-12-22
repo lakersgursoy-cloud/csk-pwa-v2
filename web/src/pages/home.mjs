@@ -1,6 +1,9 @@
 // Ana sayfa ("/"). Tasarım: B-Su-telefon / B-Su-masaustu.
 import { latestPostCards } from './blog.mjs';
 
+/** Ana sayfa giriş cümlesi (tema ana sayfaları da kullanır: src/themes/c/pages/home.mjs). */
+export const HOME_LEAD = '4 yaştan yetişkine, Ankara’da üç tesiste yüzme dersleri. Önce kimin yüzeceğini söyle, gerisini birlikte planlayalım.';
+
 export default async function home(ctx) {
   const { data, components: c } = ctx;
   const { site, homeCards } = data;
@@ -19,7 +22,7 @@ export default async function home(ctx) {
 </div>
 <div class="home-hero__intro">
 ${c.wave()}
-<p class="home-hero__lead">4 yaştan yetişkine, Ankara’da üç tesiste yüzme dersleri. Önce kimin yüzeceğini söyle, gerisini birlikte planlayalım.</p>
+<p class="home-hero__lead">${c.t(HOME_LEAD)}</p>
 </div>
 </div>
 <div class="home-who">

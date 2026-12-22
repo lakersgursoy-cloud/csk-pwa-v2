@@ -1,0 +1,313 @@
+/* Tema C · 42-team — yarış takımı (/yaris-takimi/): gece, yıldızların altında kulvarlar.
+   Giriş sahnenin üstünde bir afiş gibi durur; kutular camdır. Aşağıda yol bir kulvar ipi gibi dizilir,
+   sayfa koyu yeşil "seçmeler" bandıyla (uzaklaşan kulvar çizgileri) biter. */
+
+/* ---------- giriş: sahnenin üstünde ---------- */
+/* Pencerenin sayfaya göre ayarı (11-backdrop.css → --bd-veil): bu sayfada yazılar kendi camını / gölgesini taşır,
+   sahnenin geneli daha az tüllenir ki yıldızlar ve havuz canlı kalsın. */
+.theme-c .c-backdrop--gece-kulvar {
+  --bd-veil: 20%;
+}
+
+.theme-c .team-hero {
+  position: relative;
+  overflow: hidden; /* tam genişlikteki karartma yatay taşma yaratmasın */
+  overflow: clip;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(calc(100svh - var(--k-header-h)), 860px);
+  padding-block: clamp(72px, 14vh, 150px) clamp(28px, 4vw, 52px);
+  background: none;
+  color: var(--k-foam);
+}
+
+.theme-c .team-hero__inner {
+  flex: 1 1 auto;
+}
+
+/* ikinci satır (telefonda "takımı") su ışığıyla boyanır; ilk satır köpük beyazı kalır */
+.theme-c .team-hero__title {
+  padding-bottom: 0.06em; /* "ş" ve "ı" kuyrukları kırpılmasın */
+  background: var(--k-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--k-abyss) 50%, transparent))
+    drop-shadow(0 3px 26px color-mix(in srgb, var(--k-abyss) 72%, transparent));
+}
+
+.theme-c .team-hero__title::first-line {
+  color: var(--k-foam);
+}
+
+.theme-c .team-hero__wave {
+  color: var(--k-aqua);
+}
+
+.theme-c .team-hero__line {
+  position: relative;
+  color: var(--k-mint);
+  text-shadow: var(--k-text-shadow);
+}
+
+/* Dar ekranda metin havuzun ve şelalenin üstüne düşer: sloganın arkasından başlayan, kenarsız bir karartma
+   sahneyi yalnızca metnin altında söndürür (ufuk, yıldızlar ve havuzun uzak ucu açık kalır). Yalnızca süs. */
+.theme-c .team-hero__line::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -170px;
+  left: calc(var(--gutter) * -1);
+  width: 100vw;
+  height: 620px;
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    color-mix(in srgb, var(--k-abyss) 22%, transparent) 84px,
+    color-mix(in srgb, var(--k-abyss) 48%, transparent) 160px,
+    color-mix(in srgb, var(--k-abyss) 48%, transparent) 70%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.theme-c .team-hero__pill {
+  background: color-mix(in srgb, var(--k-abyss) 46%, transparent);
+  border: 1px solid var(--k-hairline-strong);
+  color: var(--k-foam);
+  letter-spacing: 0.02em;
+}
+
+.theme-c .team-hero__lead {
+  color: var(--k-foam);
+  text-shadow: var(--k-text-shadow);
+}
+
+/* üç kutu: sahnenin üstünde cam */
+.theme-c .team-stats__item {
+  position: relative;
+  background: var(--k-glass);
+  border: 1px solid var(--k-hairline);
+  box-shadow: var(--k-top-light);
+  -webkit-backdrop-filter: var(--k-blur);
+  backdrop-filter: var(--k-blur);
+}
+
+.theme-c .team-stats__value {
+  align-self: flex-start;
+  background: var(--k-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.theme-c .team-stats__label {
+  color: var(--k-soft);
+}
+
+/* camın bulanıklığı desteklenmiyorsa kutu opak kalır (yazı her durumda okunur) */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .theme-c .team-stats__item {
+    background: var(--k-glass-solid);
+  }
+}
+
+@media (min-width: 980px) {
+  .theme-c .team-hero__title {
+    letter-spacing: -0.045em;
+  }
+
+  /* Geniş ekranda giriş metni sahnenin (havuzun) üstünde koyu cam bir karttır; karartma şeridi gerekmez. */
+  .theme-c .team-hero__intro {
+    gap: 16px;
+    padding: clamp(22px, 2.2vw, 30px);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--k-abyss) 54%, transparent),
+      color-mix(in srgb, var(--k-abyss) 68%, transparent)
+    );
+    border: 1px solid var(--k-hairline);
+    border-radius: var(--r-card);
+    box-shadow: var(--k-top-light), var(--k-shadow);
+    -webkit-backdrop-filter: var(--k-blur);
+    backdrop-filter: var(--k-blur);
+  }
+
+  .theme-c .team-hero__line::before {
+    content: none;
+  }
+
+  .theme-c .team-hero__line,
+  .theme-c .team-hero__lead {
+    text-shadow: none;
+  }
+
+  .theme-c .team-hero__btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- takıma giden yol: kulvar ipi ---------- */
+.theme-c .team-path__item {
+  position: relative;
+}
+
+/* numaraları birbirine bağlayan ince çizgi (telefonda dikey, geniş ekranda yatay) */
+.theme-c .team-path__item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 54px;
+  bottom: -14px;
+  left: 23.5px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--k-hairline-strong), var(--k-hairline));
+}
+
+.theme-c .team-path__num {
+  position: relative;
+  background: var(--k-glass-solid);
+  border: 1px solid var(--k-hairline-strong);
+  box-shadow: var(--k-top-light);
+  color: var(--k-mint);
+}
+
+.theme-c .team-path__card {
+  background: var(--k-glass-solid);
+  border-color: var(--k-hairline);
+  box-shadow: var(--k-top-light);
+}
+
+.theme-c .team-path__title {
+  color: var(--k-foam);
+}
+
+/* 3. aşama: yolun vardığı yer — sayfanın bu ekrandaki tek parlayan öğesi */
+.theme-c .team-path__item--current .team-path__num {
+  background: var(--k-grad-cta);
+  border-color: transparent;
+  box-shadow: var(--k-glow);
+  color: var(--k-on-cta);
+}
+
+.theme-c .team-path__item--current .team-path__card {
+  background: var(--k-glass-raised);
+  border-color: color-mix(in srgb, var(--k-aqua) 52%, transparent);
+  box-shadow: var(--k-top-light), var(--k-glow-soft);
+}
+
+.theme-c .team-path__item--current .team-path__title {
+  align-self: flex-start;
+  background: var(--k-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.theme-c .team-path__item--current .fact-list__item {
+  color: var(--k-foam);
+}
+
+.theme-c .team-path__item--current .fact-list__item .icon {
+  color: var(--k-aqua);
+}
+
+.theme-c .team-path__item--current .team-path__pill {
+  background: color-mix(in srgb, var(--k-aqua) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--k-aqua) 40%, transparent);
+  color: var(--k-foam);
+}
+
+@media (min-width: 768px) {
+  .theme-c .team-path__item:not(:last-child)::before {
+    top: 27.5px;
+    bottom: auto;
+    left: 68px;
+    right: -12px;
+    width: auto;
+    height: 1px;
+    background: linear-gradient(90deg, var(--k-hairline-strong), var(--k-hairline));
+  }
+}
+
+/* ---------- takım fotoğrafı ---------- */
+.theme-c .team-photo__img {
+  border: 1px solid var(--k-hairline);
+  box-shadow: var(--k-shadow);
+}
+
+/* ---------- seçmeler: koyu yeşil bant, ufka uzanan kulvarlar ---------- */
+.theme-c .team-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(100% 130% at 82% 0%, color-mix(in srgb, var(--k-club-hi) 46%, transparent), transparent 64%),
+    linear-gradient(180deg, var(--c-green-deep) 0%, var(--k-abyss) 100%);
+  border-top: 1px solid var(--k-hairline);
+  box-shadow: var(--k-top-light);
+  color: var(--k-foam);
+}
+
+/* kulvar çizgileri: bandın üstündeki ufuk noktasından yayılan ince ışınlar, ufka doğru söner (yalnızca süs) */
+.theme-c .team-cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from 90deg at 76% -34%,
+    transparent 0deg 6.6deg,
+    var(--k-hairline) 6.82deg,
+    transparent 7.04deg
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent 6%, var(--k-abyss) 100%);
+  mask-image: linear-gradient(180deg, transparent 6%, var(--k-abyss) 100%);
+  pointer-events: none;
+}
+
+.theme-c .team-cta__eyebrow {
+  color: var(--k-mint);
+}
+
+.theme-c .team-cta__title {
+  color: var(--k-foam);
+}
+
+.theme-c .team-cta__text {
+  color: var(--k-soft);
+}
+
+.theme-c .team-cta__wave {
+  color: var(--k-aqua);
+}
+
+.theme-c .team-cta__phone,
+.theme-c .team-cta__phone:hover {
+  background: color-mix(in srgb, var(--k-abyss) 30%, transparent);
+  border-color: var(--k-hairline-strong);
+  color: var(--k-foam);
+}
+
+.theme-c .team-cta__phone:hover {
+  background: color-mix(in srgb, var(--k-mint) 14%, transparent);
+  border-color: var(--k-mint);
+}
+
+/* ortak kural odak halkasını koyu yazı rengine çeviriyordu: koyu zeminde su ışığı */
+.theme-c .team-hero :focus-visible,
+.theme-c .team-cta :focus-visible {
+  outline-color: var(--k-aqua);
+}
+
+.theme-c .team-cta__slogan {
+  border-top-color: var(--k-hairline);
+}
+
+.theme-c .team-cta__big {
+  align-self: flex-start;
+  padding-bottom: 0.08em;
+  background: var(--k-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

@@ -176,15 +176,25 @@ export function depthOf(pagePath) {
 /**
  * Kök-mutlak href/src/srcset değerlerini sayfaya göre göreli yapar ("/tesisler/" → "../../tesisler/").
  * basePath verilirse (ör. 404 sayfası) göreli yerine o ön ek kullanılır ("/" ya da "/alt-yol/").
+ * explicitIndex: "/" ile biten bağlantılar (href) "index.html" ile biter ("../tesisler/index.html#adres");
+ * klasör adresini kendiliğinden index.html'e çevirmeyen barındırma için (build.mjs --explicit-index).
  */
-export function relativize(html, pagePath, basePath) {
+export function relativize(html, pagePath, basePath, { explicitIndex = false } = {}) {
   const prefix = basePath ?? '../'.repeat(depthOf(pagePath));
   const fix = (p) => {
     const out = prefix + p.slice(1);
     return out === '' ? './' : out;
   };
+  const fixLink = (p) => {
+    if (!explicitIndex) return fix(p);
+    const out = prefix + p.slice(1);
+    const cut = out.search(/[?#]/);
+    const path = cut < 0 ? out : out.slice(0, cut);
+    const rest = cut < 0 ? '' : out.slice(cut);
+    return path === '' || path.endsWith('/') ? `${path}index.html${rest}` : out;
+  };
   return html
-    .replace(/\b(href|src|poster)="(\/(?!\/)[^"]*)"/g, (_, a, p) => `${a}="${fix(p)}"`)
+    .replace(/\b(href|src|poster)="(\/(?!\/)[^"]*)"/g, (_, a, p) => `${a}="${a === 'href' ? fixLink(p) : fix(p)}"`)
     .replace(/\bsrcset="([^"]*)"/g, (_, v) => `srcset="${v.replace(/(^|,\s*)(\/(?!\/)\S*)/g, (m, sep, p) => sep + fix(p))}"`);
 }
 
@@ -199,9 +209,13 @@ export function relativize(html, pagePath, basePath) {
  *   jsonLd        <head> içine yazılacak yapılandırılmış veri nesneleri dizisi
  *   noindex       true ise sayfa her zaman noindex kalır; canonical ve og:url yazılmaz (404)
  *   absoluteLinks true ise bağlantılar göreli değil basePath ile yazılır (404 her adresten sunulduğu için)
- * options: { index: bool (false → noindex), version: önbellek kırıcı, basePath: '/' }
+ *   scripts       ek betikler (kök-mutlak varlık yolları; defer ile yüklenir) — temanın ana sayfa sahnesi gibi
+ * options: { index: bool (false → noindex), version: önbellek kırıcı, basePath: '/',
+ *            explicitIndex: bool (bkz. relativize),
+ *            theme?: { themeColor, bodyClass(page) → sınıf, beforeHeader(page) → HTML, scripts(page) → ek betik yolları,
+ *                      head(page) → <head> sonuna eklenecek HTML } — verilmezse çıktı temasız sitedir }
  */
-export function renderPage(page, { index = false, version = '', basePath = '/' } = {}) {
+export function renderPage(page, { index = false, version = '', basePath = '/', explicitIndex = false, theme = null } = {}) {
   const section = page.section || 'none';
   // ASCII olmayan yollar (blog) yüzde-kodlanır. page.canonical: aynı içeriğin asıl adresi başka bir sayfaysa onun yolu.
   const canonical = site.baseUrl + encodeURI(page.canonical || page.path);
@@ -225,7 +239,7 @@ ${page.noindex ? '' : `<link rel="canonical" href="${esc(canonical)}">
 <meta property="og:description" content="${esc(page.description)}">
 ${page.noindex ? '' : `<meta property="og:url" content="${esc(canonical)}">
 `}<meta property="og:image" content="${esc(site.baseUrl + ogImage)}">
-<meta name="theme-color" content="#0f5c36"><!-- tokens.css --c-green ile aynı -->
+${theme ? `<meta name="theme-color" content="${esc(theme.themeColor)}">` : '<meta name="theme-color" content="#0f5c36"><!-- tokens.css --c-green ile aynı -->'}
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -233,10 +247,10 @@ ${page.noindex ? '' : `<meta property="og:url" content="${esc(canonical)}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="/assets/site.css${v}">
 <script src="/assets/site.js${v}" defer></script>
-${jsonLd}</head>
-<body>
+${[...(page.scripts || []), ...((theme && theme.scripts && theme.scripts(page)) || [])].map((src) => `<script src="${esc(src)}${v}" defer></script>\n`).join('')}${theme && theme.head ? theme.head(page) : ''}${jsonLd}</head>
+<body${theme ? attrs({ class: theme.bodyClass(page) || false }) : ''}>
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
-${siteHeader({ section, waMessage: page.waMessage })}
+${theme && theme.beforeHeader ? theme.beforeHeader(page) : ''}${siteHeader({ section, waMessage: page.waMessage })}
 <main id="icerik" class="site-main${page.flushEnd ? ' site-main--flush' : ''}">
 ${page.html}
 </main>
@@ -245,7 +259,7 @@ ${actionBar({ waMessage: page.waMessage })}
 </body>
 </html>
 `;
-  return relativize(doc, page.path, page.absoluteLinks ? basePath : undefined);
+  return relativize(doc, page.path, page.absoluteLinks ? basePath : undefined, { explicitIndex });
 }
 
 export default { esc, t, attrs, icon, waLink, telLink, pageTitle, button, siteHeader, siteFooter, actionBar, depthOf, relativize, renderPage };

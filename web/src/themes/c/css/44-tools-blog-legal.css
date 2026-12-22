@@ -1,0 +1,540 @@
+/* Tema C · 44-tools-blog-legal — /araclar/, /blog/ (+ yazı sayfası) ve yasal metinler.
+   Araçlar: açık temalı araç belgeleri cam bir çerçevenin içinde "ışıklı ekran" gibi durur (belgelere dokunulmaz).
+   Blog: yazı yokken tek cam panel; kart, kategori, sayfalama ve yazı sayfası aynı reçetelerle.
+   Yasal metin: sakin belge — parıltı yok, düz yüzey, rahat satır uzunluğu. */
+
+/* =====================================================================
+   ARAÇLAR
+   ===================================================================== */
+
+/* ---------- bölüm atlama satırı: üst bandın altında süzülen cam şerit ---------- */
+.theme-c .tool-jump {
+  top: calc(var(--k-header-h) + 8px);
+  margin-top: 20px;
+  padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); /* şerit sayfa sütununun soluna yaslanır */
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none; /* şeridin dışındaki boşluk alttaki içeriği örtmesin */
+}
+
+.theme-c .tool-jump__inner {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: 0;
+  gap: 4px;
+  padding: 5px;
+  background: color-mix(in srgb, var(--k-deep-2) 74%, transparent);
+  border: 1px solid var(--k-hairline);
+  border-radius: var(--r-pill);
+  box-shadow: var(--k-top-light), var(--k-shadow);
+  -webkit-backdrop-filter: var(--k-blur);
+  backdrop-filter: var(--k-blur);
+  pointer-events: auto;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .theme-c .tool-jump__inner {
+    background: var(--k-deep-2);
+  }
+}
+
+.theme-c .tool-jump__link {
+  background: none;
+  border-color: transparent;
+  color: var(--k-foam);
+  transition: background-color 0.25s var(--k-ease), border-color 0.25s var(--k-ease), color 0.25s var(--k-ease);
+}
+
+.theme-c .tool-jump__link:hover {
+  background: color-mix(in srgb, var(--k-mint) 12%, transparent);
+  border-color: var(--k-hairline-strong);
+  color: var(--k-mint-hi);
+}
+
+.theme-c .tool-jump__link:focus-visible {
+  outline-offset: -3px;
+}
+
+/* atlanan başlık üst bandın ve süzülen şeridin altında kalmasın */
+.theme-c .tool-group,
+.theme-c #performance-lab,
+.theme-c .tool-sub__title {
+  scroll-margin-top: calc(var(--k-header-h) + 84px);
+}
+
+/* ---------- Performance Lab paneli ---------- */
+.theme-c .tool-lab {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 130% at 100% 0%, color-mix(in srgb, var(--k-lagoon) 62%, transparent), transparent 68%),
+    linear-gradient(150deg, var(--c-green-raised) 0%, var(--c-green-deep) 56%, var(--k-abyss) 100%);
+  border: 1px solid var(--k-hairline);
+  box-shadow: var(--k-top-light), var(--k-shadow);
+  color: var(--k-foam);
+}
+
+/* ölçüm ızgarası: panelin sağında sönerek kaybolan noktalar (yalnızca süs) */
+.theme-c .tool-lab::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 38%;
+  background: radial-gradient(circle, var(--k-hairline-strong) 1px, transparent 1.6px) 0 0 / 22px 22px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, var(--k-abyss));
+  mask-image: linear-gradient(90deg, transparent, var(--k-abyss));
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.theme-c .tool-lab :focus-visible {
+  outline-color: var(--k-aqua);
+}
+
+.theme-c .tool-lab__wave {
+  color: var(--k-aqua);
+}
+
+.theme-c .tool-lab .eyebrow {
+  color: var(--k-mint);
+}
+
+.theme-c .tool-lab p {
+  color: var(--k-soft);
+}
+
+.theme-c .tool-lab__title {
+  color: var(--k-foam);
+}
+
+/* ---------- araç çerçevesi ----------
+   Araç belgesi açık temalıdır ve değişmez; kart onu saran cam bir çerçevedir:
+   üstte ışıklı noktalı etiket, ortada aracın "ekranı", altta yazıya giden bağlantı. */
+.theme-c .tool-card {
+  gap: 0;
+  padding: 6px;
+  background: var(--k-glass-solid);
+  border: 1px solid var(--k-hairline);
+  border-radius: 24px;
+  box-shadow: var(--k-top-light);
+}
+
+.theme-c .tool-card__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 6px 12px 10px;
+  font-size: var(--fs-17);
+  letter-spacing: -0.01em;
+  color: var(--k-foam);
+}
+
+.theme-c .tool-card__title::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--k-aqua);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--k-aqua) 18%, transparent);
+}
+
+/* köşe yarıçapı araç belgesinin kendi kartıyla (17px) aynı: açık zemin köşelerden taşmaz */
+.theme-c .tool-embed {
+  background: var(--k-foam);
+  border-radius: 17px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--k-abyss) 50%, transparent);
+}
+
+.theme-c .tool-embed__frame {
+  color-scheme: light; /* araç belgesi açık temalı: çerçevesi de açık kalır (yüklenirken koyu parlama olmaz) */
+  background: var(--k-foam);
+}
+
+.theme-c .tool-card__more {
+  padding: 2px 12px 0;
+}
+
+/* blog yazısının içindeki araç: çerçevesi yazının panelinden ayrışsın */
+.theme-c .post .tool-embed {
+  box-shadow: 0 0 0 6px var(--k-deep-2), 0 0 0 7px var(--k-hairline);
+  margin-block: 30px;
+}
+
+.theme-c .tool-sub__title {
+  color: var(--k-foam);
+}
+
+.theme-c .tool-sub__title::after {
+  background: linear-gradient(90deg, var(--k-hairline-strong), transparent);
+}
+
+/* =====================================================================
+   BLOG
+   ===================================================================== */
+
+/* ---------- yazı yokken: sahnenin üstünde cam panel (arma + iki düğme) ---------- */
+.theme-c .blog-empty {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 22px;
+  padding: clamp(22px, 3.4vw, 40px);
+  background: var(--k-glass);
+  border: 1px solid var(--k-hairline);
+  border-radius: var(--r-panel);
+  box-shadow: var(--k-top-light), var(--k-shadow);
+  -webkit-backdrop-filter: var(--k-blur);
+  backdrop-filter: var(--k-blur);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .theme-c .blog-empty {
+    background: var(--k-glass-solid);
+  }
+}
+
+/* su halkaları: armadan yayılır, panelin içinde söner (yalnızca süs) */
+.theme-c .blog-empty::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: clamp(22px, 3.4vw, 40px);
+  width: 560px;
+  aspect-ratio: 1;
+  margin: -280px 0 0 -246px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 37px, var(--k-hairline) 37px 38px);
+  -webkit-mask-image: radial-gradient(closest-side, var(--k-abyss) 18%, transparent 100%);
+  mask-image: radial-gradient(closest-side, var(--k-abyss) 18%, transparent 100%);
+  pointer-events: none;
+}
+
+.theme-c .blog-empty__mark {
+  height: 68px;
+  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--k-abyss) 70%, transparent))
+    drop-shadow(0 0 16px color-mix(in srgb, var(--k-aqua) 34%, transparent));
+}
+
+@media (min-width: 600px) {
+  .theme-c .blog-empty {
+    gap: clamp(24px, 4vw, 44px);
+    padding-right: clamp(32px, 6vw, 72px);
+  }
+}
+
+/* ---------- liste ---------- */
+.theme-c .blog-list__page {
+  color: var(--k-dim);
+}
+
+.theme-c .blog-cats__link {
+  background: var(--k-glass-solid);
+  border-color: var(--k-hairline);
+  box-shadow: var(--k-top-light);
+  color: var(--k-foam);
+  transition: border-color 0.25s var(--k-ease), color 0.25s var(--k-ease);
+}
+
+.theme-c .blog-cats__link:hover {
+  border-color: var(--k-hairline-strong);
+  color: var(--k-mint-hi);
+}
+
+.theme-c .blog-cats__link[aria-current="page"] {
+  background: var(--k-grad-cta);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--k-on-cta);
+}
+
+.theme-c .blog-cats__count {
+  color: var(--k-dim);
+}
+
+.theme-c .blog-cats__link[aria-current="page"] .blog-cats__count {
+  color: var(--k-on-cta);
+}
+
+/* ---------- yazı kartı ---------- */
+.theme-c .post-card {
+  background: var(--k-glass-solid);
+  border-color: var(--k-hairline);
+  box-shadow: var(--k-top-light);
+  transition: border-color 0.3s var(--k-ease), box-shadow 0.3s var(--k-ease), transform 0.3s var(--k-ease);
+}
+
+.theme-c .post-card:hover {
+  border-color: var(--k-hairline-strong);
+  box-shadow: var(--k-top-light), var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.theme-c .post-card__img {
+  background: var(--k-deep-2);
+}
+
+.theme-c .post-card__meta,
+.theme-c .post__meta {
+  color: var(--k-dim);
+}
+
+.theme-c .post-card__title a {
+  color: var(--k-foam);
+}
+
+.theme-c .post-card:hover .post-card__title a {
+  color: var(--k-mint-hi);
+}
+
+.theme-c .post-card__excerpt {
+  color: var(--k-soft);
+}
+
+/* ---------- sayfalama ---------- */
+.theme-c .pager__num {
+  color: var(--k-foam);
+}
+
+.theme-c a.pager__num:hover {
+  background: color-mix(in srgb, var(--k-mint) 12%, transparent);
+  color: var(--k-mint-hi);
+}
+
+.theme-c .pager__num[aria-current="page"] {
+  background: var(--k-grad-cta);
+  color: var(--k-on-cta);
+}
+
+.theme-c a.pager__step {
+  background: var(--k-glass-solid);
+  border-color: var(--k-hairline);
+  box-shadow: var(--k-top-light);
+  color: var(--k-foam);
+}
+
+.theme-c a.pager__step:hover {
+  border-color: var(--k-hairline-strong);
+  color: var(--k-mint-hi);
+}
+
+/* ---------- yazı sayfası ---------- */
+.theme-c .post__title {
+  color: var(--k-foam);
+  text-shadow: var(--k-text-shadow);
+}
+
+.theme-c .post__head .wave {
+  color: var(--k-aqua);
+}
+
+.theme-c .post__meta {
+  color: var(--k-soft);
+  text-shadow: var(--k-text-shadow);
+}
+
+.theme-c .post__cover img {
+  border: 1px solid var(--k-hairline);
+}
+
+.theme-c .post__body {
+  background: var(--c-surface);
+  border-color: var(--k-hairline);
+  color: var(--k-soft);
+}
+
+.theme-c .post__body h2 {
+  color: var(--k-mint-hi);
+}
+
+.theme-c .post__body h3,
+.theme-c .post__body h4,
+.theme-c .post__body strong,
+.theme-c .post__body blockquote {
+  color: var(--k-foam);
+}
+
+.theme-c .post__body li::marker {
+  color: var(--k-aqua);
+}
+
+.theme-c .post__body blockquote {
+  border-inline-start-color: var(--k-aqua);
+}
+
+.theme-c .post__body hr {
+  background: var(--k-hairline);
+}
+
+.theme-c .post__body img {
+  background: var(--k-deep-2);
+}
+
+.theme-c .post__body figcaption {
+  color: var(--k-dim);
+}
+
+/* tablo: kenar gölgesi açık yazı rengiyle değil koyu suyla çizilir */
+.theme-c .post__table {
+  border-color: var(--k-hairline);
+  background:
+    linear-gradient(to right, var(--c-surface) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--c-surface) 30%, transparent) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--k-abyss) 85%, transparent), transparent) left center / 16px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--k-abyss) 85%, transparent), transparent) right center / 16px 100% no-repeat scroll,
+    var(--c-surface);
+}
+
+.theme-c .post__table th,
+.theme-c .post__table td,
+.theme-c .post__table thead tr:last-child > * {
+  border-bottom-color: var(--k-hairline);
+}
+
+.theme-c .post__table tr:last-child > * {
+  border-bottom: 0;
+}
+
+.theme-c .post__table thead tr:last-child > * {
+  border-bottom: 1px solid var(--k-hairline);
+}
+
+.theme-c .post__table th {
+  background: color-mix(in srgb, var(--k-mint) 9%, var(--c-surface));
+  color: var(--k-mint);
+}
+
+.theme-c .post__table td:first-child {
+  color: var(--k-foam);
+}
+
+/* yan sütun: kategoriler */
+.theme-c .post__aside {
+  background: var(--k-glass-solid);
+  border: 1px solid var(--k-hairline);
+  box-shadow: var(--k-top-light);
+}
+
+.theme-c .post__aside-title {
+  color: var(--k-foam);
+}
+
+.theme-c .post__aside-list a {
+  border-bottom-color: var(--k-hairline);
+  color: var(--k-soft);
+}
+
+.theme-c .post__aside-list a:hover {
+  color: var(--k-mint-hi);
+}
+
+.theme-c .post__aside-count {
+  color: var(--k-mint);
+}
+
+@media (min-width: 1040px) {
+  .theme-c .post__aside {
+    top: calc(var(--k-header-h) + 24px);
+  }
+}
+
+/* =====================================================================
+   YASAL METİNLER — sakin belge
+   ===================================================================== */
+.theme-c .legal__article {
+  background: var(--c-surface);
+  border-color: var(--k-hairline);
+}
+
+.theme-c .legal__head {
+  border-bottom-color: var(--k-hairline);
+}
+
+.theme-c .legal__title {
+  color: var(--k-foam);
+}
+
+.theme-c .legal__head .wave {
+  color: var(--k-lagoon);
+}
+
+.theme-c .legal__updated {
+  color: var(--k-dim);
+}
+
+.theme-c .legal__body {
+  color: var(--k-soft);
+}
+
+.theme-c .legal__h2,
+.theme-c .legal__h3 {
+  color: var(--k-foam);
+}
+
+.theme-c .legal__body li::marker {
+  color: var(--k-dim);
+}
+
+.theme-c .legal__body a {
+  color: var(--k-mint-hi);
+}
+
+.theme-c .legal__table-wrap {
+  border-color: var(--k-hairline);
+}
+
+.theme-c .legal__table th,
+.theme-c .legal__table td {
+  border-bottom-color: var(--k-hairline);
+}
+
+.theme-c .legal__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.theme-c .legal__table tbody th {
+  color: var(--k-foam);
+}
+
+.theme-c .legal__table thead th {
+  background: color-mix(in srgb, var(--k-mint) 9%, var(--c-surface));
+  color: var(--k-mint);
+}
+
+.theme-c .legal__more-link {
+  color: var(--k-mint-hi);
+}
+
+/* telefonda kart yok: metin doğrudan sayfa zeminine yazılır */
+@media (max-width: 599.98px) {
+  .theme-c .legal__article {
+    background: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .theme-c .legal__side {
+    top: calc(var(--k-header-h) + 24px);
+  }
+
+  .theme-c .legal__toc {
+    border-bottom-color: var(--k-hairline);
+  }
+
+  .theme-c .legal__toc ol {
+    border-left-color: var(--k-hairline);
+  }
+
+  .theme-c .legal__toc a {
+    color: var(--k-dim);
+  }
+
+  .theme-c .legal__toc a:hover {
+    border-left-color: var(--k-mint);
+    color: var(--k-foam);
+  }
+}

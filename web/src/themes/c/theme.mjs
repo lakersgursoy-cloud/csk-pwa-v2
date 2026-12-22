@@ -1,0 +1,55 @@
+// Tema C · "Sürreal havuz" — sitenin ikinci, ayrı görünümü.
+//   node web/build.mjs --theme=c   →  web/site-c/   (web/site/ ve ortak kaynaklar değişmez)
+//
+// Bu klasör:
+//   theme.mjs        tema ayarı (bu dosya): çıktı klasörü, gövde sınıfı, sayfa başındaki "pencere", ek betikler
+//   shots.mjs        iç sayfaların pencereleri (kamera konumları)
+//   pages/*.mjs      ortak sayfanın yerine geçen tema sayfaları (yalnızca ana sayfa)
+//   css/*.css        ortak CSS'in ardından, ad sırasıyla eklenir (00-tokens → 10-chrome → 11-backdrop → 20-components → 30-home → 4x sayfalar)
+//   js/*.js          /assets/ altına yazılır (c-scene.js: WebGL sahnesi, c-journey.js: ana sayfa yolculuğu, c-site.js: küçük arayüz davranışları)
+//
+// İçerik (metin, saat, adres, program) ortak data.mjs / pages/ kaynaklarından gelir; tema yalnızca görünümü değiştirir.
+import home from './pages/home.mjs';
+import { shotFor } from './shots.mjs';
+
+const isHome = (page) => page.section === 'home';
+
+/**
+ * İç sayfaların başındaki pencere: sayfanın üst kısmının arkasında duran, dünyanın bir yerine bakan sahne.
+ * Tamamen süs (aria-hidden); WebGL yoksa ya da hareket azaltılmışsa CSS posteri kalır. Görünüm: css/11-backdrop.css.
+ */
+function backdrop(page) {
+  const shot = shotFor(page);
+  if (!shot) return '';
+  const cls = `c-backdrop c-backdrop--${shot.kind} c-backdrop--${shot.id}`;
+  if (shot.still) {
+    return `<div class="${cls} c-backdrop--still" aria-hidden="true"><div class="c-backdrop__poster"></div><div class="c-backdrop__scrim"></div></div>\n`;
+  }
+  const data = [
+    'data-c-scene="shot"',
+    `data-c-cam="${shot.cam.join(',')}"`,
+    `data-c-look="${shot.look.join(',')}"`,
+    `data-c-night="${shot.night}"`,
+    `data-c-fov="${shot.fov}"`,
+    `data-c-drift="${shot.drift ?? 0}"`,
+    shot.live === false ? 'data-c-live="0"' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return `<div class="${cls}" ${data} aria-hidden="true"><div class="c-backdrop__poster"></div><canvas class="c-backdrop__gl"></canvas><div class="c-backdrop__scrim"></div></div>\n`;
+}
+
+export default {
+  id: 'c',
+  outDir: 'site-c',
+  themeColor: '#031820', // css/00-tokens.css --k-deep ile aynı
+  pages: { 'pages/home.mjs': home },
+  bodyClass: (page) => `theme-c c-page--${page.section || 'none'}${isHome(page) ? ' c-home' : ''}`,
+  head: () => '<meta name="color-scheme" content="dark">\n',
+  beforeHeader: backdrop,
+  scripts: (page) => {
+    const shot = shotFor(page);
+    const scene = isHome(page) || (shot && !shot.still);
+    return [...(scene ? ['/assets/c-scene.js'] : []), ...(isHome(page) ? ['/assets/c-journey.js'] : []), '/assets/c-site.js'];
+  },
+};

@@ -1,0 +1,105 @@
+/* Tema C · "Sürreal havuz" — tasarım sözleşmesi. Bu dosya ortak tokens.css'in ARDINDAN gelir ve yalnızca
+   <body class="theme-c"> için geçerlidir (ortak site bu dosyayı hiç görmez).
+
+   DÜNYA: Günbatımı göğünde süzülen bir havuz, altında ışık katedrali gibi derin bir su. Sayfalar "su altı odaları"dır:
+   zemin koyu derin sudur, ışık yukarıdan süzülür, paneller camdır, vurgu suyun kendi ışığıdır.
+
+   KURALLAR
+   1. Renk yalnızca buradaki değişkenlerden okunur. --c-* = ortak bileşenlerin okuduğu anlamsal değerler (koyu zemine
+      çevrildi); --k-* = bu temanın kendi paleti ve reçeteleri. Yeni kuralda sabit renk yazma.
+   2. Cam: --k-glass (+ --k-hairline kenar, üstte ince ışık çizgisi). backdrop-filter yalnızca üst bant, eylem çubuğu ve
+      sahnenin üstündeki paneller içindir; içerik kartlarında bulanıklık YOK (telefonda pahalı) — onun yerine
+      --k-glass-solid kullanılır.
+   3. Işık: su ışığı --k-aqua (parıltı, odak, etkin durum), kulüp yeşili ailesi --k-mint / --k-mint-hi (metin vurgusu),
+      gün batımı --k-peach / --k-rose yalnızca küçük vurgularda (büyük rakam, başlık geçişi). Tek ekranda en çok bir
+      parlayan öğe.
+   4. Birincil eylem (WhatsApp) = --k-grad-cta dolgulu, koyu yazılı, parlayan düğme. İkincil = cam, ince çizgili.
+   5. Arma yalnızca görsel olarak kullanılır; rengi/çizimi değiştirilmez (yumuşak gölge/parıltı serbest).
+   6. Hareket yavaş ve akışkandır (--k-ease, 200–600 ms). prefers-reduced-motion'da geçiş/animasyon yok.
+   7. Gövde metni en az 4.5:1, büyük başlık en az 3:1 karşıtlık; odak halkası her zaman görünür (--focus). */
+.theme-c {
+  color-scheme: dark;
+
+  /* ---- tema paleti ---- */
+  --k-abyss: #010c11;
+  --k-deep: #031820;
+  --k-deep-2: #05232c;
+  --k-teal: #0a3a44;
+  --k-lagoon: #0f6672;
+  --k-aqua: #45dcd3;
+  --k-mint: #bfe6d1;
+  --k-mint-hi: #7fe0b6;
+  --k-foam: #f1f7f4;
+  --k-soft: #d3e6de;
+  --k-dim: #a8c5bb;
+  --k-club: #0f5c36; /* kulüp yeşili (arma) */
+  --k-club-hi: #1a7a4c;
+  --k-indigo: #0b0f2a;
+  --k-violet: #1c1c44;
+  --k-plum: #43284f;
+  --k-rose: #c47a6d;
+  --k-peach: #ffb98a;
+  --k-gold: #ffe2bd;
+
+  /* ---- geçişler ---- */
+  --k-grad-sky: linear-gradient(180deg, #060b20 0%, #16183a 30%, #43284f 52%, #c47a6d 66%, #6c4660 74%, #2a1d33 88%, #0c1420 100%);
+  --k-grad-deep: linear-gradient(180deg, #05232c 0%, #031820 45%, #010c11 100%);
+  --k-grad-text: linear-gradient(100deg, #e9fff4 0%, #9ef0d6 45%, #ffd3a8 100%); /* başlığın vurgu satırı, büyük rakam */
+  --k-grad-cta: linear-gradient(135deg, #b3f6da 0%, #74e3c6 48%, #4fd2d8 100%); /* birincil düğme dolgusu */
+  --k-on-cta: #032019; /* birincil düğme yazısı */
+
+  /* ---- cam ve derinlik ---- */
+  --k-glass: linear-gradient(180deg, rgb(191 230 209 / 0.11), rgb(191 230 209 / 0.04)); /* bulanıklıkla birlikte */
+  --k-glass-solid: linear-gradient(180deg, #0b3640 0%, #062730 100%); /* bulanıklıksız kart zemini */
+  --k-glass-raised: linear-gradient(180deg, #104652 0%, #0a333d 100%); /* kart içindeki kutu / üzerine gelince */
+  --k-hairline: rgb(191 230 209 / 0.16);
+  --k-hairline-strong: rgb(191 230 209 / 0.34);
+  --k-top-light: inset 0 1px 0 rgb(233 255 244 / 0.14); /* cam panelin üst kenarındaki ışık */
+  --k-blur: blur(18px) saturate(1.35);
+  --k-shadow: 0 20px 50px rgb(0 6 10 / 0.42);
+  --k-glow: 0 0 0 1px rgb(69 220 211 / 0.28), 0 14px 44px rgb(69 220 211 / 0.2);
+  --k-glow-soft: 0 10px 40px rgb(69 220 211 / 0.12);
+  --k-text-shadow: 0 1px 2px rgb(0 8 12 / 0.55), 0 2px 26px rgb(0 8 12 / 0.5); /* sahnenin üstündeki yazı */
+  --k-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --k-header-h: 72px; /* üst bandın yüksekliği (her kırılımda aynı); ana sayfada sahne bandın altına bu kadar kayar */
+
+  /* ---- ortak anlamsal değerler (koyu zemin) ---- */
+  --c-bg: var(--k-deep);
+  --c-surface: #072a33; /* kart zemini (opak); cam görünümü bileşen kuralında --k-glass-solid ile verilir */
+  --c-ink: var(--k-foam);
+  --c-muted: var(--k-dim);
+  --c-line: #15414b;
+  --c-line-strong: #2b6570;
+  --c-green: var(--k-mint-hi); /* koyu zeminde: bağlantı, ikon, eyebrow; dolgu olarak kullanıldığında yazı --c-on-green */
+  --c-green-hover: #a8f0d2;
+  --c-green-raised: #0f4a43; /* "yeşil panel" içindeki kutular */
+  --c-green-deep: #04231d; /* koyu yeşil bant (yarış takımı, seçmeler) */
+  --c-green-deep-line: #1c5a48;
+  --c-green-tint: #0b332b;
+  --c-water: #62d7e8;
+  --c-water-dark: #93e6f2; /* açık zeminde "koyu mavi" idi; koyu zeminde okunur açık mavi */
+  --c-water-tint: #0a3440;
+  --c-on-green: #032019; /* --c-green DOLGU üstündeki yazı (koyu). Koyu yeşil panelde açık yazı için bileşen kuralı --k-foam kullanır */
+  --c-on-green-soft: #0c3b2d;
+  --c-on-green-eyebrow: #0c3b2d;
+
+  --focus: 3px solid var(--k-aqua);
+  --shadow-hover: var(--k-shadow), var(--k-glow-soft);
+  --shadow-menu: 0 24px 60px rgb(0 6 10 / 0.6);
+
+  /* ---- kabuk (10-chrome.css): derin zemin, üst bant, menü, alt bant ---- */
+  --k-veil: rgb(3 24 32 / 0.74); /* kaydırılınca üst bant ve alt eylem çubuğu (bulanıklıkla birlikte) */
+  --k-veil-strong: rgb(2 19 26 / 0.92); /* açık mobil menü tabakası */
+  --k-scrim: rgb(0 8 12 / 0.56); /* açık menünün altında kararan sayfa; sahnenin üstündeki bandın gölgesi */
+  --k-ray: rgb(176 244 230 / 0.11); /* yukarıdan süzülen ışık huzmesi */
+  --k-ray-soft: rgb(176 244 230 / 0.05);
+  --k-caustic: rgb(110 230 220 / 0.06); /* su yüzeyinden düşen yumuşak ışık lekeleri */
+  --k-mote: rgb(203 255 244 / 0.2); /* suda asılı ışık zerreleri */
+  --k-pool: rgb(15 102 114 / 0.2); /* uzun sayfada yer yer beliren ışık havuzu (--k-lagoon) */
+  --k-surface-glow: rgb(69 220 211 / 0.13); /* ekranın üstünden gelen yüzey aydınlığı; alt bandın ufuk ışığı */
+  --k-vignette: rgb(0 5 8 / 0.5); /* ekran kenarlarının kararması */
+  --k-horizon: linear-gradient(90deg, rgb(69 220 211 / 0) 0%, rgb(69 220 211 / 0.32) 22%, rgb(203 255 244 / 0.9) 50%, rgb(69 220 211 / 0.32) 78%, rgb(69 220 211 / 0) 100%); /* ışık çizgisi: alt bandın ufku, ayırıcı */
+  --k-line-light: 0 0 14px 1px rgb(69 220 211 / 0.6); /* etkin menü çizgisinin parıltısı (box-shadow) */
+  --k-crest-glow: drop-shadow(0 2px 6px rgb(0 8 12 / 0.45)) drop-shadow(0 0 16px rgb(127 224 182 / 0.3)); /* armanın yumuşak parıltısı (filter) */
+  --k-crest-glow-lg: drop-shadow(0 6px 18px rgb(0 8 12 / 0.5)) drop-shadow(0 0 38px rgb(127 224 182 / 0.3));
+}

@@ -1,0 +1,226 @@
+/* Tema C · 45-contact-404 — İletişim sayfası (pages/contact.mjs) ve 404 (pages/notfound.mjs).
+   İletişim: pencere portalın üstüne bakar; düğmeler ve saatler sahnenin üstünde tek bir cam "iskele"dir.
+   404: gökte boş bir kulvar — sakin, dönüş yolu açık. Parçaların temel görünümü 20-components.css'te. */
+
+/* ---------- İletişim: yazı solda, portal sağda açık kalır ---------- */
+@media (min-width: 768px) {
+  .theme-c.c-page--iletisim .page-hero__top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(16px, 2.2vw, 24px);
+  }
+
+  .theme-c.c-page--iletisim .page-hero__headline,
+  .theme-c.c-page--iletisim .page-hero__intro {
+    flex: 0 1 auto;
+    max-width: min(100%, 560px);
+  }
+
+  .theme-c.c-page--iletisim .page-hero__intro {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- İletişim: cam iskele ---------- */
+.theme-c.c-page--iletisim .contact--bare {
+  gap: 16px;
+  padding: 16px;
+  background: var(--k-glass-solid);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .theme-c.c-page--iletisim .contact--bare {
+    background: var(--k-glass) var(--k-veil);
+    -webkit-backdrop-filter: var(--k-blur);
+    backdrop-filter: var(--k-blur);
+  }
+}
+
+.theme-c.c-page--iletisim .contact--bare .contact__main {
+  flex: 1 1 320px;
+}
+
+.theme-c.c-page--iletisim .contact--bare .contact__actions {
+  margin-top: 0;
+}
+
+.theme-c.c-page--iletisim .contact--bare .hours {
+  flex: 1 1 100%;
+}
+
+/* orta genişlik: düğmeler üstte, saatler altında yatay şerit */
+@media (min-width: 900px) {
+  .theme-c.c-page--iletisim .contact--bare {
+    gap: 16px 20px;
+    padding: 20px;
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .contact__main {
+    flex: 1 1 100%;
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .btn {
+    min-height: 60px;
+    white-space: nowrap;
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .hours {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(16px, 2.4vw, 36px);
+    padding: 12px clamp(18px, 2.2vw, 28px);
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .hours__title {
+    margin-bottom: 0;
+    font-family: var(--font-body);
+    font-size: var(--fs-13);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--k-mint);
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .hours__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1 1 auto;
+    gap: 0 clamp(14px, 2vw, 32px);
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .hours__row {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 2px 0 2px clamp(14px, 2vw, 28px);
+    border-top: 0;
+    border-left: 1px solid var(--k-hairline);
+    font-size: var(--fs-16);
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .hours__row dt {
+    font-size: var(--fs-14);
+  }
+}
+
+/* geniş ekran: düğmeler solda, saatler sağda tek sıra */
+@media (min-width: 1200px) {
+  .theme-c.c-page--iletisim .contact--bare {
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .contact__main {
+    flex: 0 1 auto;
+    justify-content: center;
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .contact__actions {
+    flex-wrap: nowrap;
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .btn {
+    flex: 0 0 auto;
+    padding-inline: 28px;
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .hours {
+    flex: 1 1 0;
+  }
+
+  .theme-c.c-page--iletisim .contact--bare .hours__list {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+}
+
+/* ---------- 404: gökte boş bir kulvar ---------- */
+.theme-c .notfound {
+  position: relative;
+  overflow: hidden;
+  padding-top: 0;
+}
+
+.theme-c .notfound__inner {
+  position: relative;
+  z-index: 1;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  max-width: 880px;
+  min-height: max(560px, calc(100svh - var(--k-header-h) - 76px));
+  padding-block: clamp(20px, 7svh, 72px) clamp(130px, 22svh, 210px);
+  text-align: center;
+}
+
+/* dev rakam: aşağı doğru suya karışır */
+.theme-c .notfound .eyebrow {
+  margin-bottom: -0.2em;
+  padding-inline: 0.06em;
+  font-family: var(--font-display);
+  font-size: clamp(7.5rem, 4rem + 22vw, 19rem);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  color: var(--k-mint);
+  -webkit-mask-image: linear-gradient(180deg, var(--k-abyss) 30%, transparent 96%);
+  mask-image: linear-gradient(180deg, var(--k-abyss) 30%, transparent 96%);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .theme-c .notfound .eyebrow {
+    background: var(--k-grad-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.theme-c .notfound__title {
+  font-size: clamp(2.125rem, 1.4rem + 3.4vw, 4rem);
+  letter-spacing: -0.04em;
+  color: var(--k-foam);
+  text-shadow: var(--k-text-shadow);
+}
+
+.theme-c .notfound .lead {
+  max-width: 44ch;
+  color: var(--k-foam);
+  text-shadow: var(--k-text-shadow);
+  text-wrap: balance;
+}
+
+.theme-c .notfound__actions {
+  justify-content: center;
+  width: 100%;
+  max-width: 540px;
+  margin-top: 12px;
+}
+
+/* boş kulvar: iki ip, düğmelerin altından öne doğru genişler; iki ucu da suya karışır */
+.theme-c .notfound::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(820px, 128vw);
+  height: 1500px;
+  background:
+    radial-gradient(circle, var(--k-mint-hi) 0 4px, transparent 5px) 0 0 / 16px 56px repeat-y,
+    radial-gradient(circle, var(--k-aqua) 0 4px, transparent 5px) 0 28px / 16px 56px repeat-y,
+    radial-gradient(circle, var(--k-mint-hi) 0 4px, transparent 5px) 100% 0 / 16px 56px repeat-y,
+    radial-gradient(circle, var(--k-aqua) 0 4px, transparent 5px) 100% 28px / 16px 56px repeat-y,
+    linear-gradient(90deg, transparent 2%, color-mix(in srgb, var(--k-aqua) 10%, transparent) 20%, color-mix(in srgb, var(--k-aqua) 10%, transparent) 80%, transparent 98%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 8%, var(--k-abyss) 52%, var(--k-abyss) 82%, transparent 99%);
+  mask-image: linear-gradient(180deg, transparent 8%, var(--k-abyss) 52%, var(--k-abyss) 82%, transparent 99%);
+  pointer-events: none;
+  transform: translateX(-50%) perspective(530px) rotateX(55deg);
+  transform-origin: 50% 100%;
+}
+
+@media (forced-colors: active) {
+  .theme-c .notfound .eyebrow {
+    background: none;
+    color: CanvasText;
+  }
+}

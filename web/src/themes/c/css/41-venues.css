@@ -1,0 +1,238 @@
+/* Tema C · 41-venues — tesisler dizini ve tesis sayfaları (pages/venues.mjs).
+   İlk bölüm sayfanın penceresinin (gökten bakış: bulutların üstünde süzülen havuz) üstünde durur; fotoğraf gerçek
+   havuza açılan pencere, adres kartı sahnenin üstünde camdır. Kartların temel görünümü 20-components.css'te. */
+
+/* ---------- giriş: yazı solda, süzülen havuz sağda açık kalır ---------- */
+@media (min-width: 768px) {
+  .theme-c.c-page--tesisler .page-hero__top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(16px, 2.2vw, 24px);
+  }
+
+  .theme-c.c-page--tesisler .page-hero__headline,
+  .theme-c.c-page--tesisler .page-hero__intro {
+    flex: 0 1 auto;
+    max-width: min(100%, 560px);
+  }
+
+  .theme-c.c-page--tesisler .page-hero__intro {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- fotoğraf + adres ---------- */
+.theme-c .venue-top {
+  gap: 14px;
+  margin-top: clamp(20px, 3.6vw, 44px);
+}
+
+.theme-c .venue-index {
+  margin-top: clamp(20px, 3.6vw, 44px);
+}
+
+/* fotoğraf: ince ışıklı çerçeve, alt kenarı derine doğru kararır */
+.theme-c .venue-top__media {
+  position: relative;
+  background: var(--k-deep-2);
+  box-shadow: var(--k-shadow);
+}
+
+.theme-c .venue-top__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--k-foam) 8%, transparent) 0%, transparent 18%, transparent 62%, var(--k-scrim) 100%);
+  box-shadow: inset 0 0 0 1px var(--k-hairline-strong), var(--k-top-light);
+  pointer-events: none;
+}
+
+/* adres kartı: sahnenin üstünde cam */
+.theme-c .venue-address {
+  position: relative;
+  background: var(--k-glass-solid);
+  border: 1px solid var(--k-hairline);
+  box-shadow: var(--k-top-light), var(--k-shadow);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .theme-c .venue-address {
+    background: var(--k-glass) var(--k-veil);
+    -webkit-backdrop-filter: var(--k-blur);
+    backdrop-filter: var(--k-blur);
+  }
+}
+
+.theme-c .venue-address__place {
+  letter-spacing: -0.03em;
+  color: var(--k-foam);
+}
+
+.theme-c .venue-address__line {
+  color: var(--k-soft);
+}
+
+.theme-c .venue-address__progs {
+  border-top-color: var(--k-hairline);
+}
+
+@media (min-width: 768px) {
+  .theme-c .venue-top {
+    gap: 24px;
+  }
+
+  .theme-c .venue-address {
+    padding: 28px;
+  }
+}
+
+@media (min-width: 980px) {
+  .theme-c .venue-address__place {
+    font-size: var(--fs-34);
+  }
+
+  .theme-c .venue-top--nophoto .venue-address__place {
+    font-size: var(--fs-30);
+  }
+}
+
+/* ---------- program listesi: bu havuzun kulvarları ---------- */
+/* küçük ekran: tek cam panel, satırlar kulvar çizgisiyle ayrılır */
+.theme-c .venue-progs {
+  background: var(--k-glass-solid);
+  border: 1px solid var(--k-hairline);
+  box-shadow: var(--k-top-light);
+}
+
+.theme-c .venue-progs__item {
+  position: relative;
+}
+
+.theme-c .venue-progs__item + .venue-progs__item {
+  border-top-color: var(--k-hairline);
+}
+
+.theme-c .venue-progs__title {
+  letter-spacing: -0.03em;
+  color: var(--k-foam);
+}
+
+/* kartın tamamı program sayfasına gider (bağlantının alanı karta yayılır) */
+.theme-c .venue-progs__link {
+  position: static;
+}
+
+.theme-c .venue-progs__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.theme-c .venue-progs__link:focus-visible {
+  outline: none;
+}
+
+.theme-c .venue-progs__link:focus-visible::after {
+  outline: var(--focus);
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+
+@media (min-width: 768px) {
+  .theme-c .venue-progs {
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .theme-c .venue-progs__item,
+  .theme-c .venue-progs__item + .venue-progs__item {
+    isolation: isolate;
+    background: var(--k-glass-solid);
+    border: 1px solid var(--k-hairline);
+    box-shadow: var(--k-top-light);
+    transition: transform 0.5s var(--k-ease);
+  }
+
+  /* köşeden düşen su ışığı */
+  .theme-c .venue-progs__item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(85% 70% at 90% 0%, color-mix(in srgb, var(--k-aqua) 13%, transparent), transparent 72%);
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 0.5s var(--k-ease);
+  }
+
+  /* üzerine gelince: parlak kenar + derinlik (yalnızca opaklık canlanır) */
+  .theme-c .venue-progs__item::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border: 1px solid var(--k-hairline-strong);
+    border-radius: inherit;
+    box-shadow: var(--shadow-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s var(--k-ease);
+  }
+
+  .theme-c .venue-progs__item:focus-within::before,
+  .theme-c .venue-progs__item:focus-within::after {
+    opacity: 1;
+  }
+
+  .theme-c .venue-progs__link:focus-visible::after {
+    outline-offset: 3px;
+    border-radius: var(--r-card);
+  }
+
+  .theme-c .venue-progs__link {
+    align-self: stretch;
+    border-top: 1px solid var(--k-hairline);
+  }
+
+  .theme-c .venue-progs--n1 .venue-progs__link {
+    align-self: center;
+    border-top: 0;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .theme-c .venue-progs__item:hover {
+    transform: translateY(-2px);
+  }
+
+  .theme-c .venue-progs__item:hover::before,
+  .theme-c .venue-progs__item:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-c .venue-progs__item,
+  .theme-c .venue-progs__item::before,
+  .theme-c .venue-progs__item::after {
+    transition: none;
+  }
+
+  .theme-c .venue-progs__item:hover {
+    transform: none;
+  }
+}
+
+.c-rm .theme-c .venue-progs__item,
+.c-rm .theme-c .venue-progs__item::before,
+.c-rm .theme-c .venue-progs__item::after {
+  transition: none;
+}
+
+.c-rm .theme-c .venue-progs__item:hover {
+  transform: none;
+}

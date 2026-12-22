@@ -1,0 +1,893 @@
+/* Tema C · 10-chrome — sitenin kabuğu: derin zemin, temel yazı, üst bant, mobil menü, alt bant ("deniz tabanı"),
+   alt eylem çubuğu, bölüm ritmi, belirme ve sayfa geçişi.
+   Katmanlar: zemin ışığı (-1, sabit) < .c-backdrop (0) < main, alt bant (1) < eylem çubuğu (15) < üst bant (20) < atlama bağlantısı (100).
+   <html> durum sınıfları: c-js (c-site.js çalıştı), c-scrolled (sayfa kaydırıldı), c-rm (hareket azaltıldı).
+   Bileşenler (düğme, kart, etiket…) 20-components.css'tedir; burada yalnızca kabuğun içindeki düğmeler var. */
+
+/* ---------- zemin: derin su ---------- */
+body.theme-c {
+  position: relative; /* .c-backdrop buna göre konumlanır */
+  background: var(--k-abyss); /* tuval rengi; ışık katmanları aşağıda */
+  color: var(--c-ink);
+  scrollbar-color: var(--k-lagoon) transparent; /* iç kaydırma alanları; pencereninkini c-site.js ayarlar */
+}
+
+/* Ekrana sabit iki katman: kaydırmada yeniden hesaplanan hiçbir şey yok.
+   ::before = durağan su (derinlik geçişi, yüzey aydınlığı, geniş huzmeler, kenar kararması)
+   ::after  = çok yavaş salınan ince huzmeler ve yüzeyden düşen halka ışıklar (yalnızca transform) */
+body.theme-c::before,
+body.theme-c::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh; /* telefonda adres çubuğu gizlenince altta boşluk kalmasın */
+  z-index: -1;
+  pointer-events: none;
+}
+
+body.theme-c::before {
+  background:
+    radial-gradient(ellipse 135% 115% at 50% 42%, transparent 52%, var(--k-vignette) 100%),
+    conic-gradient(
+      from 146deg at 30% -42%,
+      transparent 0deg,
+      var(--k-ray-soft) 9deg,
+      transparent 17deg,
+      transparent 29deg,
+      var(--k-ray-soft) 39deg,
+      transparent 50deg,
+      transparent 360deg
+    ),
+    radial-gradient(ellipse 90% 58% at 58% -14%, var(--k-surface-glow) 0%, transparent 72%),
+    radial-gradient(ellipse 70% 46% at 12% -8%, var(--k-pool) 0%, transparent 70%),
+    var(--k-grad-deep);
+}
+
+body.theme-c::after {
+  background:
+    conic-gradient(
+      from 150deg at 66% -36%,
+      transparent 0deg,
+      var(--k-ray) 5deg,
+      transparent 10deg,
+      transparent 15deg,
+      var(--k-ray-soft) 21deg,
+      transparent 26deg,
+      transparent 33deg,
+      var(--k-ray) 37deg,
+      transparent 43deg,
+      transparent 52deg,
+      var(--k-ray-soft) 58deg,
+      transparent 66deg,
+      transparent 360deg
+    ),
+    /* ışık zerreleri: kat sayıları birbirini tutmayan döşemeler → düzensiz görünür */
+    radial-gradient(circle 3px at 41px 303px, var(--k-mote), transparent 100%) 0 0 / 347px 571px,
+    radial-gradient(circle 5px at 97px 141px, var(--k-mote), transparent 100%) 0 0 / 431px 389px,
+    radial-gradient(circle 12px at 310px 77px, var(--k-caustic), transparent 100%) 0 0 / 617px 523px,
+    radial-gradient(circle 26px at 180px 262px, var(--k-caustic), transparent 100%) 0 0 / 883px 691px,
+    /* yüzeyden düşen yumuşak ışık lekeleri */
+    radial-gradient(ellipse 210px 30px at 260px 64px, var(--k-caustic), transparent 100%) 0 0 / 790px 318px,
+    radial-gradient(ellipse 150px 22px at 420px 150px, var(--k-caustic), transparent 100%) 0 0 / 1010px 262px,
+    radial-gradient(ellipse 320px 44px at 380px 120px, var(--k-ray-soft), transparent 100%) 0 0 / 1330px 410px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.6) 34%, rgb(0 0 0 / 0.22) 62%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.6) 34%, rgb(0 0 0 / 0.22) 62%, transparent 92%);
+  transform-origin: 60% -30%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.theme-c::after {
+    animation: c-deep-sway 46s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+}
+
+@keyframes c-deep-sway {
+  from {
+    transform: rotate(-2.4deg) scale(1.02);
+  }
+
+  to {
+    transform: rotate(2.6deg) scale(1.08);
+  }
+}
+
+/* ---------- temel ---------- */
+.theme-c ::selection {
+  background: var(--k-aqua);
+  color: var(--k-on-cta);
+}
+
+/* Varsayılanlar :where ile yazılır (özgüllük ortak base.css ile aynı): hiçbir bileşen kuralını ezmez. */
+:where(.theme-c) :is(h1, h2, h3, h4) {
+  letter-spacing: -0.028em;
+}
+
+:where(.theme-c) a {
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--k-hairline-strong);
+  text-underline-offset: 0.22em;
+  transition: color 0.2s var(--k-ease), text-decoration-color 0.2s var(--k-ease);
+}
+
+:where(.theme-c) a:hover {
+  color: var(--c-green-hover);
+  text-decoration-color: currentcolor;
+}
+
+.theme-c :focus-visible {
+  outline: var(--focus);
+  outline-offset: 3px;
+}
+
+/* bant sahnenin üstündeyken odak halkası parlak gökte de seçilsin: halkanın çevresinde koyu hale */
+.theme-c .site-header :focus-visible,
+.theme-c .skip-link:focus-visible {
+  box-shadow: 0 0 0 8px var(--k-scrim);
+}
+
+/* yapışkan üst bant odaklanan ya da hedeflenen öğeyi örtmesin */
+.theme-c [id],
+.theme-c :is(a, button, summary, input, select, textarea, [tabindex]) {
+  scroll-margin-top: calc(var(--k-header-h) + 16px);
+}
+
+.theme-c .skip-link {
+  top: -96px;
+  background: var(--k-grad-cta);
+  color: var(--k-on-cta);
+  box-shadow: var(--k-shadow);
+}
+
+.theme-c .skip-link:focus {
+  top: 12px;
+  color: var(--k-on-cta);
+}
+
+.theme-c hr {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--k-horizon);
+  opacity: 0.6;
+}
+
+/* ---------- katmanlar ve bölüm ritmi ---------- */
+.theme-c .site-main {
+  position: relative;
+  z-index: 1;
+  padding-bottom: clamp(72px, 9vw, 136px);
+}
+
+.theme-c .site-main--flush {
+  padding-bottom: 0;
+}
+
+/* uzun sayfa düz kalmasın: belgeyle birlikte kayan, seyrek ışık havuzları (pencerenin altından başlar) */
+.theme-c .site-main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 58% 420px at 4% 460px, var(--k-pool), transparent 100%),
+    radial-gradient(ellipse 52% 460px at 98% 1500px, var(--k-pool), transparent 100%);
+  background-size: 100% 2100px;
+  background-position: 0 760px;
+  background-repeat: repeat-y;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 900px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 900px);
+  pointer-events: none;
+}
+
+/* :where → özgüllük tek sınıf kadar: sayfa dosyalarındaki (.theme-c .x) bölüm kuralları her zaman kazanır.
+   .program-promise: ortak program.css onu üstündeki seviyeler paneline yakın tutar; o aralığa dokunulmaz. */
+.theme-c :where(.section:not(.program-promise)) {
+  padding-top: clamp(60px, 8.4vw, 128px);
+}
+
+.theme-c :where(.section--tight) {
+  padding-top: clamp(24px, 4vw, 56px);
+}
+
+/* ilk bölüm pencerenin üstünde, saydam bandın hemen altında başlar */
+.theme-c :where(.section--first) {
+  padding-top: clamp(36px, 6.4vw, 92px);
+}
+
+.theme-c :where(.section--crumb) {
+  padding-top: clamp(6px, 1.4vw, 20px);
+}
+
+/* ---------- üst bant ---------- */
+.theme-c .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: none;
+  border-bottom: 0;
+}
+
+/* ::before = sayfanın başında sahnenin üstündeki yazıyı okutan gölge; ::after = kaydırılınca beliren cam.
+   Bulanıklık bandın kendisinde değil ::after'dadır: açılan menü tabakası kendi bulanıklığını kullanabilsin. */
+.theme-c .site-header::before,
+.theme-c .site-header::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.theme-c .site-header::before {
+  height: 200%;
+  background: linear-gradient(180deg, var(--k-scrim) 0%, var(--k-scrim) 34%, transparent 100%);
+  opacity: 0;
+}
+
+/* JS yoksa ve kaydırma zaman çizelgesi desteklenmiyorsa bant her zaman camdır (yazı içerikle karışmaz) */
+.theme-c .site-header::after {
+  height: 100%;
+  background: var(--k-veil);
+  -webkit-backdrop-filter: var(--k-blur);
+  backdrop-filter: var(--k-blur);
+  box-shadow: inset 0 -1px 0 var(--k-hairline), 0 12px 32px -12px var(--k-scrim);
+  opacity: 1;
+}
+
+html.c-js .theme-c .site-header::before {
+  opacity: 0.92;
+  transition: opacity 0.4s var(--k-ease);
+}
+
+html.c-js .theme-c .site-header::after {
+  opacity: 0;
+  transition: opacity 0.4s var(--k-ease);
+}
+
+html.c-js.c-scrolled .theme-c .site-header::before {
+  opacity: 0;
+}
+
+html.c-js.c-scrolled .theme-c .site-header::after {
+  opacity: 1;
+}
+
+/* destekleyen tarayıcıda geçiş kaydırmaya bağlıdır; JS gerekmez */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .theme-c .site-header::before {
+      animation: c-header-shade 1ms linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 88px;
+    }
+
+    .theme-c .site-header::after {
+      animation: c-header-glass 1ms linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 6px 88px;
+    }
+  }
+}
+
+@keyframes c-header-shade {
+  from {
+    opacity: 0.92;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes c-header-glass {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.theme-c .site-header__inner {
+  min-height: var(--k-header-h);
+  padding-block: 0;
+  gap: 8px 20px;
+}
+
+.theme-c .brand {
+  color: var(--k-foam);
+  text-shadow: var(--k-text-shadow);
+  border-radius: 12px;
+}
+
+.theme-c .brand:hover {
+  color: var(--k-foam);
+}
+
+.theme-c .brand__crest {
+  filter: var(--k-crest-glow);
+}
+
+.theme-c .brand__name {
+  color: var(--k-foam);
+  letter-spacing: -0.015em;
+}
+
+.theme-c .brand__tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--k-mint);
+}
+
+.theme-c .site-nav__link {
+  position: relative;
+  min-width: var(--tap);
+  padding-inline: 2px;
+  font-size: var(--fs-15);
+  letter-spacing: 0.005em;
+  color: var(--k-foam);
+  text-shadow: var(--k-text-shadow);
+}
+
+.theme-c .site-nav__link:hover {
+  color: var(--k-foam);
+}
+
+/* ışık çizgisi: etkin sayfada yanar, üzerine gelince belirir */
+.theme-c .site-nav__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--k-aqua);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity 0.3s var(--k-ease), transform 0.3s var(--k-ease);
+}
+
+.theme-c .site-nav__link:hover::after {
+  opacity: 0.55;
+  transform: none;
+}
+
+.theme-c .site-nav__link[aria-current="page"] {
+  color: var(--k-foam);
+  text-decoration: none;
+}
+
+.theme-c .site-nav__link[aria-current="page"]::after {
+  opacity: 1;
+  transform: none;
+  box-shadow: var(--k-line-light);
+}
+
+.theme-c .site-header__actions {
+  gap: 8px 10px;
+}
+
+/* bandın içindeki WhatsApp düğmesi: küçük, hap biçimli birincil eylem */
+body.theme-c .site-header .site-header__wa {
+  min-height: 46px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--k-grad-cta);
+  color: var(--k-on-cta);
+  font-size: var(--fs-15);
+  box-shadow: var(--k-glow-soft);
+  transition: transform 0.25s var(--k-ease), box-shadow 0.25s var(--k-ease);
+}
+
+body.theme-c .site-header .site-header__wa:hover {
+  background: var(--k-grad-cta);
+  color: var(--k-on-cta);
+  transform: translateY(-1px);
+  box-shadow: var(--k-glow);
+}
+
+/* yuvarlak cam düğmeler: telefon ve menü */
+.theme-c .site-header__phone,
+.theme-c .menu__toggle {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--k-hairline-strong);
+  border-radius: 50%;
+  background: var(--k-glass), var(--k-scrim); /* koyu cam: parlak göğün üstünde de ikon seçilir */
+  color: var(--k-foam);
+  box-shadow: var(--k-top-light);
+  transition: border-color 0.25s var(--k-ease), background-color 0.25s var(--k-ease);
+}
+
+.theme-c .site-header__phone:hover,
+.theme-c .menu__toggle:hover {
+  border-color: var(--k-mint);
+  color: var(--k-foam);
+}
+
+.theme-c .menu__toggle {
+  width: 48px;
+  height: 48px;
+}
+
+.theme-c .menu[open] .menu__toggle {
+  border-color: var(--k-aqua);
+  background: var(--k-glass-raised);
+}
+
+/* ---------- mobil menü: yukarıdan inen cam tabaka (JS gerekmez) ---------- */
+/* menü açıkken bant ile tabaka tek parça görünür */
+html body.theme-c .site-header:has(.menu[open])::after {
+  animation: none;
+  opacity: 1;
+  background: var(--k-veil-strong);
+  box-shadow: none;
+}
+
+/* tabakanın altında kararan sayfa; düğmenin parçası olduğu için dokununca menü kapanır */
+.theme-c .menu[open] > .menu__toggle::before {
+  content: "";
+  position: fixed;
+  inset: var(--k-header-h) 0 0;
+  z-index: -1;
+  background: var(--k-scrim);
+  cursor: default;
+}
+
+.theme-c .menu__panel {
+  max-height: calc(100vh - var(--k-header-h));
+  max-height: calc(100dvh - var(--k-header-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--k-veil-strong);
+  -webkit-backdrop-filter: var(--k-blur);
+  backdrop-filter: var(--k-blur);
+  border: 0;
+  border-radius: 0 0 var(--r-panel) var(--r-panel);
+  box-shadow: inset 0 -1px 0 var(--k-hairline-strong), var(--shadow-menu);
+}
+
+.theme-c .menu__list {
+  padding-block: 4px calc(22px + env(safe-area-inset-bottom, 0px));
+}
+
+.theme-c .menu__link {
+  min-height: 58px;
+  gap: 14px;
+  border-bottom-color: var(--k-hairline);
+  font-size: clamp(1.3125rem, 6.2vw, 1.625rem);
+  letter-spacing: -0.02em;
+  color: var(--k-foam);
+}
+
+.theme-c .menu__link:hover {
+  color: var(--k-mint-hi);
+}
+
+/* sağdaki ince ok */
+.theme-c .menu__link::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  margin-right: 6px;
+  border-top: 2px solid var(--k-dim);
+  border-right: 2px solid var(--k-dim);
+  border-radius: 1px;
+  transform: rotate(45deg);
+  opacity: 0.7;
+}
+
+/* etkin sayfa: soldaki ışık çizgisi */
+.theme-c .menu__link[aria-current="page"] {
+  color: var(--k-mint-hi);
+}
+
+.theme-c .menu__link[aria-current="page"]::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--k-aqua);
+  box-shadow: var(--k-line-light);
+}
+
+.theme-c .menu__link[aria-current="page"]::after {
+  content: none;
+}
+
+.theme-c .menu__link--phone {
+  justify-content: center;
+  min-height: 56px;
+  margin-top: 18px;
+  border: 1px solid var(--k-hairline-strong);
+  border-radius: var(--r-btn);
+  background: var(--k-glass);
+  box-shadow: var(--k-top-light);
+  font-size: var(--fs-17);
+  letter-spacing: 0;
+  color: var(--k-foam);
+}
+
+.theme-c .menu__link--phone::after {
+  content: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-c .menu[open] .menu__panel {
+    animation: c-menu-sheet 0.42s var(--k-ease) both;
+  }
+
+  .theme-c .menu[open] > .menu__toggle::before {
+    animation: c-fade 0.42s var(--k-ease) both;
+  }
+
+  .theme-c .menu[open] .menu__link {
+    animation: c-menu-item 0.5s var(--k-ease) both;
+  }
+
+  .theme-c .menu[open] .menu__link:nth-child(2) {
+    animation-delay: 0.03s;
+  }
+
+  .theme-c .menu[open] .menu__link:nth-child(3) {
+    animation-delay: 0.06s;
+  }
+
+  .theme-c .menu[open] .menu__link:nth-child(4) {
+    animation-delay: 0.09s;
+  }
+
+  .theme-c .menu[open] .menu__link:nth-child(5) {
+    animation-delay: 0.12s;
+  }
+
+  .theme-c .menu[open] .menu__link:nth-child(6) {
+    animation-delay: 0.15s;
+  }
+
+  .theme-c .menu[open] .menu__link:nth-child(7) {
+    animation-delay: 0.18s;
+  }
+
+  .theme-c .menu[open] .menu__link:nth-child(n + 8) {
+    animation-delay: 0.21s;
+  }
+}
+
+@keyframes c-menu-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes c-menu-item {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes c-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .theme-c .site-header__inner {
+    padding-block: 0;
+    gap: 8px 24px;
+  }
+
+  /* telefon: yuvarlak ikon düğmesi; numara ekran okuyucu için bağlantının adında kalır */
+  .theme-c .site-header__phone {
+    display: inline-flex;
+    justify-content: center;
+    flex: none;
+  }
+
+  .theme-c .site-header__phone span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .theme-c .menu__toggle {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (min-width: 1120px) {
+  .theme-c .site-nav {
+    gap: 4px clamp(14px, 1.7vw, 26px);
+  }
+}
+
+/* ---------- alt bant: deniz tabanı ---------- */
+/* Üstte ufuk ışığı, altta ışığın sırtını yaladığı kum tepeleri; sayfa burada dibe varır. */
+.theme-c .site-footer {
+  position: relative;
+  z-index: 1;
+  --c-dune: clamp(34px, 5.2vw, 72px); /* en yüksek kum tepesi */
+  padding-block: clamp(56px, 8vw, 104px) calc(var(--c-dune) + 10px);
+  border-top: 0;
+  background:
+    radial-gradient(ellipse 62% 240px at 50% 0, var(--k-surface-glow), transparent 100%),
+    radial-gradient(ellipse 44% calc(var(--c-dune) * 0.66) at 14% 100%, var(--k-abyss) 0%, var(--k-deep) 62%, var(--k-deep-2) 95.5%, var(--k-hairline-strong) 98.6%, transparent 100%),
+    radial-gradient(ellipse 38% calc(var(--c-dune) * 0.5) at 90% 100%, var(--k-abyss) 0%, var(--k-deep) 62%, var(--k-deep-2) 95%, var(--k-hairline-strong) 98.4%, transparent 100%),
+    radial-gradient(ellipse 66% var(--c-dune) at 58% 100%, var(--k-abyss) 0%, var(--k-deep) 70%, var(--k-deep-2) 96.5%, var(--k-hairline) 99%, transparent 100%),
+    linear-gradient(180deg, transparent 0, var(--k-abyss) 58%);
+}
+
+/* tabanın üstündeki ufuk: ince ışık çizgisi */
+.theme-c .site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--k-horizon);
+}
+
+.theme-c .site-footer__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+
+.theme-c .site-footer__brand {
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.theme-c .site-footer__crest {
+  width: 68px;
+  height: 80px;
+  filter: var(--k-crest-glow-lg);
+}
+
+.theme-c .site-footer__text {
+  gap: 10px;
+}
+
+.theme-c .site-footer__motto {
+  font-size: clamp(1.5rem, 3.3vw, 2.375rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  padding-bottom: 0.06em;
+  background: var(--k-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.theme-c .site-footer__note {
+  max-width: 46ch;
+  font-size: var(--fs-15);
+  line-height: 1.6;
+  color: var(--k-dim);
+}
+
+.theme-c .site-footer__nav {
+  gap: 0 26px;
+}
+
+.theme-c .site-footer__link {
+  position: relative;
+  min-width: var(--tap);
+  color: var(--k-soft);
+}
+
+.theme-c .site-footer__link:hover {
+  color: var(--k-foam);
+}
+
+.theme-c .site-footer__link[aria-current="page"] {
+  color: var(--k-foam);
+  text-decoration: none;
+}
+
+.theme-c .site-footer__link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--k-aqua);
+  box-shadow: var(--k-line-light);
+}
+
+.theme-c .site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--k-hairline);
+}
+
+.theme-c .site-footer__legal-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--k-dim);
+  text-decoration: none;
+}
+
+.theme-c .site-footer__legal-link:hover,
+.theme-c .site-footer__legal-link[aria-current="page"] {
+  color: var(--k-foam);
+}
+
+.theme-c .site-footer__legal-link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--k-aqua);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+@media (min-width: 900px) {
+  .theme-c .site-footer__inner {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 44px clamp(40px, 7vw, 112px);
+  }
+
+  .theme-c .site-footer__brand {
+    gap: 26px;
+  }
+
+  .theme-c .site-footer__crest {
+    width: 92px;
+    height: 108px;
+  }
+
+  /* bağlantılar iki sütun, aşağı doğru okunur */
+  .theme-c .site-footer__nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+    padding-top: 6px;
+  }
+
+  .theme-c .site-footer__link {
+    justify-self: start;
+    font-size: var(--fs-16);
+  }
+
+  .theme-c .site-footer__legal {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- alt eylem çubuğu (yalnızca küçük ekran) ---------- */
+/* Çubuk yapışkandır ve belgenin en sonunda kendi yerine oturur: sayfanın son satırlarını örtmez. */
+.theme-c .action-bar {
+  background: var(--k-veil);
+  -webkit-backdrop-filter: var(--k-blur);
+  backdrop-filter: var(--k-blur);
+  border-top: 1px solid var(--k-hairline);
+  box-shadow: var(--k-top-light), 0 -14px 34px -10px var(--k-scrim);
+}
+
+body.theme-c .action-bar .btn {
+  border-radius: var(--r-btn);
+  transition: transform 0.25s var(--k-ease), box-shadow 0.25s var(--k-ease), border-color 0.25s var(--k-ease);
+}
+
+body.theme-c .action-bar .btn--outline,
+body.theme-c .action-bar .btn--outline:hover {
+  border: 1px solid var(--k-hairline-strong);
+  background: var(--k-glass);
+  color: var(--k-foam);
+  box-shadow: var(--k-top-light);
+}
+
+body.theme-c .action-bar .btn--primary,
+body.theme-c .action-bar .btn--primary:hover {
+  border: 0;
+  background: var(--k-grad-cta);
+  color: var(--k-on-cta);
+  box-shadow: var(--k-glow);
+}
+
+/* ---------- belirme (yalnızca c-site.js sınıfı eklerse; JS yoksa her şey görünür) ---------- */
+html.c-js .theme-c .c-reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.75s var(--k-ease), transform 0.75s var(--k-ease);
+  transition-delay: var(--c-reveal-delay, 0ms);
+}
+
+html.c-js .theme-c .c-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.c-js .theme-c .c-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- sayfalar arası geçiş: su gibi yumuşak, üst bant ve eylem çubuğu yerinde kalır ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* Bandın kendisi adlandırılmaz: adlandırılan öğe kendi arka plan köküdür, cam bulanıklığı sayfayı göremez. */
+  .theme-c .brand {
+    view-transition-name: c-brand;
+  }
+
+  .theme-c .site-nav {
+    view-transition-name: c-nav;
+  }
+
+  .theme-c .site-header__phone {
+    view-transition-name: c-phone;
+  }
+
+  .theme-c .site-header__wa {
+    view-transition-name: c-wa;
+  }
+
+  .theme-c .menu__toggle {
+    view-transition-name: c-menu;
+  }
+
+  .theme-c .action-bar {
+    view-transition-name: c-action-bar;
+  }
+
+  html:has(body.theme-c)::view-transition-old(root) {
+    animation: c-page-out 0.3s cubic-bezier(0.4, 0, 0.6, 1) both;
+  }
+
+  html:has(body.theme-c)::view-transition-new(root) {
+    animation: c-page-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+}
+
+@keyframes c-page-out {
+  to {
+    opacity: 0;
+    transform: scale(1.012);
+  }
+}
+
+@keyframes c-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
