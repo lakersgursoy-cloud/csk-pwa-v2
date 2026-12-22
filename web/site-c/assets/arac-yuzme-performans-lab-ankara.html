@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ÇSK Performance Lab – Anonim Demo</title>
+<style>
+:root{color-scheme:light;--green:#176341;--dark:#133e2e;--bg:#f5f8f6;--line:#d6e5da;--muted:#5b7164}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--dark);background:var(--bg);margin:0;padding:0;line-height:1.5}
+.wrap{max-width:860px;margin:auto;padding:12px}
+.top{background:linear-gradient(135deg,#124a33,#2a7852);color:#fff;padding:21px;border-radius:15px}
+.top small{letter-spacing:.08em;font-size:11px;font-weight:800;text-transform:uppercase}
+.top h2{font-size:clamp(22px,4vw,27px);margin:6px 0 8px;line-height:1.22}
+.top p{margin:0;font-size:13px;color:#e8f6ed}
+.ribbon{display:inline-flex;padding:5px 9px;background:#ffefc8;border-radius:20px;color:#66491a;font-size:11px;font-weight:700;margin-top:10px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+label{display:block;font-weight:750;font-size:12px;margin-bottom:5px}
+select{width:100%;padding:11px;border:1px solid #a9ccba;background:#fff;border-radius:9px;font-size:15px;color:var(--dark)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;margin:12px 0}
+h3{margin:0 0 5px;font-size:17px}
+.muted{color:var(--muted);font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.metric{padding:12px;background:#edf6ef;border-radius:11px;min-width:0}
+.metric .big{font-size:clamp(15px,3vw,24px);font-weight:800}
+.metric .label{color:var(--muted);font-size:11px}
+svg{display:block;width:100%;height:225px;margin-top:6px}
+.chart-bg{stroke:#deeadf;stroke-width:1}
+.line{fill:none;stroke:#237347;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:#237347;stroke:#fff;stroke-width:2}
+.axisText{fill:#64776c;font-size:11px}
+.readout{font-size:12px;margin:7px 0 0;color:var(--muted)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.compare>div{background:#f6faf7;border:1px solid var(--line);padding:11px;border-radius:10px}
+.compare strong{display:block;font-size:13px}
+.compare span{font-size:12px;color:var(--muted)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.links a{font-size:13px;text-align:center;padding:11px 12px;border:1px solid #216b4a;border-radius:10px;color:#176341;font-weight:750;text-decoration:none;flex:1}
+.links a:first-child{background:#176341;color:#fff}
+.disclaimer{font-size:11px;color:#536a5d;padding:7px 3px 10px}
+@media(max-width:500px){.wrap{padding:6px}.panel{padding:12px}.metrics{gap:5px}.metric{padding:9px}.compare{grid-template-columns:1fr}svg{height:190px}.links{display:grid;grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+<div class="top">
+<small>Çukurambar Spor Kulübü · Performance Lab</small>
+<h2>Sporcu gelişimini görünür kılan örnek analiz</h2>
+<p>Stil ve mesafeyi değiştirerek ölçüm geçmişini, kişisel en iyi süreyi ve ilerlemeyi görüntüleyin.</p>
+<span class="ribbon">Tamamen kurgusal örnek sporcu — gerçek çocuk verisi yok</span>
+</div>
+<div class="controls">
+<div><label for="stroke">Yüzme stili</label><select id="stroke"><option value="free">Serbest</option><option value="back">Sırtüstü</option></select></div>
+<div><label for="distance">Mesafe</label><select id="distance"><option value="50">50 metre</option><option value="25">25 metre</option></select></div>
+</div>
+</head>
+<body>
+<section class="panel">
+<h3>Örnek performans grafiği</h3><p class="muted">Aynı örnek havuz koşullarında, dört farklı tarihte alınmış kurgusal antrenman ölçümleri.</p>
+<div class="metrics">
+<div class="metric"><div class="label">İlk ölçüm</div><div class="big" id="first">65,20 sn</div></div>
+<div class="metric"><div class="label">Son ölçüm</div><div class="big" id="latest">57,40 sn</div></div>
+<div class="metric"><div class="label">Süre iyileşmesi</div><div class="big" id="gain">7,80 sn</div></div>
+</div>
+<svg id="chart" viewBox="0 0 720 240" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Örnek sporcu gelişim grafiği</title>
+<desc id="chart-desc">Dört ölçüm boyunca yüzme süresinin azalması gösterilir; bütün değerler kurgusaldır.</desc>
+<line x1="65" y1="23" x2="690" y2="23" class="chart-bg"></line><text x="10" y="27" class="axisText">68.2 sn</text><line x1="65" y1="65" x2="690" y2="65" class="chart-bg"></line><text x="10" y="69" class="axisText">64.8 sn</text><line x1="65" y1="107" x2="690" y2="107" class="chart-bg"></line><text x="10" y="111" class="axisText">61.3 sn</text><line x1="65" y1="149" x2="690" y2="149" class="chart-bg"></line><text x="10" y="153" class="axisText">57.9 sn</text><line x1="65" y1="191" x2="690" y2="191" class="chart-bg"></line><text x="10" y="195" class="axisText">54.4 sn</text><polyline points="65,59.521739130434774 273.3333333333333,97.26086956521739 481.66666666666663,125.26086956521743 690,154.47826086956522" class="line"></polyline><circle cx="65" cy="59.521739130434774" r="6" class="dot"></circle><text x="65" y="45.521739130434774" class="axisText" text-anchor="middle">65.2 sn</text><text x="65" y="223" class="axisText" text-anchor="middle">Ölçüm 1</text><circle cx="273.3333333333333" cy="97.26086956521739" r="6" class="dot"></circle><text x="273.3333333333333" y="83.26086956521739" class="axisText" text-anchor="middle">62.1 sn</text><text x="273.3333333333333" y="223" class="axisText" text-anchor="middle">Ölçüm 2</text><circle cx="481.66666666666663" cy="125.26086956521743" r="6" class="dot"></circle><text x="481.66666666666663" y="111.26086956521743" class="axisText" text-anchor="middle">59.8 sn</text><text x="481.66666666666663" y="223" class="axisText" text-anchor="middle">Ölçüm 3</text><circle cx="690" cy="154.47826086956522" r="6" class="dot"></circle><text x="690" y="140.47826086956522" class="axisText" text-anchor="middle">57.4 sn</text><text x="690" y="223" class="axisText" text-anchor="middle">Ölçüm 4</text></svg>
+<p id="readout" class="readout" aria-live="polite">Örnek yüzde iyileşmesi: %12,0. Daha düşük süre daha hızlı yüzüş demektir.</p>
+<div class="compare">
+<div><strong>Ölçüm bağlamı</strong><span>Paletsiz · Aynı havuz tipi · Antrenman derecesi</span></div>
+<div><strong>Örnek antrenör notu</strong><span id="note">Kulaç ritmi ve son 15 metrede tekniğin korunması üzerine çalışıldı.</span></div>
+</div>
+</section>
+<div class="links">
+<a href="https://www.cukurambarsporkulubu.com/hizmet-sayfas/performans-takım" target="_blank" rel="noopener noreferrer">Ankara performans takımını incele</a>
+<a href="https://www.cukurambarsporkulubu.com/post/yüzme-baraj-hesaplayıcı-ve-yaş-kategorisi-bulucu-ücretsiz-araçlar" target="_blank" rel="noopener noreferrer">Resmî baraj hesaplayıcısını aç</a>
+</div>
+<p class="disclaimer">Bu grafik yalnızca teknolojiyi tanıtan demonstrasyondur. Resmî performans, baraj geçme, tıbbi değerlendirme veya sporcu seçme sonucu üretmez. Gerçek sporcu kayıtları burada gösterilmez.</p>
+</div>
+<script>
+(function(){
+"use strict";
+var series={
+"free-50":{values:[65.2,62.1,59.8,57.4],note:"Kulaç ritmi ve son 15 metrede tekniğin korunması üzerine çalışıldı."},
+"back-50":{values:[71.5,67.8,64.9,61.8],note:"Sırtüstü su pozisyonu ve dönüş sonrası çıkışlara odaklanıldı."},
+"free-25":{values:[30.1,28.6,27.4,25.9],note:"Nefes düzeni ve suda ilerleme verimi takip edildi."},
+"back-25":{values:[34.8,32.6,30.1,28.8],note:"Baş pozisyonu ve simetrik kol hareketi üzerine çalışıldı."}
+};
+var $=function(id){return document.getElementById(id);};
+var ns="http://www.w3.org/2000/svg";
+function svgEl(tag,attrs,parent){
+var el=document.createElementNS(ns,tag);Object.keys(attrs).forEach(function(k){el.setAttribute(k,String(attrs[k]));});parent.appendChild(el);return el;}
+function render(){
+var key=$("stroke").value+"-"+$("distance").value,d=series[key],values=d.values;
+var min=Math.min.apply(null,values)-3,max=Math.max.apply(null,values)+3;
+var left=65,right=690,top=23,bottom=191;
+var pos=values.map(function(v,i){return {x:left+(right-left)*(i/3),y:top+(max-v)/(max-min)*(bottom-top),v:v};});
+var first=values[0],last=values[3],gain=first-last;
+$("first").textContent=first.toFixed(2).replace(".",",")+" sn";
+$("latest").textContent=last.toFixed(2).replace(".",",")+" sn";
+$("gain").textContent=gain.toFixed(2).replace(".",",")+" sn";
+$("note").textContent=d.note;
+$("readout").textContent="Örnek yüzde iyileşmesi: %"+(gain/first*100).toFixed(1).replace(".",",")+". Daha düşük süre daha hızlı yüzüş demektir.";
+var svg=$("chart");while(svg.children.length>2)svg.removeChild(svg.lastChild);
+for(var j=0;j<=4;j++){
+var y=top+(bottom-top)*j/4;
+svgEl("line",{x1:left,y1:y,x2:right,y2:y,class:"chart-bg"},svg);
+var label=svgEl("text",{x:10,y:y+4,class:"axisText"},svg);
+label.textContent=(max-(max-min)*j/4).toFixed(1)+" sn";
+}
+var points=pos.map(function(p){return p.x+","+p.y;}).join(" ");
+svgEl("polyline",{points:points,class:"line"},svg);
+pos.forEach(function(p,i){
+svgEl("circle",{cx:p.x,cy:p.y,r:6,class:"dot"},svg);
+var n=svgEl("text",{x:p.x,y:p.y-14,class:"axisText","text-anchor":"middle"},svg);n.textContent=p.v.toFixed(1)+" sn";
+var m=svgEl("text",{x:p.x,y:223,class:"axisText","text-anchor":"middle"},svg);m.textContent="Ölçüm "+(i+1);
+});
+}
+["stroke","distance"].forEach(function(id){$(id).addEventListener("change",render);});
+render();
+})();
+</script>
+<script>(function(){function s(){parent.postMessage({cskEmbedHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*')}addEventListener('load',s);addEventListener('resize',s);document.addEventListener('click',function(){setTimeout(s,50)});document.addEventListener('input',function(){setTimeout(s,50)});new MutationObserver(s).observe(document.body,{subtree:true,childList:true,characterData:true});s()})();</script>
+</body>
+</html>

@@ -9,3 +9,9 @@ site/post/
 site/blog/categories/
 site/blog/sayfa/
 site/assets/blog-*
+
+# Aynı kural tema çıktısı için de geçerli (node build.mjs --theme=c → site-c/).
+site-c/post/
+site-c/blog/categories/
+site-c/blog/sayfa/
+site-c/assets/blog-*

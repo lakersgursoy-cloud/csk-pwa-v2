@@ -68,6 +68,38 @@ web/
   derinliğine göre göreli yola çevirir. Böylece site herhangi bir alt klasörden de çalışır.
 - Onaylanmamış bilgi eklenmez: kişi adı, ücret, yarış sonucu, sayı, yorum yok.
 
+## Tema C — "Sürreal havuz" (ayrı çıktı)
+
+Aynı içerik, başka bir görünüm: her sayfa aynı sürreal havuz dünyasının başka bir yerine açılır. Ortak site (`site/`)
+bu temadan etkilenmez; tema `src/themes/c/` içinde durur ve `site-c/` klasörüne üretilir.
+
+```
+node web/build.mjs --theme=c            # src/ + src/themes/c/ → site-c/ üretir ve doğrular
+node web/build.mjs --theme=c --check    # yalnızca doğrular; site-c/ kaynakla aynı değilse hata verir
+node web/build.mjs --theme=c --explicit-index   # iç bağlantılar …/index.html ile biter (klasör adresi sunmayan barındırma için)
+node web/build.mjs --theme=c --out=../klasor    # çıktıyı başka bir klasöre yazar (web/ ve src/ hedef olamaz)
+```
+
+```
+src/themes/c/
+  theme.mjs        tema tanımı: gövde sınıfı, sayfa başındaki pencere, ek betikler, ana sayfanın tema sürümü
+  shots.mjs        her sayfanın penceresi: kamera, bakılan nokta, akşam saati, telefon için ayrı kadraj
+  pages/home.mjs   ana sayfanın tema sürümü (kaydırdıkça gökten derine inen yolculuk + ortak sitedeki bölümler)
+  css/NN-*.css     ortak CSS'ten sonra, dosya adı sırasıyla eklenir; her kural body.theme-c altındadır
+  js/c-scene.js    WebGL sahnesi (tek tam ekran gölgelendirici; kütüphane yok) ve iç sayfa pencereleri
+  js/c-journey.js  ana sayfa yolculuğunun sürücüsü
+  js/c-site.js     küçük yardımcılar (kaydırınca üst bant, bölümlerin belirmesi)
+```
+
+- Ana sayfa dışındaki bütün sayfalar ortak `src/pages/` modüllerinden gelir; içerikleri ortak siteyle birebir aynıdır.
+- Bir sayfanın penceresini değiştirmek için `shots.mjs` içindeki çekimi değiştir. İlk kare gelene kadar görünen CSS
+  posteri `css/11-backdrop.css` içindedir ve çekimle aynı kadrajı izler; çekim değişirse posteri de güncelle.
+- WebGL yoksa ya da "hareketi azalt" açıksa sahne yerine CSS posteri kalır, ana sayfa yolculuğu tek ekrana iner;
+  içerik her durumda okunur.
+- Arma yalnızca görsel olarak kullanılır (`assets/arma.png`), yeniden çizilmez.
+- Yalnızca Chromium'da, yazılım çizimiyle denendi. Gerçek telefonda akıcılık ve Safari/Firefox görünümü ölçülmedi;
+  yayına almadan önce gerçek cihazda bakılmalı.
+
 ## Eksik fotoğraflar
 
 Fotoğrafı olmayan TESİS KARTLARINDA yazısız, soluk armalı sakin bir panel görünür (ızgara hizası için).
