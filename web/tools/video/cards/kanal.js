@@ -117,6 +117,7 @@
     return [window.innerWidth / 2 + (dot(d, r) / (z * S.tan) + S.shift[0]) * H / 2, H / 2 - (dot(d, u) / (z * S.tan) + S.shift[1]) * H / 2];
   }
 
+  var kay = [0, 0]; // kayıtta ara karelerin piksel içi kaydırması (CSS pikseli), ortala.js yazar
   function camera(t) {
     var p = posF(t), l = lookF(t), w = S.time - clock0;
     // çok yavaş süzülme: kamera hiçbir karede tam durmaz (kapanış uzatılınca da sahne canlı kalır)
@@ -126,6 +127,7 @@
     S.look = [l[0] + Math.sin(w * 0.07) * 0.8 * drift, l[1], l[2]];
     S.tan = tanF(t);
     S.shift = shiftF(t);
+    if (kay[0] || kay[1]) S.shift = [S.shift[0] + 2 * kay[0] / window.innerHeight, S.shift[1] + 2 * kay[1] / window.innerHeight];
     S.night = nightF(t);
     S.dip = def.dip ? Math.exp(-S.pos[1] * S.pos[1] * 6) : 0; // su yüzeyinden geçerken parlama
     doc.style.setProperty('--ak', kF(t).toFixed(4));
@@ -138,6 +140,29 @@
         doc.style.setProperty('--x0', '0px'); doc.style.setProperty('--y0', '0px');
       }
     }
+  }
+
+  /* h saniyede ekrandaki en hızlı noktanın aldığı yol (CSS pikseli). Kayıt, hareket bulanıklığının ara kare sayısını buradan
+     seçer. Noktalar: havuzun yüzeyi, portalın halkası ve kemerler (ölçüler c-scene.js'teki dünyanındır) */
+  var izler = null;
+  function yol(t, h) {
+    var i, j, k, en = 0, W = window.innerWidth, H = window.innerHeight;
+    if (!izler) {
+      izler = [];
+      for (i = 0; i < 24; i++) izler.push([1.15 * Math.cos(i * Math.PI / 12), 0, -2 + 1.15 * Math.sin(i * Math.PI / 12)]);
+      for (i = -3; i <= 3; i++) for (j = -3; j <= 3; j++) izler.push([i, 0, j * 2.5]);
+      for (k = 0; k < 9; k++) [[0, -2.2], [6, -6.5], [-6, -6.5], [8.5, -14], [-8.5, -14], [8.5, -18], [-8.5, -18]].forEach(function (p) { izler.push([p[0], p[1], 10 - k * 10]); });
+    }
+    function icinde(p) { return p && p[0] > -0.1 * W && p[0] < 1.1 * W && p[1] > -0.1 * H && p[1] < 1.1 * H; }
+    camera(t - h / 2);
+    var once = izler.map(project);
+    camera(t + h / 2);
+    izler.forEach(function (P, n) {
+      var a = once[n], b = project(P);
+      if (a && b && (icinde(a) || icinde(b))) en = Math.max(en, Math.hypot(a[0] - b[0], a[1] - b[1]));
+    });
+    camera(T);
+    return en;
   }
 
   /* bir kare: dt saniye ilerle, kamerayı ve yazıları yaz */
@@ -183,6 +208,9 @@
     get t() { return T; },
     get frames() { return frames; }, // çizilen kare sayısı (kare.js yeni durumun çizildiğini buradan anlar)
     get started() { return started; },
+    yol: yol,
+    get kay() { return kay; },
+    set kay(v) { kay = v; },
     arm: function () { freeze = null; started = false; }, // kayıt: bir sonraki kare tam t = 0 olur
     seek: function (t) { freeze = t; T = t; camera(T); overlay(T); S.redraw(); } // tek kare denemesi
   };

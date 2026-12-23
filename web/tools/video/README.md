@@ -33,6 +33,7 @@ python3 web/tools/video/assemble.py web/tools/video/masaustu.kurgu.json \
 ```
 capture.js            sayfaları kare kare kaydeder (kendi küçük dosya sunucusunu açar)
 clock.js              sanal saat: sayfaya her kareden önce eklenir
+ortala.js             hareket bulanıklığı: hızlı karelerde ara kareleri çizip ışıklarını ortalar (kanal kartları)
 assemble.py           klipleri birleştirir; sayfalar arası "odak" geçişi, sonda siyaha kapanış, sessiz ses izi
 sheet.py              kareleri tek bir kontrol tablosunda toplar
 cards/                açılış ve kapanış kartları (intro.html, outro.html, kart.css)
@@ -64,7 +65,12 @@ node web/tools/video/capture.js web/tools/video/kanal.is.json \
 - Kayıt listesinde kartlar `"sahne": true` ve `"warm": 0` ile verilir: `capture.js` sahnenin döngüsü başlayana dek bekler,
   sonra kartın çizelgesini yeniden kurar; ilk kare tam t = 0'dır. Kapanışın süresi (`dur`) 10 saniyeye dek uzatılabilir
   (ör. YouTube bitiş ekranı için): kamera 12. saniyeye dek yol alır, hareket durmaz.
-- Sahnenin saati de t = 0'da hep aynı değerden başlar; iki kayıt ve `kare.js` kareleri birebir aynıdır.
+- **Hareket bulanıklığı** (`"bulanik": true`, `ortala.js`): hızlı karelerde sahne, obtüratör açıkken geçen sürede birkaç
+  ara anda çizilir ve ışıkları ortalanır; dalış kesik kesik değil akıcı görünür. Ara kare sayısı hıza göre seçilir (en çok
+  32), arma ve yazı bulanıklaşmaz. Tam çözünürlükte bir ara kare yaklaşık bir saniyede çizilir: bir açılış 10 dakika kadar
+  sürer. `--quick` denemelerinde bulanıklık kapalıdır.
+- Sahnenin saati de t = 0'da hep aynı değerden başlar; aynı kart her kayıtta aynı sonucu verir. `kare.js` kareleri klibin
+  o andaki karesidir (bulanıklıksız hâliyle).
 - Kayıttan sonra klibin `.json` dosyasında `"cls":"c-gl"` ve `"errs":[]` olmalıdır.
 - Kenarları daha yumuşak istersen kayıt listesinde `"scale": 2.25` (kare.js'te `--olcek=2.25`); çizim iki kattan uzun sürer.
 - WebGL olmayan bir tarayıcıda (ya da bağlam yolda kaybolursa) kart yine oynar: sahnenin yerini marka yeşili bir zemin alır.

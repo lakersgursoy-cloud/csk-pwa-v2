@@ -1,11 +1,14 @@
 /* Tema C sitesinin sayfalarını sanal saatle kare kare kaydeder; kareler doğrudan ffmpeg'e aktarılır.
    Kullanım: node capture.js <iş.json> --site=<site-c klasörü> --out=<çıktı klasörü> [--only=ad,ad] [--quick] [--kartlar=<klasör>]
-   iş: { defaults:{w,h,dsf,fps,mobile,scale,q}, clips:[{ name, path, dur, warm?, scroll?:[[sn, konum]…], glide?, samples?:[sn…], night?, raw?, sahne? }] }
+   iş: { defaults:{w,h,dsf,fps,mobile,scale,q}, clips:[{ name, path, dur, warm?, scroll?:[[sn, konum]…], glide?, samples?:[sn…], night?, raw?, sahne?, bulanik? }] }
      konum: sayı (px) | {p: 0…1 ana sayfa yolculuğunun ilerlemesi} | {vh: ekran yüksekliği katı} | {px} — verilenler toplanır
      warm:  sahne canlandıktan sonra kayıt başlamadan beklenen süre (sn); yoksa kayıt sayfa açılır açılmaz başlar
      glide: { at, v, ramp, until?, out? } — "at" saniyesinden sonra kare başına v CSS pikseli hızla aşağı süzülür
      sahne: true — canlı sahne kullanan kart sayfası (cards/acilis.html gibi): sahne parametreleri ona da eklenir ve
             kartın çizelgesi kaydın ilk karesinde t = 0 olacak biçimde yeniden kurulur (window.__kart.arm)
+     bulanik: hareket bulanıklığı (yalnızca sahne: true olan kartta; ortala.js): true ya da { aci: 180, adim: 4, en: 1, cok: 32 }
+            aci: obtüratör açısı · adim: ara kareler arasındaki en büyük yol (piksel) · en / cok: ara kare sayısının sınırları.
+            --quick denemelerinde kapalıdır (kayıt birkaç kat hızlı biter)
    Çıktı: <out>/clips/<ad>.mp4 ve .json (kare sayısı, hatalar), <out>/frames/<ad>-NNNN.png (samples).
    Gerekenler: Node 22, Playwright + Chromium, ffmpeg. Ayrıntı: README.md */
 const { chromium } = require('playwright');
@@ -80,6 +83,8 @@ function pchip(xs, ys) {
     const fps = c.fps || 30, dt = 1000 / fps, total = Math.round(c.dur * fps);
     const ctx = await browser.newContext({ viewport: { width: c.w, height: c.h }, deviceScaleFactor: c.dsf, isMobile: !!c.mobile, hasTouch: !!c.mobile, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
     await ctx.addInitScript({ path: path.join(__dirname, 'clock.js') });
+    const bul = c.bulanik && c.sahne && !QUICK ? Object.assign({ aci: 180, adim: 4, en: 1, cok: 32 }, c.bulanik === true ? {} : c.bulanik, { fps }) : null;
+    if (bul) await ctx.addInitScript({ path: path.join(__dirname, 'ortala.js') });
     const page = await ctx.newPage();
     const errs = [];
     page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
@@ -144,10 +149,11 @@ function pchip(xs, ys) {
     const ffDone = new Promise((res) => ff.on('close', res));
     ff.stdin.on('error', (e) => { console.error('ffmpeg kapandı:', e.code); process.exit(2); });
     const samples = (c.samples || []).map((s) => Math.round(s * fps));
-    const t0 = Date.now();
+    const t0 = Date.now(), ara = [];
     let firstGl = -1;
     for (let f = 0; f < total; f++) {
-      await step(yFor(f));
+      if (bul) ara.push(await to(page.evaluate(([t, o]) => { const n = window.__ortala.ciz(t, o); return window.__vt.frames(2).then(() => n); }, [f / fps, bul]), 'ara kareler ' + f));
+      else await step(yFor(f));
       if (firstGl < 0 && (await page.evaluate(() => document.documentElement.classList.contains('c-gl')))) firstGl = f;
       // ekran görüntüsü CDP ile alınır: clip.scale verilmezse kare CSS pikseli boyutunda gelir
       const lm = await to(cdp.send('Page.getLayoutMetrics'), 'ölçü');
@@ -162,7 +168,7 @@ function pchip(xs, ys) {
     }
     ff.stdin.end();
     await ffDone;
-    const meta = { name: c.name, frames: total, fps, warmed, armed, glAt, firstGl, ms: Date.now() - t0, geo, errs: errs.slice(0, 5), cls: await page.evaluate(() => document.documentElement.className) };
+    const meta = { name: c.name, frames: total, fps, warmed, armed, glAt, firstGl, ms: Date.now() - t0, geo, ...(bul ? { ara: ara.reduce((a, b) => a + b, 0), araEnCok: Math.max(...ara) } : {}), errs: errs.slice(0, 5), cls: await page.evaluate(() => document.documentElement.className) };
     fs.writeFileSync(stem + '.json', JSON.stringify(meta));
     console.log(JSON.stringify(meta));
     await ctx.close();
