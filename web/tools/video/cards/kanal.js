@@ -14,7 +14,8 @@
    çizelgeyi yeniden kurar: sonraki kare tam t = 0'dır. Sahnenin kendi saati de t = 0'da hep aynı değere alınır; suyun ve
    ışığın hareketi her kayıtta aynıdır. Yazıların hareketi CSS animasyonu değil, her karede yazılan --p değişkenidir
    (0 → 1); bu yüzden kare kare kayıtta da, tek kare denemesinde de aynı sonucu verir.
-   WebGL yoksa kart yine oynar: sahnenin yerinde marka yeşili zemin kalır, arma ve yazılar aynı çizelgeyle gelir. */
+   WebGL yoksa kart yine oynar: sahnenin yerinde marka yeşili zemin kalır, arma ve yazılar aynı çizelgeyle gelir.
+   Cihazda hareket azaltılmışsa kart oynamaz, son hâliyle durur. */
 (function () {
   'use strict';
   var doc = document.documentElement, body = document.body, Q = new URLSearchParams(location.search);
@@ -23,9 +24,12 @@
   var def = (all[name] || {})[kind] || {};
   var canvas = document.getElementById('sahne');
   var freeze = Q.has('t') ? parseFloat(Q.get('t')) || 0 : null;
+  // cihazda "hareketi azalt" açıksa sahne tek kare çizer, döngü kurulmaz: kart oynamaz, doğrudan son hâliyle durur
+  if (freeze == null && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) freeze = def.sure || 3;
   var T = freeze || 0, started = false, S = null, frames = 0;
 
   body.classList.add('k-' + name);
+  if (Q.get('k') && Q.get('k') !== name) console.error('Kanal kartı: "' + Q.get('k') + '" adlı kavram yok, "' + name + '" gösteriliyor.');
   if (Q.get('yazi') === '0') body.classList.add('yazisiz');
   var altEl = document.querySelector('.alt'), altTxt = (Q.get('alt') || '').slice(0, 40);
   if (altEl && altTxt) { altEl.textContent = altTxt; altEl.hidden = false; }
@@ -144,24 +148,28 @@
     camera(T);
     overlay(T);
   }
-  /* sahnesiz oynatma: WebGL yoksa (ya da gölgelendirici derlenemezse) kamera yerine boş bir nesne yürütülür */
+  /* sahnesiz oynatma: WebGL yoksa, gölgelendirici derlenemezse ya da bağlam yolda kaybolursa çizelgeyi bu döngü yürütür */
   function plain(now) {
-    if (frames) return; // sahne çizmeye başladı
-    if (!scene || doc.classList.contains('c-nogl')) {
+    if (!scene || lost || doc.classList.contains('c-nogl')) {
       doc.classList.add('k-sahnesiz');
       var dt = plain.last == null ? 0 : Math.min(0.1, (now - plain.last) / 1000);
       plain.last = now;
       S.time += dt;
       advance(dt);
-    }
+    } else plain.last = null;
     window.requestAnimationFrame(plain);
+  }
+  var lost = false;
+  if (canvas) {
+    canvas.addEventListener('webglcontextlost', function () { lost = true; });
+    canvas.addEventListener('webglcontextrestored', function () { lost = false; doc.classList.remove('k-sahnesiz'); });
   }
 
   var scene = canvas && window.CSKScene ? window.CSKScene.create(canvas, {
     scale: 1.5, quality: 1, crest: false, parallax: 0, ripple: 0.5,
     onFrame: function (dt) {
       frames++;
-      if (freeze == null && !started && !doc.classList.contains('c-gl')) { camera(0); overlay(0); return; } // ilk çizim: döngü henüz başlamadı
+      if (freeze == null && !started && !(S && S.live)) { camera(0); overlay(0); return; } // döngü henüz başlamadı: ilk kare bekler
       advance(dt);
     }
   }) : null;

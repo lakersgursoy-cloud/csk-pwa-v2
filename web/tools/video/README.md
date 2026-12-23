@@ -62,11 +62,13 @@ node web/tools/video/capture.js web/tools/video/kanal.is.json \
 - Adres parametreleri: `k` kavram · `alt` imzanın altına kısa satır (ör. dizinin adı, en çok 40 karakter) · `yazi=0`
   yalnızca sahne (yazı ve grafik ekranlarının arkası için) · `t` kartı o saniyede dondurur.
 - Kayıt listesinde kartlar `"sahne": true` ve `"warm": 0` ile verilir: `capture.js` sahnenin döngüsü başlayana dek bekler,
-  sonra kartın çizelgesini yeniden kurar; ilk kare tam t = 0'dır. Kartın süresi (`dur`) uzatılabilir, sahne akmayı sürdürür.
+  sonra kartın çizelgesini yeniden kurar; ilk kare tam t = 0'dır. Kapanışın süresi (`dur`) 10 saniyeye dek uzatılabilir
+  (ör. YouTube bitiş ekranı için): kamera 12. saniyeye dek yol alır, hareket durmaz.
 - Sahnenin saati de t = 0'da hep aynı değerden başlar; iki kayıt ve `kare.js` kareleri birebir aynıdır.
 - Kayıttan sonra klibin `.json` dosyasında `"cls":"c-gl"` ve `"errs":[]` olmalıdır.
 - Kenarları daha yumuşak istersen kayıt listesinde `"scale": 2.25` (kare.js'te `--olcek=2.25`); çizim iki kattan uzun sürer.
-- WebGL olmayan bir tarayıcıda kart yine oynar: sahnenin yerini marka yeşili bir zemin alır.
+- WebGL olmayan bir tarayıcıda (ya da bağlam yolda kaybolursa) kart yine oynar: sahnenin yerini marka yeşili bir zemin alır.
+  Cihazda "hareketi azalt" açıksa kart oynamaz, son hâliyle durur. Bilinmeyen bir `k` ilk kavramı açar ve konsola hata yazar.
 
 ## Nasıl çalışır?
 

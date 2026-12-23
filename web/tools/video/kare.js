@@ -57,6 +57,8 @@ function serve() {
     await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => (i.decode ? i.decode().catch(() => {}) : null))); });
     const live = await page.waitForFunction(() => document.documentElement.classList.contains('c-gl'), null, { timeout: 90000 }).then(() => true, () => false);
     if (!live) { console.log(`${kart}-${k}-${bicim}: SAHNE CANLANMADI ${errs[0] || ''}`); bad++; await ctx.close(); continue; }
+    const ad = await page.evaluate(() => window.__kart.name);
+    if (ad !== k) { console.log(`${k}: böyle bir kavram yok (kart "${ad}" ile açıldı), kare alınmadı`); bad++; await ctx.close(); continue; }
     for (const t of times) {
       const f0 = await page.evaluate((tt) => { window.__kart.seek(tt); return window.__kart.frames; }, t);
       await page.waitForFunction((f) => window.__kart.frames >= f + 2, f0, { timeout: 90000 });
