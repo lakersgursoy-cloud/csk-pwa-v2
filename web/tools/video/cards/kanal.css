@@ -46,7 +46,7 @@ body::before {
 }
 .arma {
   position: absolute; left: var(--x0, var(--cx)); top: var(--y0, var(--cy)); width: var(--aw);
-  transform: translate(var(--ax, 0px), var(--ay, 0px)) translate(-50%, calc(-50% + (1 - var(--p, 0)) * 4%)) scale(calc((0.93 + 0.07 * var(--p, 0)) * var(--ak, 1)));
+  transform: translate(var(--ax, 0px), var(--ay, 0px)) translate(-50%, calc(-50% + (1 - var(--p, 0)) * 4%)) scale(calc((0.93 + 0.0699 * var(--p, 0)) * var(--ak, 1))); /* ölçek tam 1 olmasın: tarayıcı armayı tam piksele oturtur, belirirken son karede sıçrar */
   opacity: var(--p, 0);
   filter: drop-shadow(0 calc(1.9 * var(--u)) calc(3.6 * var(--u)) rgba(2, 24, 13, 0.55)) drop-shadow(0 0 calc(4.7 * var(--u)) rgba(255, 255, 255, 0.2));
 }

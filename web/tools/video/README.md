@@ -71,7 +71,8 @@ node web/tools/video/capture.js web/tools/video/kanal.is.json \
   sürer. `--quick` denemelerinde bulanıklık kapalıdır.
 - Sahnenin saati de t = 0'da hep aynı değerden başlar; aynı kart her kayıtta aynı sonucu verir. `kare.js` kareleri klibin
   o andaki karesidir (bulanıklıksız hâliyle).
-- Kayıttan sonra klibin `.json` dosyasında `"cls":"c-gl"` ve `"errs":[]` olmalıdır.
+- Kayıttan sonra klibin `.json` dosyasında `"cls":"c-gl"` ve `"errs":[]`, bulanıklıkta ayrıca `"tuval"` klibin çözünürlüğü
+  (ör. `1920x1080`) olmalıdır. Yarım kalan kaydın `.json` dosyası yoktur.
 - Kenarları daha yumuşak istersen kayıt listesinde `"scale": 2.25` (kare.js'te `--olcek=2.25`); çizim iki kattan uzun sürer.
 - WebGL olmayan bir tarayıcıda (ya da bağlam yolda kaybolursa) kart yine oynar: sahnenin yerini marka yeşili bir zemin alır.
   Cihazda "hareketi azalt" açıksa kart oynamaz, son hâliyle durur. Bilinmeyen bir `k` ilk kavramı açar ve konsola hata yazar.

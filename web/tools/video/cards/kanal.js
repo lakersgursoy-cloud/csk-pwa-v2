@@ -150,7 +150,7 @@
     if (!izler) {
       izler = [];
       for (i = 0; i < 24; i++) izler.push([1.15 * Math.cos(i * Math.PI / 12), 0, -2 + 1.15 * Math.sin(i * Math.PI / 12)]);
-      for (i = -3; i <= 3; i++) for (j = -3; j <= 3; j++) izler.push([i, 0, j * 2.5]);
+      for (i = -3; i <= 3; i++) for (j = -15; j <= 15; j++) izler.push([i, 0, j * 0.5]); // sık: kameraya en yakın su da izlensin
       for (k = 0; k < 9; k++) [[0, -2.2], [6, -6.5], [-6, -6.5], [8.5, -14], [-8.5, -14], [8.5, -18], [-8.5, -18]].forEach(function (p) { izler.push([p[0], p[1], 10 - k * 10]); });
     }
     function icinde(p) { return p && p[0] > -0.1 * W && p[0] < 1.1 * W && p[1] > -0.1 * H && p[1] < 1.1 * H; }

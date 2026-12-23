@@ -6,7 +6,8 @@
      --hizli    yarı çözünürlük (deneme)
      --olcek    sahnenin çizim ölçeği (öntanımlı 1,5 = çıktıyla bire bir; 2,25 kenarları yumuşatır, iki kattan uzun sürer)
      --kartlar  cards/ yerine başka bir klasör sunulur (bir kavramı depoya dokunmadan denemek için)
-   Her kare, zaman çizelgesi ve sahnenin saati o saniyede dondurularak alınır (window.__kart.seek): klibin aynı karesidir.
+   Her kare, zaman çizelgesi ve sahnenin saati o saniyede dondurularak alınır (window.__kart.seek): klibin
+   o andaki karesidir (bulanıklıksız hâliyle).
    Gerekenler: Node 22, Playwright + Chromium. Yazı tipleri Google Fonts'tan yüklenir (ağ gerekir). */
 const { chromium } = require('playwright');
 const http = require('http');

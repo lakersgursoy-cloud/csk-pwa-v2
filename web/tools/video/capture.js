@@ -83,7 +83,7 @@ function pchip(xs, ys) {
     const fps = c.fps || 30, dt = 1000 / fps, total = Math.round(c.dur * fps);
     const ctx = await browser.newContext({ viewport: { width: c.w, height: c.h }, deviceScaleFactor: c.dsf, isMobile: !!c.mobile, hasTouch: !!c.mobile, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
     await ctx.addInitScript({ path: path.join(__dirname, 'clock.js') });
-    const bul = c.bulanik && c.sahne && !QUICK ? Object.assign({ aci: 180, adim: 4, en: 1, cok: 32 }, c.bulanik === true ? {} : c.bulanik, { fps }) : null;
+    const bul = c.bulanik && c.sahne && !QUICK ? Object.assign({ aci: 180, adim: 4, en: 1, cok: 32 }, c.bulanik === true ? {} : c.bulanik, { fps, dpr: c.dsf }) : null;
     if (bul) await ctx.addInitScript({ path: path.join(__dirname, 'ortala.js') });
     const page = await ctx.newPage();
     const errs = [];
@@ -143,6 +143,7 @@ function pchip(xs, ys) {
       await page.evaluate(() => window.__kart.arm());
     }
     const stem = path.join(OUT, 'clips', c.name + (QUICK ? '.quick' : ''));
+    fs.rmSync(stem + '.json', { force: true }); // .json yalnızca biten klibin yanında durur: yarım kalan kayıt tamam sanılmaz
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', 'pipe:0',
       '-vf', 'scale=out_color_matrix=bt709:out_range=limited,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '10',
       '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', stem + '.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -168,7 +169,7 @@ function pchip(xs, ys) {
     }
     ff.stdin.end();
     await ffDone;
-    const meta = { name: c.name, frames: total, fps, warmed, armed, glAt, firstGl, ms: Date.now() - t0, geo, ...(bul ? { ara: ara.reduce((a, b) => a + b, 0), araEnCok: Math.max(...ara) } : {}), errs: errs.slice(0, 5), cls: await page.evaluate(() => document.documentElement.className) };
+    const meta = { name: c.name, frames: total, fps, warmed, armed, glAt, firstGl, ms: Date.now() - t0, geo, ...(bul ? { ara: ara.reduce((a, b) => a + b, 0), araEnCok: Math.max(...ara), tuval: await page.evaluate(() => window.__ortala.boy) } : {}), errs: errs.slice(0, 5), cls: await page.evaluate(() => document.documentElement.className) };
     fs.writeFileSync(stem + '.json', JSON.stringify(meta));
     console.log(JSON.stringify(meta));
     await ctx.close();
