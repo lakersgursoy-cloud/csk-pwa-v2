@@ -61,14 +61,15 @@ window.CSKKartlar = {
     kapanis: {
       sure: 5, drift: 0.12, zaman: 35,
       /* açılışın son karesindeki yerden başlar; kamera nefin içine doğru ağır ağır batar, bakış ışığın odağında kalır
-         (son anahtar 12. saniyede: kapanış 10 saniyeye uzatılsa da hareket durmaz) */
+         (son anahtar 12. saniyede: kapanış 10 saniyeye uzatılsa da hareket durmaz). shift'in artışı, derin zemindeki kesikli
+         enine çizgiyi (z = -37,5) baştan sona "Abone ol" düğmesinin arkasında tutar; yoksa düğmenin altından sıyrılır */
       cam: [
-        { t: -1.5, pos: [0, -3.9, -2.4], look: [0, -8.5, -32], tan: 0.6, night: 0.8, ton: 0.6, perde: 1, shift: [0, 0.3] },
-        { t: 12, pos: [0, -6.7, -7.9], look: [0, -10.9, -39] }
+        { t: -1.5, pos: [0, -3.9, -2.4], look: [0, -8.5, -32], tan: 0.6, night: 0.8, ton: 0.6, perde: 1, shift: [0, 0.322] },
+        { t: 12, pos: [0, -6.7, -7.9], look: [0, -10.9, -39], shift: [0, 0.425] }
       ],
       camDar: [
         { t: -1.5, pos: [0, -3.9, -2.4], look: [0, -8.5, -32], tan: 0.78, night: 0.8, ton: 0.6, perde: 1, shift: [-0.045, 0.3] },
-        { t: 12, pos: [0, -6.7, -7.9], look: [0, -10.9, -39] }
+        { t: 12, pos: [0, -6.7, -7.9], look: [0, -10.9, -39], shift: [-0.045, 0.36] }
       ],
       an: { arma: [0.1, 0.9], imza: [0.4, 0.8], cizgi: [0.6, 0.7], motto: [0.75, 0.8], abone: [1.0, 0.8] },
       halka: { at: 0.1, gap: 0.22, dur: 1.2 },

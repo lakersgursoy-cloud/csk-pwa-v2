@@ -152,7 +152,7 @@ function pchip(xs, ys) {
     const t0 = Date.now(), ara = [];
     let firstGl = -1;
     for (let f = 0; f < total; f++) {
-      if (bul) ara.push(await to(page.evaluate(([t, o]) => { const n = window.__ortala.ciz(t, o); return window.__vt.frames(2).then(() => n); }, [f / fps, bul]), 'ara kareler ' + f));
+      if (bul) ara.push(await to(page.evaluate(([t, o]) => { const n = window.__ortala.ciz(t, o); return window.__vt.frames(2).then(() => n); }, [f / fps, bul]), 'ara kareler ' + f, 600000)); // 32 ara kare, koşut kayıtta birkaç dakikayı bulabilir
       else await step(yFor(f));
       if (firstGl < 0 && (await page.evaluate(() => document.documentElement.classList.contains('c-gl')))) firstGl = f;
       // ekran görüntüsü CDP ile alınır: clip.scale verilmezse kare CSS pikseli boyutunda gelir
