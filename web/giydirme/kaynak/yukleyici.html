@@ -1,0 +1,40 @@
+<script>
+/* ÇSK yeni görünüm · gizli deneme. Adresin sonuna ?su=1 yazan kişinin o sekmesinde açılır, ?su=0 ile kapanır. Başka hiç kimsede bir şey yapmaz. */
+(function () {
+  var AD = 'csk-su', depo = null, acik = false, istek = /[?&]su=([01])(?:&|$)/.exec(location.search);
+  try { depo = window.sessionStorage; acik = depo.getItem(AD) === '1'; } catch (e) {}
+  if (istek) {
+    acik = istek[1] === '1';
+    try {
+      if (acik) depo.setItem(AD, '1');
+      else Object.keys(depo).forEach(function (k) { if (k.indexOf(AD) === 0) depo.removeItem(k); });
+    } catch (e) {}
+  }
+  if (!acik || window.top !== window) return;
+
+  var KAYNAK = 'https://raw.githubusercontent.com/lakersgursoy-cloud/csk-pwa-v2/%SURUM%/web/giydirme/cikti/';
+  var IMZA = { 'su.css': '%IMZA_CSS%', 'su.js': '%IMZA_JS%' }; // dosya bir harf bile değişse tarayıcı açmaz
+  var kok = document.documentElement, perde = document.createElement('style');
+  function goster() { if (perde) { perde.remove(); perde = null; } }
+  function cerceve() { return document.getElementById('csk-new-home-v1'); } // içeriği ikinci siteden gelen sayfa: bugünkü gibi kalır
+  perde.textContent = 'html{background:#010c11!important}body{opacity:0!important}';
+  (document.head || kok).appendChild(perde);
+  setTimeout(goster, 5000); // ne olursa olsun sayfa görünür
+  new MutationObserver(function (l, g) { if (document.body) { g.disconnect(); setTimeout(function () { if (cerceve()) goster(); }, 0); } }).observe(kok, { childList: true });
+
+  function al(ad) {
+    var k = AD + ':%KISA%:' + ad, t = null;
+    try { t = depo.getItem(k); } catch (e) {}
+    if (t) return Promise.resolve(t);
+    return fetch(KAYNAK + ad, { integrity: IMZA[ad], credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) {
+      if (!r.ok) throw new Error(ad + ' ' + r.status);
+      return r.text();
+    }).then(function (m) { try { depo.setItem(k, m); } catch (e) {} return m; });
+  }
+  function ekle(tur, metin) { var e = document.createElement(tur); e.setAttribute('data-csk-su-deneme', ''); e.textContent = metin; document.head.appendChild(e); }
+  Promise.all([al('su.css'), al('su.js')]).then(function (d) {
+    function giy() { if (!cerceve()) { ekle('style', d[0]); ekle('script', d[1]); } goster(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', giy); else giy();
+  }).catch(function (e) { goster(); if (window.console) console.info('ÇSK yeni görünüm açılamadı: ' + (e && e.message)); });
+})();
+</script>

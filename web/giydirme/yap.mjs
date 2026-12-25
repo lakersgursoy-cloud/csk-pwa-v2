@@ -1,6 +1,8 @@
 // Giydirme dosyalarını üretir: node web/giydirme/yap.mjs
 // Kaynak: Tema C'nin renk/sahne dosyaları (src/themes/c) + bu klasördeki kaynak/su-wix.css ve kaynak/su.js → cikti/su.css, cikti/su.js
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { SHOTS, SHOTS_BY_PATH } from '../src/themes/c/shots.mjs';
 
 const BURASI = new URL('.', import.meta.url);
@@ -34,3 +36,23 @@ fs.mkdirSync(new URL('cikti/', BURASI), { recursive: true });
 const css = yaz('cikti/su.css', [oku('../src/themes/c/css/00-tokens.css'), oku('../src/themes/c/css/11-backdrop.css'), oku('kaynak/su-wix.css')].join('\n'));
 const js = yaz('cikti/su.js', oku('kaynak/su.js').replace('/*SHOTS*/{}', () => JSON.stringify(kadrajlar)) + '\n' + sahne);
 console.log(`cikti/su.css ${(css / 1024).toFixed(0)} KB · cikti/su.js ${(js / 1024).toFixed(0)} KB`);
+
+// Canlı siteye konan küçük yükleyici: node web/giydirme/yap.mjs --yukleyici <kayıt kimliği>
+// Dosyaları o kayıttan (commit) okur ve imzasını taşır; dosyalar o kayıttakinden farklıysa durur.
+const i = process.argv.indexOf('--yukleyici');
+if (i > 0) {
+  const surum = process.argv[i + 1] || '';
+  if (!/^[0-9a-f]{40}$/.test(surum)) throw new Error('40 haneli kayıt kimliği gerekli');
+  const imza = {};
+  for (const ad of ['su.css', 'su.js']) {
+    const burada = fs.readFileSync(new URL('cikti/' + ad, BURASI));
+    const kayitta = execFileSync('git', ['show', `${surum}:web/giydirme/cikti/${ad}`], { cwd: BURASI, maxBuffer: 1 << 26 });
+    if (!burada.equals(kayitta)) throw new Error(ad + ' bu kayıttakinden farklı: önce kaydet');
+    imza[ad] = 'sha384-' + createHash('sha384').update(burada).digest('base64');
+  }
+  const html = oku('kaynak/yukleyici.html').replaceAll('%SURUM%', surum).replaceAll('%KISA%', surum.slice(0, 7)).replace('%IMZA_CSS%', imza['su.css']).replace('%IMZA_JS%', imza['su.js']);
+  if (/%[A-Z_]+%/.test(html)) throw new Error('yükleyicide doldurulmamış yer kaldı');
+  if (html.length > 15000) throw new Error('Wix en çok 15.000 karakter alır: ' + html.length);
+  yaz('cikti/yukleyici.html', html);
+  console.log(`cikti/yukleyici.html ${html.length} karakter · ${surum.slice(0, 7)}`);
+}

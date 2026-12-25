@@ -82,6 +82,9 @@
   }
   function sahne() { if (!document.querySelector('.club-hero')) kur('csk-su-sahne', kadraj(), document.body); } // fotoğraflı açılışı olan sayfada fotoğraf kalır
   function acilis() { var c = document.querySelector('#csk-new-home-v1 > .cs26'); if (c) kur('csk-su-acilis', ACILIS, c); }
+  // sayfa yenilenmeden adres değişirse (Wix'in kendi iç geçişleri) sahne yeni sayfanınki olur
+  var sonYol = yol();
+  function adres() { if (yol() === sonYol) return; sonYol = yol(); var s = document.getElementById('csk-su-sahne'); if (s) s.remove(); H.classList.toggle('csk-su-kisa', !kapsayan() && KISA.test(sonYol)); if (!kapsayan()) sahne(); sonra(); }
   function planla(n) { bekleyen.add(n); if (sira) return; sira = 1; Promise.resolve().then(function () { sira = 0; var b = Array.from(bekleyen); bekleyen.clear(); if (kapsayan()) return acilis(); b.forEach(function (k) { if (k.isConnected) tara(k.nodeType === 1 ? k : k.parentElement || document.body); }); }); }
   // eklenen öğe henüz ölçüsüz ya da stilsiz olabilir (geç gelen listeler): değişiklik durulunca bir kez daha bak
   var z1 = 0, z2 = 0; function hepsi() { if (kapsayan()) acilis(); else tara(document.body); }
@@ -91,7 +94,7 @@
     if (!document.getElementById('csk-su-font')) { var l = document.createElement('link'); l.id = 'csk-su-font'; l.rel = 'stylesheet'; l.href = FONT; document.head.appendChild(l); }
     var ac = function () { var e = !kapsayan(); H.classList.toggle('csk-su', e); H.classList.toggle('csk-su-ana', !e); H.classList.toggle('csk-su-kisa', e && KISA.test(yol())); document.body.classList.add('theme-c'); if (e) { sahne(); tara(document.body); } else acilis(); };
     ac(); new MutationObserver(ac).observe(H, { attributes: true, attributeFilter: ['data-csk-site'] });
-    var mo = new MutationObserver(function (l) { for (var i = 0; i < l.length; i++) for (var j = 0; j < l[i].addedNodes.length; j++) { var n = l[i].addedNodes[j]; if (n.nodeType === 1 && !n.closest('.csk-su-pencere')) { planla(n); sonra(); } } }); mo.observe(document.body, { childList: true, subtree: true });
+    var mo = new MutationObserver(function (l) { adres(); for (var i = 0; i < l.length; i++) for (var j = 0; j < l[i].addedNodes.length; j++) { var n = l[i].addedNodes[j]; if (n.nodeType === 1 && !n.closest('.csk-su-pencere')) { planla(n); sonra(); } } }); mo.observe(document.body, { childList: true, subtree: true });
     // stiller ve görseller geç gelir: birkaç kez yeniden bak
     [300, 900, 1800, 3500, 6000].forEach(function (t) { setTimeout(function () { if (!kapsayan()) tara(document.body); }, t); }); window.addEventListener('load', function () { if (!kapsayan()) tara(document.body); });
   }
