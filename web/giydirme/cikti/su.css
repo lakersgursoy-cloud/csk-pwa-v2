@@ -944,8 +944,8 @@ html:is(.csk-su, #q#q#q) {
   scrollbar-color: #0f6672 #010c11;
 }
 html:is(.csk-su, #q#q#q) body {
-  position: relative;
-  isolation: isolate; /* sahne z-index:-1 ile gövde zemininin üstünde, bütün içeriğin altında kalır */
+  isolation: isolate; /* sahne z-index:-1 ile gövde zemininin üstünde, bütün içeriğin altında kalır. position verilmez: Wix menü açıkken gövdeyi sabitler */
+  min-height: 100vh;
   background: linear-gradient(180deg, #05232c 0, #031820 900px, #020f16 2600px, #010c11 100%) !important;
   color: var(--k-soft) !important;
   font-family: var(--su-govde) !important;
@@ -972,23 +972,42 @@ html:is(.csk-su, #q#q#q) body::before {
 html:is(.csk-su, #q#q#q) body :where(*):not(:where(svg, svg *, iframe, img, video, .csk-su-pencere, .csk-su-pencere *, #csk-contact-pair, #csk-contact-pair *)) {
   color: inherit !important;
 }
+html:is(.csk-su, #q#q#q) main :where(*)::before,
+html:is(.csk-su, #q#q#q) main :where(*)::after { color: inherit !important; }
 html:is(.csk-su, #q#q#q) :is(main, article, section, nav, footer, header) :is(p, span, li, a, div, strong, em, b, i, small, td, th, label, button, input, textarea, select, address, summary):not(svg *) {
   font-family: var(--su-govde) !important;
 }
 html:is(.csk-su, #q#q#q) main :is(h1, h2, h3, h4, h5),
 html:is(.csk-su, #q#q#q) main :is(h1, h2, h3, h4, h5) *,
-html:is(.csk-su, #q#q#q) body > section :is(h2, h3),
-html:is(.csk-su, #q#q#q) body > section :is(h2, h3) *,
+html:is(.csk-su, #q#q#q) :is(body > section, section[id^="csk-"]) :is(h2, h3),
+html:is(.csk-su, #q#q#q) :is(body > section, section[id^="csk-"]) :is(h2, h3) *,
 html:is(.csk-su, #q#q#q) #cs-cover strong {
   font-family: var(--su-baslik) !important;
   font-style: normal !important;
   font-weight: 750 !important;
   letter-spacing: -0.032em !important;
   color: var(--k-foam) !important;
-  text-wrap: balance;
 }
 html:is(.csk-su, #q#q#q) main :is(h1, h2) {
   line-height: 1.08 !important;
+  text-wrap: balance;
+}
+/* yazı listesindeki başlık: Wix belli sayıda satırdan sonrasını keser; yeni yazı daha geniş olduğu için biraz küçülür, satır yüksekliği aynı kalır */
+html:is(.csk-su, #q#q#q) main [data-hook="post-title"] :is(h2, h3, p) {
+  font-size: 0.9em !important;
+  line-height: 1.5556 !important;
+  letter-spacing: -0.025em !important;
+  text-wrap: wrap;
+}
+html:is(.csk-su, #q#q#q) main :is(h2, h3)[data-hook="post-title"] { text-wrap: wrap; }
+/* "Son Yazılar": Wix başlığı iki satırda keser; aynı yüksekliğe üç satır sığar, bugün görünen başlık kısalmaz */
+html:is(.csk-su, #q#q#q) main [data-hook="recent-post__title"] a {
+  font-family: var(--su-baslik) !important;
+  font-weight: 700 !important;
+  font-size: 0.89em !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.02em !important;
+  -webkit-line-clamp: 3 !important;
 }
 html:is(.csk-su, #q#q#q) [data-su-buyuk],
 html:is(.csk-su, #q#q#q) [data-su-buyuk] * {
@@ -1018,12 +1037,20 @@ html:is(.csk-su, #q#q#q) main :is(p, li, dd, td) {
   color: var(--k-soft) !important;
   line-height: 1.65 !important;
 }
-html:is(.csk-su, #q#q#q) :is(main, body > section, body > nav) :is(p, li, td, dd, h1, h2, h3, h4) a:not([data-su]) {
+html:is(.csk-su, #q#q#q) :is(main, body > section, body > nav, section[id^="csk-"]) :is(p, li, td, dd, h1, h2, h3, h4) a:not([data-su]) {
   color: var(--k-mint-hi) !important;
   text-decoration-color: rgb(127 224 182 / 0.45) !important;
   text-underline-offset: 4px;
 }
-html:is(.csk-su, #q#q#q) :focus-visible {
+html:is(.csk-su, #q#q#q) section[id^="csk-"] :is(p, li) a:not([data-su]) { text-decoration-line: underline !important; }
+html:is(.csk-su, #q#q#q) main :is(nav, ul) a[aria-current="page"]:not([data-su]) {
+  color: var(--k-foam) !important;
+  font-weight: 700 !important;
+  text-decoration: underline 2px var(--k-aqua) !important;
+  text-underline-offset: 8px;
+}
+/* sayfa açılınca kodla odaklanan görünmez öğe (Wix'in sayfa başı çapası) halka çizmez */
+html:is(.csk-su, #q#q#q) :focus-visible:not([tabindex="-1"], .ignore-focus) {
   outline: 3px solid var(--k-aqua) !important;
   outline-offset: 3px !important;
 }
@@ -1047,6 +1074,22 @@ html:is(.csk-su, #q#q#q) [data-testid="internal-container-root"]:has(> [data-tes
   border-radius: 22px !important;
   overflow: hidden !important;
 }
+/* bugün tepesinde kalın renkli çizgi olan kart: zemin çizginin altından değil kartın tepesinden başlar, yanındakiyle aynı hizada durur */
+html:is(.csk-su, #q#q#q) [data-su-ustluk][data-testid="internal-container-root"]:has(> [data-testid="internal-container-background-layer"] > [data-su="kart"]) {
+  background: linear-gradient(180deg, #0b3640 0%, #062730 100%) border-box !important;
+  outline: 1px solid rgb(191 230 209 / 0.16);
+  outline-offset: -1px;
+}
+html:is(.csk-su, #q#q#q) [data-su-ustluk] > [data-testid="internal-container-background-layer"] > [data-su="kart"] { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+/* yazı listesi: fotoğraf ile yazı aynı kartın içinde durur; kartın çizgisi, alt kenarı kesilen iç kutuda değil dış kutudadır */
+html:is(.csk-su, #q#q#q) .gallery-item-container:has([data-hook="post-list-item"]) {
+  background: linear-gradient(180deg, #0b3640 0%, #062730 100%) !important;
+  border-color: rgb(191 230 209 / 0.2) !important;
+  border-radius: 22px !important;
+  overflow: hidden !important;
+}
+html:is(.csk-su, #q#q#q) .gallery-item-container [data-hook="post-list-item"] { background: transparent !important; border-color: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+html:is(.csk-su, #q#q#q) .gallery-item-container:has([data-hook="post-list-item"]) .gallery-item-wrapper :is(img, video, canvas, picture, .gallery-item) { border-radius: 0 !important; }
 /* blog kartı sonradan çizilir ve yeniden çizilir: işareti beklemeden kart görünür, beyaz yanıp sönmez */
 html:is(.csk-su, #q#q#q) main [data-hook="post-list-item"],
 html:is(.csk-su, #q#q#q) [data-su="kart"] {
@@ -1068,15 +1111,51 @@ html:is(.csk-su, #q#q#q) [data-su="hucre"] {
   border-radius: 0 !important;
   box-shadow: inset 0 1px 0 rgb(191 230 209 / 0.2) !important;
 }
-html:is(.csk-su, #q#q#q) [data-su="tablo"] {
+html:is(.csk-su, #q#q#q) [data-su="hucre-bas"] {
+  background: rgb(69 220 211 / 0.16) !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 -1px 0 rgb(69 220 211 / 0.4) !important;
+}
+html:is(.csk-su, #q#q#q) [data-su="hucre-yan"] {
+  background: rgb(69 220 211 / 0.07) !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 -1px 0 rgb(191 230 209 / 0.2) !important;
+}
+html:is(.csk-su, #q#q#q) [data-su^="tablo"] {
   background: transparent !important;
   border-color: rgb(191 230 209 / 0.2) !important;
+  box-shadow: inset 0 -1px 0 rgb(191 230 209 / 0.2) !important;
 }
+html:is(.csk-su, #q#q#q) [data-su="tablo-bas"] { background: rgb(69 220 211 / 0.16) !important; box-shadow: inset 0 -1px 0 rgb(69 220 211 / 0.4) !important; }
+html:is(.csk-su, #q#q#q) [data-su="tablo-bas"] :is(p, span) { color: var(--k-foam) !important; font-weight: 700 !important; }
+html:is(.csk-su, #q#q#q) [data-su="tablo-yan"] { background: rgb(69 220 211 / 0.06) !important; }
 html:is(.csk-su, #q#q#q) [data-su="rozet"] {
   background: rgb(69 220 211 / 0.13) !important;
   border: 1px solid rgb(69 220 211 / 0.34) !important;
   color: var(--k-foam) !important;
 }
+/* fotoğrafın üstündeki düğme ve etiket: kendi koyu zemini kalır */
+html:is(.csk-su, #q#q#q) [data-su="etiket"] {
+  background: rgb(1 12 17 / 0.82) !important;
+  border-color: rgb(191 230 209 / 0.3) !important;
+  border-radius: 999px !important;
+  color: var(--k-foam) !important;
+}
+html:is(.csk-su, #q#q#q) [data-su="nokta"] { background: rgb(191 230 209 / 0.42) !important; }
+html:is(.csk-su, #q#q#q) [data-su="nokta-acik"] { background: var(--k-aqua) !important; }
+/* uyarı şeridi ve form hatası: başka hiçbir şeyle karışmaz */
+html:is(.csk-su, #q#q#q) [data-su="uyari"] {
+  background: #0b3d3a !important;
+  border: 1px solid var(--k-aqua) !important;
+  border-radius: 14px !important;
+  color: var(--k-foam) !important;
+}
+/* kırmızı yalnızca hata şeridinde: Wix türü sınıf adında taşır (…---skin-5-error) */
+html:is(.csk-su, #q#q#q) [data-su="uyari"]:is([data-skin="error"], [class*="error" i]) { background: #4a1420 !important; border-color: #ff9d8f !important; color: #fff1ee !important; }
+html:is(.csk-su, #q#q#q) :is(main, section, [role="dialog"], footer) :is([role="alert"], [data-hook*="error" i], [id*="error" i], [data-testid*="error" i]):not([data-su], body, main, section, svg *),
+html:is(.csk-su, #q#q#q) :is(main, section, [role="dialog"], footer) :is([role="alert"], [data-hook*="error" i], [id*="error" i], [data-testid*="error" i]):not([data-su], body, main, section, svg *) *:not(svg *) { color: #ffb4a8 !important; }
 html:is(.csk-su, #q#q#q) [data-su="cizgi"] {
   background: linear-gradient(90deg, #45dcd3, rgb(69 220 211 / 0)) !important;
 }
@@ -1127,17 +1206,75 @@ html:is(.csk-su, #q#q#q) [data-su="ikincil"] *:not(svg, svg *) {
   text-decoration: none !important;
 }
 @media (hover: hover) {
-  html:is(.csk-su, #q#q#q) [data-su="ana"]:hover { transform: translateY(-2px); }
+  html:is(.csk-su, #q#q#q) [data-su="ana"]:not([class*="--disabled"]):hover { transform: translateY(-2px); }
   html:is(.csk-su, #q#q#q) [data-su="ikincil"]:hover { border-color: rgb(69 220 211 / 0.7) !important; }
 }
+html:is(.csk-su, #q#q#q) [data-su="ana"]:is(:disabled, [aria-disabled="true"], [class*="--disabled"]) {
+  background: rgb(191 230 209 / 0.14) !important;
+  color: rgb(211 230 222 / 0.6) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html:is(.csk-su, #q#q#q) [data-su="ana"]:is(:disabled, [aria-disabled="true"], [class*="--disabled"]) *:not(svg, svg *) { color: rgb(211 230 222 / 0.6) !important; }
+html:is(.csk-su, #q#q#q) [data-su="ikincil"]:is(:disabled, [aria-disabled="true"], [class*="--disabled"]) { opacity: 0.5; }
+/* işaret yenilenirken renk geçişi okunmasın */
+html:is(.csk-su, #q#q#q) [data-su-oku], html:is(.csk-su, #q#q#q) [data-su-oku] * { transition: none !important; }
+
+/* ---- randevu takvimi: açık, kapalı ve seçili gün/saat takvimin kendi durumundan okunur ---- */
+/* masaüstünde gün, hücrenin içindeki düğmedir (td[data-selected]); telefonda düğmenin kendisidir (button[aria-selected]) */
+html:is(.csk-su, #q#q#q) :is(td.DayPicker-Day button, button.DayPicker-Day),
+html:is(.csk-su, #q#q#q) :is(td.DayPicker-Day button, button.DayPicker-Day) *:not(svg, svg *) { color: var(--k-mint-hi) !important; font-weight: 700 !important; }
+html:is(.csk-su, #q#q#q) :is(td.DayPicker-Day button, button.DayPicker-Day) { background: transparent !important; border-radius: 999px !important; }
+html:is(.csk-su, #q#q#q) :is(td.DayPicker-Day button, button.DayPicker-Day):not(:disabled):hover { background: rgb(69 220 211 / 0.16) !important; }
+html:is(.csk-su, #q#q#q) :is(td.DayPicker-Day button, button.DayPicker-Day):is(:disabled, [aria-disabled="true"]),
+html:is(.csk-su, #q#q#q) :is(td.DayPicker-Day button, button.DayPicker-Day):is(:disabled, [aria-disabled="true"]) *:not(svg, svg *) { color: rgb(211 230 222 / 0.46) !important; font-weight: 400 !important; }
+html:is(.csk-su, #q#q#q) :is(td.DayPicker-Day[data-selected="true"] button, button.DayPicker-Day[aria-selected="true"]) { background: linear-gradient(135deg, #b3f6da 0%, #74e3c6 48%, #4fd2d8 100%) !important; }
+html:is(.csk-su, #q#q#q) :is(td.DayPicker-Day[data-selected="true"] button, button.DayPicker-Day[aria-selected="true"]),
+html:is(.csk-su, #q#q#q) :is(td.DayPicker-Day[data-selected="true"] button, button.DayPicker-Day[aria-selected="true"]) *:not(svg, svg *) { color: #032019 !important; }
+html:is(.csk-su, #q#q#q) [data-hook="box-selection-option-wrapper"] { background: transparent !important; border-color: transparent !important; }
+html:is(.csk-su, #q#q#q) [data-hook="box-selection-option-wrapper"] [data-hook="box-selection-option"] {
+  background: rgb(1 12 17 / 0.5) !important;
+  border: 1px solid rgb(191 230 209 / 0.6) !important;
+  border-radius: 12px !important;
+  color: var(--k-foam) !important;
+}
+html:is(.csk-su, #q#q#q) [data-hook="box-selection-option-wrapper"]:not([data-disabled="true"], [data-checked="true"]):hover [data-hook="box-selection-option"] { border-color: var(--k-aqua) !important; }
+html:is(.csk-su, #q#q#q) [data-hook="box-selection-option-wrapper"][data-checked="true"] [data-hook="box-selection-option"] {
+  background: linear-gradient(135deg, #b3f6da 0%, #74e3c6 48%, #4fd2d8 100%) !important;
+  border-color: transparent !important;
+  color: #032019 !important;
+  font-weight: 700 !important;
+}
+html:is(.csk-su, #q#q#q) [data-hook="box-selection-option-wrapper"][data-checked="true"] [data-hook="box-selection-option"] *:not(svg, svg *) { color: #032019 !important; font-weight: 700 !important; }
+html:is(.csk-su, #q#q#q) [data-hook="box-selection-option-wrapper"]:is([data-disabled="true"], [data-unavailable="true"]) [data-hook="box-selection-option"] {
+  background: transparent !important;
+  border-color: rgb(191 230 209 / 0.2) !important;
+  color: rgb(211 230 222 / 0.46) !important;
+}
+html:is(.csk-su, #q#q#q) [data-hook="box-selection-option-wrapper"]:is([data-disabled="true"], [data-unavailable="true"]) svg line { stroke: rgb(191 230 209 / 0.3) !important; }
+/* sepet ve ödeme sayfasının dış kabı yüklenirken dolu, sonra saydamdır: kart sayılmaz */
+html:is(.csk-su, #q#q#q) :is([data-hook$="AppDataHook.root"], [data-hook$="AppDataHook.root"] > main) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+/* arama sonuçlarındaki sekmeler: seçili olan belli olur */
+html:is(.csk-su, #q#q#q) main [data-hook^="tab-item"][class*="--isActive"] { border-bottom-color: var(--k-aqua) !important; color: var(--k-foam) !important; font-weight: 700 !important; }
+html:is(.csk-su, #q#q#q) main [data-hook^="tab-item"][class*="--isActive"] *:not(svg, svg *) { color: var(--k-foam) !important; font-weight: 700 !important; }
+/* açılan listede üstüne gelinen ve seçili satır */
+html:is(.csk-su, #q#q#q) [role="listbox"] [role="option"]:is(:hover, [aria-selected="true"]) { background: rgb(69 220 211 / 0.18) !important; color: var(--k-foam) !important; }
+/* açılır satır (akordeon): düğme ya da kart değil, tek satırlık başlık */
+html:is(.csk-su, #q#q#q) main [data-hook="accordion-item-header"], html:is(.csk-su, #q#q#q) main [data-hook="accordion-item-header"] * { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+html:is(.csk-su, #q#q#q) main :is([data-hook="slot-preferences-title"], [data-hook="slot-preferences-title"] *) { font-family: var(--su-baslik) !important; font-weight: 700 !important; letter-spacing: -0.015em !important; color: var(--k-foam) !important; }
+
 /* açılır pencere, telefon menüsü */
 html:is(.csk-su, #q#q#q) [data-su="panel"] {
   background: linear-gradient(180deg, #07323d 0, #031a22 60%, #020f16 100%) !important;
   color: var(--k-soft) !important;
   border-color: rgb(191 230 209 / 0.2) !important;
 }
+html:is(.csk-su, #q#q#q) [data-hook="tpa-modal-content"] [data-su="panel"] { border-radius: 22px !important; }
+/* telefonda takvim filtresi açıkken alttaki Ara / WhatsApp çubuğu "Temizle" ve "Uygula" düğmelerinin üstüne biniyordu */
+html:is(.csk-su, #q#q#q):has(main [role="dialog"] [data-hook="apply-dialog-button"]) #csk-contact-pair { visibility: hidden !important; }
 /* üye girişi penceresi: "Giriş Yapın / Kaydolun" geçişi bağlantı gibi görünür, "veya" yazısı çizgiyi zemin rengiyle keser */
 html:is(.csk-su, #q#q#q) [role="dialog"] button[data-testid*="switchTo"] { color: var(--k-mint-hi) !important; text-decoration: underline rgb(127 224 182 / 0.45) !important; text-underline-offset: 4px; }
+html:is(.csk-su, #q#q#q) [data-testid="siteMembersDialogLayout"] .wixui-button__label { font-family: var(--su-govde) !important; font-size: 15px !important; }
 html:is(.csk-su, #q#q#q) [data-testid="siteMembersDialogLayout"] [data-su="rozet"] { background: #031920 !important; border-color: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
 html:is(.csk-su, #q#q#q) .hamburger-menu nav a:not(#z#z),
 html:is(.csk-su, #q#q#q) .hamburger-menu nav a:not(#z#z) * {
@@ -1146,6 +1283,7 @@ html:is(.csk-su, #q#q#q) .hamburger-menu nav a:not(#z#z) * {
   color: var(--k-foam) !important;
   text-decoration: none !important;
 }
+html:is(.csk-su, #q#q#q) main .blog-header-background-color:has([data-hook="category-dropdown"]) { margin-bottom: 16px !important; }
 /* koyu simgeler: açık renk; parlak düğmenin içinde koyu kalır */
 html:is(.csk-su, #q#q#q) [data-su-dolgu] { fill: var(--k-soft) !important; }
 html:is(.csk-su, #q#q#q) [data-su-cizim] { stroke: var(--k-soft) !important; }
@@ -1166,6 +1304,7 @@ html:is(.csk-su, #q#q#q) [data-su="alan"] {
   border-radius: 12px !important;
   box-shadow: inset 0 0 0 1px rgb(191 230 209 / 0.46) !important;
 }
+html:is(.csk-su, #q#q#q) [data-su="alan"]:has([aria-invalid="true"], [data-error="true"]) { box-shadow: inset 0 0 0 2px #ff9d8f !important; }
 html:is(.csk-su, #q#q#q) [data-su="alan"]:focus-within { box-shadow: inset 0 0 0 2px var(--k-aqua) !important; }
 /* odak halkası alanın kutusunda: içteki yazı alanı ikinci bir çerçeve çizmez */
 html:is(.csk-su, #q#q#q) [data-su="alan"] :is(input, textarea, select):focus-visible { outline: none !important; }
@@ -1272,9 +1411,18 @@ html:is(.csk-su, #q#q#q) header[id^="comp-"] > section { border: 0 !important; b
 html:is(.csk-su, #q#q#q).csk-su-kisa #cs-cover { align-items: center !important; min-height: 208px !important; padding-top: 22px !important; padding-bottom: 22px !important; }
 html:is(.csk-su, #q#q#q).csk-su-kisa #cs-cover strong { margin: 10px 0 6px !important; font-size: clamp(40px, 5vw, 72px) !important; }
 @media (max-width: 760px) {
-  html:is(.csk-su, #q#q#q).csk-su-kisa #cs-cover { align-items: flex-start !important; gap: 14px !important; min-height: 0 !important; padding: 26px 20px 22px !important; background: linear-gradient(180deg, rgb(1 12 17 / 0.5), rgb(1 12 17 / 0.44) 72%, rgb(1 12 17 / 0)) !important; }
+  html:is(.csk-su, #q#q#q).csk-su-kisa #cs-cover { align-items: flex-start !important; gap: 14px !important; min-height: 0 !important; padding: 26px 20px 22px !important; background: linear-gradient(180deg, rgb(1 12 17 / 0), rgb(1 12 17 / 0.5) 46px, rgb(1 12 17 / 0.44) 72%, rgb(1 12 17 / 0)) !important; }
   html:is(.csk-su, #q#q#q).csk-su-kisa #cs-cover strong { font-size: clamp(36px, 10.6vw, 48px) !important; }
 }
+
+/* kapak başlığı olmayan sayfa (yazı, sözleşme, takvim, sepet, 404): yazı doğrudan sahnenin üstünde durur. Sahne üst bantta görünür, içeriğin altına koyu tül iner */
+html.csk-su-yalin #csk-su-sahne.c-backdrop { --bd-h: clamp(340px, 54vh, 500px); }
+html:is(.csk-su, #q#q#q).csk-su-yalin header[id^="comp-"] > section::before { height: 100%; background: linear-gradient(180deg, rgb(0 8 12 / 0.6), rgb(1 12 17 / 0.42)); }
+html:is(.csk-su, #q#q#q) #csk-compact-links { background: linear-gradient(180deg, rgb(0 8 12 / 0.66), rgb(1 12 17 / 0.42)) !important; }
+html:is(.csk-su, #q#q#q) #csk-compact-links a { color: var(--k-foam) !important; font-weight: 600 !important; }
+html:is(.csk-su, #q#q#q).csk-su-yalin main:not(main main) { background: linear-gradient(180deg, rgb(1 12 17 / 0.42) 0, rgb(1 12 17 / 0.7) 70px, rgb(1 12 17 / 0.7) 440px, rgb(1 12 17 / 0) 620px) !important; }
+/* kısa açılışlı sayfada içerik açılışın hemen altında başlar, sahnenin alt yarısı onun arkasında kalır */
+html:is(.csk-su, #q#q#q).csk-su-kisa:not(.csk-su-yalin) main:not(main main) { background: linear-gradient(180deg, rgb(1 12 17 / 0) 0, rgb(1 12 17 / 0.62) 50px, rgb(1 12 17 / 0.62) 360px, rgb(1 12 17 / 0) 540px) !important; }
 
 /* ---- alt bant ---- */
 html:is(.csk-su, #q#q#q) footer[id^="comp-"] { background: linear-gradient(180deg, rgb(1 12 17 / 0), #010c11 22%) !important; border-top: 0 !important; }
@@ -1376,5 +1524,12 @@ html:is(.csk-su, #q#q#q) main :is(h1, h2) :is(.accent, .green, .outline) {
   background-clip: text !important;
 }
 
-/* gömülü araçlar ayrı belgedir, içi boyanamaz: koyu sayfada düzgün bir kart gibi durur */
-html:is(.csk-su, #q#q#q) main iframe { border-radius: 22px !important; }
+/* randevu kartındaki WhatsApp bağlantısı telefonda hapın kenarına değmesin */
+@media (max-width: 760px) {
+  html:is(.csk-su, #q#q#q) main a.csk-enquiry[data-su="ikincil"] { font-size: 13px !important; line-height: 1.3 !important; letter-spacing: -0.01em !important; text-align: center !important; }
+}
+
+/* gömülü araçlar ayrı belgedir, içi boyanamaz: koyu sayfada açık zeminli düzgün bir kart gibi durur. Sepet ve ödeme çerçevelerine karışılmaz */
+html:is(.csk-su, #q#q#q) main iframe:not([data-hook$="AppDataHook.root"] iframe) { border-radius: 22px !important; }
+/* içeriğin dışındaki çerçeveler (sohbet, doğrulama penceresi) saydam olabilir: koyu renk düzeni onlara beyaz zemin vermesin */
+html:is(.csk-su, #q#q#q) body iframe:not(main iframe) { color-scheme: light; }

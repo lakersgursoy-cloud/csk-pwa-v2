@@ -23,8 +23,8 @@ degis(
   `[].forEach.call(document.querySelectorAll('[data-c-scene="shot"]'), function (el) {`,
   `(window.__cskSuSahne = function () { [].forEach.call(document.querySelectorAll('[data-c-scene="shot"]:not([data-c-on])'), function (el) {\n    el.setAttribute('data-c-on', '');`,
 );
-// 2) ölçek ve kalite adres yerine window.__cskSuAyar ile verilebilir
-degis(`function param(name) {`, `function param(name) {\n    if (window.__cskSuAyar && name in window.__cskSuAyar) return window.__cskSuAyar[name];`);
+// 2) ölçek ve kalite adresten değil, yalnızca window.__cskSuAyar'dan okunur
+degis(`function param(name) {`, `function param(name) {\n    if (!window.__cskSuAyar || !(name in window.__cskSuAyar)) return null; // canlı sitede adresten ayar okunmaz\n    return window.__cskSuAyar[name];\n  }\n  function adresAyari(name) {`);
 // 3) ve 4) yazının altındaki koyulaştırma canlı sayfanın menüsünü ve başlık bandını tanır
 degis(
   `S.shade(document.querySelector('.site-header'));`,
@@ -42,12 +42,14 @@ console.log(`cikti/su.css ${(css / 1024).toFixed(0)} KB · cikti/su.js ${(js / 1
 const i = process.argv.indexOf('--yukleyici');
 if (i > 0) {
   const surum = process.argv[i + 1] || '';
+  fs.rmSync(new URL('cikti/yukleyici.html', BURASI), { force: true }); // yarıda kalırsa eskisi sanılmasın
   if (!/^[0-9a-f]{40}$/.test(surum)) throw new Error('40 haneli kayıt kimliği gerekli');
+  const kayittaki = (yol) => execFileSync('git', ['show', `${surum}:web/giydirme/${yol}`], { cwd: BURASI, maxBuffer: 1 << 26 });
+  if (!fs.readFileSync(new URL('kaynak/yukleyici.html', BURASI)).equals(kayittaki('kaynak/yukleyici.html'))) throw new Error('yukleyici.html bu kayıttakinden farklı: önce kaydet');
   const imza = {};
   for (const ad of ['su.css', 'su.js']) {
     const burada = fs.readFileSync(new URL('cikti/' + ad, BURASI));
-    const kayitta = execFileSync('git', ['show', `${surum}:web/giydirme/cikti/${ad}`], { cwd: BURASI, maxBuffer: 1 << 26 });
-    if (!burada.equals(kayitta)) throw new Error(ad + ' bu kayıttakinden farklı: önce kaydet');
+    if (!burada.equals(kayittaki('cikti/' + ad))) throw new Error(ad + ' bu kayıttakinden farklı: önce kaydet');
     imza[ad] = 'sha384-' + createHash('sha384').update(burada).digest('base64');
   }
   const html = oku('kaynak/yukleyici.html').replaceAll('%SURUM%', surum).replaceAll('%KISA%', surum.slice(0, 7)).replace('%IMZA_CSS%', imza['su.css']).replace('%IMZA_JS%', imza['su.js']);
