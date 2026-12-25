@@ -12,7 +12,7 @@
   function kadraj() { var y = yol(); for (var i = 0; i < ESLE.length; i++) if (ESLE[i][0].test(y)) return SHOTS[ESLE[i][1]] || SHOTS['bos-gok']; return SHOTS['bos-gok']; }
   function renk(s) { var m = /^rgba?\(([^)]+)\)/.exec(s), v, k = 255; if (m) v = m[1].split(/[ ,/]+/).map(parseFloat); else { m = /^color\(srgb ([^)]+)\)/.exec(s); if (!m) return null; v = m[1].split(/[ /]+/).map(parseFloat); k = 1; } var a = v.length > 3 ? v[3] : 1; v = [v[0] / k, v[1] / k, v[2] / k]; var l = v.map(function (x) { return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return { a: a, L: 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2], S: Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) }; }
   var ATLA = '.csk-su-pencere, .csk-su-pencere *, #cs-cover, #cs-cover *:not(a), svg, svg *, iframe, img, picture, wow-image, video, canvas, script, style, noscript, template, input, textarea, select, option, #csk-contact-pair, #csk-contact-pair *, .csk-toplinks a';
-  var bekleyen = new Set(), sira = 0, vw = 0;
+  var bekleyen = new Set(), sira = 0, vw = 0, kapali = false, gozcu = [];
   function dugmeMi(e, r) { return r.height <= 96 && r.height >= 24 && (/^(BUTTON)$/.test(e.tagName) || e.getAttribute('role') === 'button' || (e.tagName === 'A' && r.width < 520)); }
   // Önce hepsi OKUNUR (karar haritası), sonra topluca YAZILIR: okuma ile yazma iç içe olursa tarayıcı stili her öğede yeniden hesaplar.
   var karar = null; // Map: öğe → data-su değeri
@@ -59,6 +59,7 @@
     for (var p = e.parentElement; p && p.tagName !== 'SECTION'; p = p.parentElement) { var q = p.firstElementChild; if (p.getAttribute('data-testid') === 'internal-container-root' && q && q.firstElementChild && isaret(q.firstElementChild) === 'kart' && r.width >= p.getBoundingClientRect().width * 0.96) return; if (isaret(p) === 'kart' && r.width >= p.getBoundingClientRect().width * 0.94) return; }
     var k = e.closest('wow-image'); resimler.push([k ? (k.closest('.builder-root') || k) : e, sag ? 'sag' : sol ? 'sol' : '']); }
   function tara(kok) {
+    if (kapali) return;
     var t0 = performance.now(); vw = H.clientWidth; karar = new Map(); cerceve = []; dolgu = []; cizim = []; resimler = []; buyuk = []; var i, a;
     if (kok !== document.body) isaretle(kok);
     a = kok.querySelectorAll('*'); for (i = 0; i < a.length; i++) isaretle(a[i]);
@@ -96,12 +97,16 @@
     if (!document.body) return;
     if (!document.getElementById('csk-su-font')) { var l = document.createElement('link'); l.id = 'csk-su-font'; l.rel = 'stylesheet'; l.href = FONT; document.head.appendChild(l); }
     var ac = function () { var e = !kapsayan(); H.classList.toggle('csk-su', e); H.classList.toggle('csk-su-ana', !e); H.classList.toggle('csk-su-kisa', e && KISA.test(yol())); document.body.classList.add('theme-c'); if (e) { sahne(); tara(document.body); } else acilis(); };
-    ac(); new MutationObserver(ac).observe(H, { attributes: true, attributeFilter: ['data-csk-site'] });
-    var mo = new MutationObserver(function (l) { adres(); for (var i = 0; i < l.length; i++) for (var j = 0; j < l[i].addedNodes.length; j++) { var n = l[i].addedNodes[j]; if (n.nodeType === 1 && !n.closest('.csk-su-pencere')) { planla(n); sonra(); } } }); mo.observe(document.body, { childList: true, subtree: true });
+    ac(); var go = new MutationObserver(ac); go.observe(H, { attributes: true, attributeFilter: ['data-csk-site'] });
+    var mo = new MutationObserver(function (l) { adres(); for (var i = 0; i < l.length; i++) for (var j = 0; j < l[i].addedNodes.length; j++) { var n = l[i].addedNodes[j]; if (n.nodeType === 1 && !n.closest('.csk-su-pencere')) { planla(n); sonra(); } } }); mo.observe(document.body, { childList: true, subtree: true }); gozcu = [go, mo];
     // stiller ve görseller geç gelir: birkaç kez yeniden bak
     [300, 900, 1800, 3500, 6000].forEach(function (t) { setTimeout(function () { if (!kapsayan()) tara(document.body); }, t); }); window.addEventListener('load', function () { if (!kapsayan()) tara(document.body); });
   }
-  window.__cskSu = { sureler: sureler, tara: function () { tara(document.body); }, kapat: function () { H.classList.remove('csk-su'); H.classList.remove('csk-su-ana'); H.classList.remove('csk-su-kisa'); document.body.classList.remove('theme-c'); [].forEach.call(document.querySelectorAll('.csk-su-pencere'), function (s) { s.remove(); }); } };
+  window.__cskSu = { sureler: sureler, tara: function () { tara(document.body); }, kapat: function () {
+    kapali = true; gozcu.forEach(function (g) { g.disconnect(); }); ['csk-su', 'csk-su-ana', 'csk-su-kisa', 'c-gl'].forEach(function (s) { H.classList.remove(s); }); document.body.classList.remove('theme-c');
+    [].forEach.call(document.querySelectorAll('.csk-su-pencere'), function (s) { s.remove(); });
+    ['', '-cerceve', '-dolgu', '-cizim', '-resim', '-buyuk'].forEach(function (a) { a = 'data-su' + a; [].forEach.call(document.querySelectorAll('[' + a + ']'), function (e) { e.removeAttribute(a); }); });
+  } };
   basla();
 })();
 

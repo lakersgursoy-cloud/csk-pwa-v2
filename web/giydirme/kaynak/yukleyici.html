@@ -34,7 +34,8 @@
   function ekle(tur, metin) { var e = document.createElement(tur); e.setAttribute('data-csk-su-deneme', ''); e.textContent = metin; document.head.appendChild(e); }
   Promise.all([al('su.css'), al('su.js')]).then(function (d) {
     function giy() { if (!cerceve()) { ekle('style', d[0]); ekle('script', d[1]); } goster(); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', giy); else giy();
+    // bir adım sonra: sayfadaki öteki kodlar (çerçeveyi koyan da) önce işini bitirsin, sıraları ne olursa olsun
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(giy, 0); }); else giy();
   }).catch(function (e) { goster(); if (window.console) console.info('ÇSK yeni görünüm açılamadı: ' + (e && e.message)); });
 })();
 </script>
