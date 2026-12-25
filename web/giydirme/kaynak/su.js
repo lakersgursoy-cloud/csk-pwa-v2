@@ -37,6 +37,8 @@
     if (r.height <= 6 || r.width <= 6) return void karar.set(e, 'cizgi');
     // açılır pencere ve telefon menüsü: altındaki sayfa görünmesin diye en dıştaki dolu kutu saydam yapılmaz
     if (r.width > 200 && r.height > 120 && e.closest('[role="dialog"],[aria-modal="true"]') && !ustte(e, /^panel$/)) return void karar.set(e, 'panel');
+    // ekranı kaplayan sabit katman (giriş penceresinin zemini, açılır pencerenin tülü): sayfa zemini değildir. Açık renk ve dolu ise koyu dolu kalır, tül ise olduğu gibi
+    if (r.width >= vw * 0.9 && r.height >= innerHeight * 0.6 && sabitMi(e)) return void karar.set(e, bg && bg.a > 0.85 && bg.L > 0.35 ? 'panel' : 'tul');
     if (r.width >= vw * 0.94 && !(vw < 760 && parseFloat(c.borderTopLeftRadius) > 6)) return void karar.set(e, 'zemin');
     if (r.height > 1200 && r.width > vw * 0.55) return void karar.set(e, 'zemin'); // sayfa boyu kap: kart değil, zemin
     if (e.querySelector('img') && !/\S/.test(e.textContent)) return; // görselin üstündeki tül / görsel kutusunun zemini
@@ -45,12 +47,13 @@
     if (!/\S/.test(e.textContent) && !e.closest('[data-testid="internal-container-background-layer"]') && r.width < 420 && !e.querySelector('a,button,input')) return; // yazısız küçük çizim (grafik çubuğu, süs): kendi rengi kalır
     karar.set(e, !ustte(e, /^(kart|ic)$/) && !arkaKartMi(e) ? 'kart' : hucreMi(e, r, c) ? 'hucre' : 'ic');
   }
+  function sabitMi(e) { for (var p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') return true; return false; }
   // kutulardan kurulmuş tablo: aynı kapta yan yana duran en az altı köşeli kutu. Hücrenin kendi köşesi ve çizgisi olmaz
   function hucreMi(e, r, c) { if (r.height > 170 || parseFloat(c.borderTopLeftRadius) > 1) return false; var k = e.closest('[data-testid="internal-container-root"]'), dis = k && k.parentElement && k.parentElement.parentElement; return !!dis && dis.getAttribute('data-testid') === 'internal-container-root' && dis.children.length >= 7; }
   // Wix'te kartın zemini, içeriğin kardeşi olan ayrı bir katmandır; iç içe kutuda ikinci zemin "ic" olsun
   function arkaKartMi(e) { var k = e.closest('[data-testid="internal-container-background-layer"]'); if (!k) return false; for (var p = k.parentElement && k.parentElement.parentElement; p && p.tagName !== 'MAIN'; p = p.parentElement) for (var q = p.firstElementChild; q; q = q.nextElementSibling) if (q.getAttribute('data-testid') === 'internal-container-background-layer' && q !== k && q.firstElementChild && isaret(q.firstElementChild) === 'kart') return true; return false; }
   var sureler = []; var cerceve, dolgu, cizim, resimler, buyuk;
-  function sekil(e) { var c = getComputedStyle(e), f = renk(c.fill), s = renk(c.stroke); if (f && f.a > 0.1 && f.L < 0.3) dolgu.push(e); if (s && s.a > 0.1 && s.L < 0.3) cizim.push(e); }
+  function sekil(e) { var c = getComputedStyle(e), f = renk(c.fill), s = renk(c.stroke); if (f && f.S > 0.5 && f.L > 0.1 && e.closest('[role="dialog"]')) return; /* giriş penceresindeki Google ve Facebook simgesi kendi renginde kalır */ if (f && f.a > 0.1 && f.L < 0.3) dolgu.push(e); if (s && s.a > 0.1 && s.L < 0.3) cizim.push(e); }
   function resim(e) { if (e.closest('[data-su-resim],header,footer,.csk-su-pencere')) return; var r = e.getBoundingClientRect(); if (r.width < 120 || r.height < 90) return; var sol = r.left <= 8, sag = r.right >= vw - 8; if (sol && sag) return;
     // karta sığan tam genişlik görsel kartla birlikte kesilir, kendi köşesi olmaz
     for (var p = e.parentElement; p && p.tagName !== 'SECTION'; p = p.parentElement) { var q = p.firstElementChild; if (p.getAttribute('data-testid') === 'internal-container-root' && q && q.firstElementChild && isaret(q.firstElementChild) === 'kart' && r.width >= p.getBoundingClientRect().width * 0.96) return; if (isaret(p) === 'kart' && r.width >= p.getBoundingClientRect().width * 0.94) return; }
