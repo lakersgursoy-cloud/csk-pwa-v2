@@ -20,4 +20,6 @@ değişen yalnızca renk, yazı biçimi, düğme, kart ve sayfa başındaki havu
 - Ana sayfa, Kulüp, Çukurambar, Söğütözü, Oran ve iki blog yazısının gövdesi ikinci bir siteden çerçeve içinde gelir. Aynı görünüm orada da ayrıca yüklenmelidir.
 - `/ders-bulucu`, `/yuzme-tempo-hesaplayici` ve `/performance-lab-araclari` sayfalarındaki araçlar kendi çerçevesindedir: açık renk kalır.
 - Wix sayfa yapısını değiştirirse işaretleme kuralları gözden geçirilmelidir.
-- Denenmedi: üye girişi penceresi, randevu takvimi, ödeme adımları, üye alanı.
+- Randevu, fiyat ve araç sayfalarında açılış kısadır (`csk-su-kisa`): ders adları ilk ekranda görünmelidir.
+- Yavaş telefon taklidinde (işlemci 4 kat yavaş, sahne kapalı) açılıştaki işlem yükü iki sayfada %17 ve %25 arttı.
+- Denenmedi: üye girişi penceresi, randevu takvimi, ödeme adımları, üye alanı, sayfa yenilenmeden yapılan geçişler, 241 blog yazısının ikisi dışında kalanlar.

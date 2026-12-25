@@ -1261,6 +1261,13 @@ html:is(.csk-su, #q#q#q) header[id^="comp-"] > section { border: 0 !important; b
   html:is(.csk-su, #q#q#q) #cs-cover span { font-size: 17px !important; }
   html:is(.csk-su, #q#q#q) main :is(p, li) { font-size: max(16px, 1em); }
 }
+/* iş yapılan sayfalar (randevu, fiyat, araçlar): kısa açılış, içerik ilk ekranda görünür */
+html:is(.csk-su, #q#q#q).csk-su-kisa #cs-cover { align-items: center !important; min-height: 208px !important; padding-top: 22px !important; padding-bottom: 22px !important; }
+html:is(.csk-su, #q#q#q).csk-su-kisa #cs-cover strong { margin: 10px 0 6px !important; font-size: clamp(40px, 5vw, 72px) !important; }
+@media (max-width: 760px) {
+  html:is(.csk-su, #q#q#q).csk-su-kisa #cs-cover { align-items: flex-start !important; gap: 14px !important; min-height: 0 !important; padding: 26px 20px 22px !important; background: linear-gradient(180deg, rgb(1 12 17 / 0.5), rgb(1 12 17 / 0.44) 72%, rgb(1 12 17 / 0)) !important; }
+  html:is(.csk-su, #q#q#q).csk-su-kisa #cs-cover strong { font-size: clamp(36px, 10.6vw, 48px) !important; }
+}
 
 /* ---- alt bant ---- */
 html:is(.csk-su, #q#q#q) footer[id^="comp-"] { background: linear-gradient(180deg, rgb(1 12 17 / 0), #010c11 22%) !important; border-top: 0 !important; }
