@@ -1,0 +1,71 @@
+<script>
+/* ÇSK yeni görünüm · gizli deneme. Adresin sonuna ?su=1 yazan kişinin o sekmesinde açılır, ?su=0 ile kapanır. Başka hiç kimsede bir şey yapmaz. */
+(function () {
+  if (window.top !== window) return; // çerçeve içinde iş yapmaz, kayıt da bırakmaz
+  var AD = 'csk-su', istek = /[?&]su=([01])(?:&|$)/.exec(location.search), acik;
+  function oku(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+  function koy(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
+  function sil(k) { try { window.sessionStorage.removeItem(k); } catch (e) {} }
+  function isle() { // açınca yazar, kapatınca bütün kayıtları siler
+    if (acik) return koy(AD, '1');
+    try { Object.keys(window.sessionStorage).forEach(function (k) { if (k === AD || k.indexOf(AD + ':') === 0) sil(k); }); } catch (e) {}
+  }
+  acik = istek ? istek[1] === '1' : oku(AD) === '1';
+  if (istek) {
+    isle();
+    // tarayıcı sayfayı önceden açtıysa o sıradaki kayıt atılır: sayfa gerçekten açılınca yeniden yazılır
+    if (document.prerendering) document.addEventListener('prerenderingchange', isle);
+  }
+  if (!acik || (!istek && Date.now() - oku(AD + ':bekle') < 600000)) return; // dosyalar az önce gelmediyse 10 dakika bugünkü hâl
+
+  var KAYNAK = 'https://raw.githubusercontent.com/lakersgursoy-cloud/csk-pwa-v2/1008dd5c1da972d2459ad4a331fff9e611705e5a/web/giydirme/cikti/';
+  var IMZA = { 'su.css': 'sha384-y1/fMleCF+m0F28lppe7h3yknbQH5egW+eA/IMbBEzS8twQCB1Z+0Xuub5rGIkda', 'su.js': 'sha384-Usj0B+XSE09Vpur5X6JJFOYnWTcdWsAD31v/WkWtVWVwB1Cm1UjJzqm66iUfbJrq' }; // dosya bir harf bile değişse tarayıcı açmaz
+  var kok = document.documentElement, perde = document.createElement('style'), geldi = false, gec = false;
+  function goster() { if (perde && perde.parentNode) perde.parentNode.removeChild(perde); perde = null; }
+  function cerceve() { return document.getElementById('csk-new-home-v1'); } // içeriği ikinci siteden gelen sayfa: bugünkü gibi kalır
+  function geriAl() {
+    try { window.__cskSu.kapat(); } catch (e) {}
+    kok.classList.remove('csk-su');
+    [].forEach.call(document.querySelectorAll('[data-csk-su-deneme]'), function (x) { x.parentNode.removeChild(x); });
+  }
+  function olmadi(e) {
+    if (gec) return;
+    gec = true; goster(); koy(AD + ':bekle', Date.now());
+    if (window.console) console.info('ÇSK yeni görünüm açılamadı: ' + (e && e.message));
+  }
+  perde.textContent = 'html{background:#010c11!important}body{opacity:0!important}';
+  (document.head || kok).appendChild(perde);
+  // ne olursa olsun sayfa 5 saniyede görünür; daha geç gelen dosya okunmakta olan sayfayı değiştirmez, sonraki sayfada kullanılır
+  setTimeout(function () { if (geldi) goster(); else olmadi({ message: 'dosyalar 5 saniyede gelmedi' }); }, 5000);
+  // geri düğmesi: arada kapatıldıysa bellekten gelen sayfadan görünümü çıkar
+  window.addEventListener('pageshow', function (e) { if (e.persisted && oku(AD) !== '1') { geriAl(); goster(); } });
+  new MutationObserver(function (l, g) { if (document.body) { g.disconnect(); setTimeout(function () { if (cerceve()) goster(); }, 0); } }).observe(kok, { childList: true });
+
+  function al(ad) {
+    var k = AD + ':1008dd5:' + ad, t = oku(k);
+    if (t) return Promise.resolve(t);
+    return fetch(KAYNAK + ad, { integrity: IMZA[ad], credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) {
+      if (!r.ok) throw new Error(ad + ' ' + r.status);
+      return r.text();
+    }).then(function (m) { koy(k, m); return m; });
+  }
+  function ekle(tur, metin) { var e = document.createElement(tur); e.setAttribute('data-csk-su-deneme', ''); e.textContent = metin; document.head.appendChild(e); }
+  function giy(d) {
+    var hata = false, tut = function () { hata = true; };
+    if (!gec && !cerceve()) {
+      window.addEventListener('error', tut);
+      try { ekle('style', d[0]); ekle('script', d[1]); } catch (e) { hata = true; }
+      window.removeEventListener('error', tut);
+      if (hata || !window.__cskSu) geriAl(); // yarım görünüm kalmasın
+    }
+    goster();
+  }
+  try {
+    Promise.all([al('su.css'), al('su.js')]).then(function (d) {
+      geldi = true; sil(AD + ':bekle');
+      // bir adım sonra: sayfadaki öteki kodlar (çerçeveyi koyan da) önce işini bitirsin, sıraları ne olursa olsun
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { giy(d); }, 0); }); else giy(d);
+    }).catch(olmadi);
+  } catch (e) { olmadi(e); }
+})();
+</script>
