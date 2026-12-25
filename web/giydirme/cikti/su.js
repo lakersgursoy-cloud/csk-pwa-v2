@@ -35,14 +35,16 @@
     if (r.height <= 6 || r.width <= 6) return void karar.set(e, 'cizgi');
     // açılır pencere ve telefon menüsü: altındaki sayfa görünmesin diye en dıştaki dolu kutu saydam yapılmaz
     if (r.width > 200 && r.height > 120 && e.closest('[role="dialog"],[aria-modal="true"]') && !ustte(e, /^panel$/)) return void karar.set(e, 'panel');
-    if (r.width >= vw * 0.9 && !(vw < 760 && parseFloat(c.borderTopLeftRadius) > 6)) return void karar.set(e, 'zemin');
+    if (r.width >= vw * 0.94 && !(vw < 760 && parseFloat(c.borderTopLeftRadius) > 6)) return void karar.set(e, 'zemin');
     if (r.height > 1200 && r.width > vw * 0.55) return void karar.set(e, 'zemin'); // sayfa boyu kap: kart değil, zemin
     if (e.querySelector('img') && !/\S/.test(e.textContent)) return; // görselin üstündeki tül / görsel kutusunun zemini
     if (r.height <= 46 && r.width < 420 && /\S/.test(e.textContent)) return void karar.set(e, e.closest('header') ? 'bos' : 'rozet');
     if (r.width * r.height < 900) return;
     if (!/\S/.test(e.textContent) && !e.closest('[data-testid="internal-container-background-layer"]') && r.width < 420 && !e.querySelector('a,button,input')) return; // yazısız küçük çizim (grafik çubuğu, süs): kendi rengi kalır
-    karar.set(e, ustte(e, /^(kart|ic)$/) || arkaKartMi(e) ? 'ic' : 'kart');
+    karar.set(e, !ustte(e, /^(kart|ic)$/) && !arkaKartMi(e) ? 'kart' : hucreMi(e, r, c) ? 'hucre' : 'ic');
   }
+  // kutulardan kurulmuş tablo: aynı kapta yan yana duran en az altı köşeli kutu. Hücrenin kendi köşesi ve çizgisi olmaz
+  function hucreMi(e, r, c) { if (r.height > 170 || parseFloat(c.borderTopLeftRadius) > 1) return false; var k = e.closest('[data-testid="internal-container-root"]'), dis = k && k.parentElement && k.parentElement.parentElement; return !!dis && dis.getAttribute('data-testid') === 'internal-container-root' && dis.children.length >= 7; }
   // Wix'te kartın zemini, içeriğin kardeşi olan ayrı bir katmandır; iç içe kutuda ikinci zemin "ic" olsun
   function arkaKartMi(e) { var k = e.closest('[data-testid="internal-container-background-layer"]'); if (!k) return false; for (var p = k.parentElement && k.parentElement.parentElement; p && p.tagName !== 'MAIN'; p = p.parentElement) for (var q = p.firstElementChild; q; q = q.nextElementSibling) if (q.getAttribute('data-testid') === 'internal-container-background-layer' && q !== k && q.firstElementChild && isaret(q.firstElementChild) === 'kart') return true; return false; }
   var sureler = []; var cerceve, dolgu, cizim, resimler, buyuk;

@@ -1059,6 +1059,13 @@ html:is(.csk-su, #q#q#q) [data-su="ic"] {
   border-radius: 16px !important;
   box-shadow: none !important;
 }
+/* kutulardan kurulmuş tablonun hücresi: zemin alttaki kartındır, satırı yalnızca üst çizgi ayırır (kısa kalan hücre belli olmaz) */
+html:is(.csk-su, #q#q#q) [data-su="hucre"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 1px 0 rgb(191 230 209 / 0.2) !important;
+}
 html:is(.csk-su, #q#q#q) [data-su="tablo"] {
   background: transparent !important;
   border-color: rgb(191 230 209 / 0.2) !important;
